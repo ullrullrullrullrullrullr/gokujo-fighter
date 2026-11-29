@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>エクストリーム極上バトル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{ --ink:#1b2130; --paper:#fffaf0; --gold:#ffcf3a; --red:#e8434f; --p1:#ff6f9c; --p2:#7a2fd0;
+  --disp:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  --body:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic UI",system-ui,sans-serif; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--ink);font-family:var(--body);font-weight:700;-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;inset:0;pointer-events:none}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto}
+.scr.on{display:flex}
+/* 読み込み */
+#load{background:#10131c;color:#fff;gap:14px}
+#load .bar{width:min(320px,70vw);height:10px;border:2px solid #fff;border-radius:99px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:4%;background:var(--gold);transition:width .2s}
+#load small{font-size:13px;opacity:.8}
+/* タイトル */
+#title{background:radial-gradient(ellipse at 50% 40%,rgba(255,207,58,.0),rgba(16,19,28,.55) 70%)}
+.logo{font-family:var(--disp);font-size:min(13vw,104px);line-height:1;color:#fff;letter-spacing:.02em;
+  text-shadow:0 0 0 var(--ink),4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),7px 8px 0 var(--red);transform:rotate(-4deg)}
+.logo b{color:var(--gold);font-weight:400}
+.sub{margin-top:10px;background:var(--ink);color:var(--gold);padding:4px 14px;border-radius:4px;font-size:15px;letter-spacing:.2em;transform:rotate(-4deg)}
+.menu{margin-top:34px;display:flex;flex-direction:column;gap:10px;min-width:min(340px,80vw)}
+.menu button{font-family:var(--disp);font-size:22px;padding:10px 18px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);text-align:left;display:flex;gap:12px;align-items:baseline;cursor:pointer;color:var(--ink)}
+.menu button small{font-family:var(--body);font-size:13px;color:#5b6477}
+.menu button.sel{background:var(--gold);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-size:13px;opacity:.85;text-shadow:0 1px 2px #000}
+/* キャラ選択 */
+#select{justify-content:flex-end;padding-bottom:6vh}
+#select h2{position:fixed;top:4vh;left:0;right:0;text-align:center;margin:0;font-family:var(--disp);font-size:34px;color:#fff;text-shadow:3px 3px 0 var(--ink)}
+.cards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 12px;max-width:960px}
+.card{width:min(176px,18vw);min-width:120px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;position:relative}
+.card .nm{font-family:var(--disp);font-size:22px}
+.card .rl{font-size:12px;color:#5b6477}
+.card .one{margin-top:4px;font-size:11px;line-height:1.45}
+.card .tag{position:absolute;top:-14px;font-family:var(--disp);font-size:16px;padding:2px 10px;border:3px solid var(--ink);border-radius:8px;color:#fff;display:none}
+.card .tag.p1{left:10px;background:var(--p1)} .card .tag.p2{right:10px;background:var(--p2)}
+.card .tag.on{display:block}
+.card.lock1{outline:4px solid var(--p1);outline-offset:3px} .card.lock2{box-shadow:4px 4px 0 var(--ink),0 0 0 7px var(--p2)}
+/* HUD */
+#hud{display:none}
+#hud.on{display:block}
+.lb{position:absolute;top:18px;width:calc(50% - 64px)}
+.lb.l{left:16px} .lb.r{right:16px}
+.lb .frame{height:24px;border:3px solid var(--ink);border-radius:6px;background:#3a3f52;overflow:hidden;position:relative;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.lb .trail,.lb .hp{position:absolute;top:0;bottom:0}
+.lb.l .trail,.lb.l .hp{right:0} .lb.r .trail,.lb.r .hp{left:0}
+.lb .trail{background:#ff5a4a;width:100%}
+.lb .hp{background:linear-gradient(#ffe27a,#ffbf1f);width:100%}
+.lb .hp.low{background:linear-gradient(#ff9a7a,#ff4f3a)}
+.lb .nm{font-family:var(--disp);font-size:20px;color:#fff;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink);margin-top:2px}
+.lb.r .nm{text-align:right}
+.lb .wins{display:flex;gap:6px;margin-top:4px}
+.lb.r .wins{justify-content:flex-end}
+.lb .wins i{width:16px;height:16px;border:3px solid var(--ink);border-radius:50%;background:#3a3f52}
+.lb .wins i.on{background:var(--gold)}
+/* ハリセンの残り（ハメ抜けに使う）。光っている間に押すとハメ返し */
+.lb .hs{display:flex;gap:4px;margin-top:5px}
+.lb.r .hs{justify-content:flex-end}
+.lb .hs i{width:22px;height:16px;background:#3a3f52;border:2px solid var(--ink);clip-path:polygon(0 100%,35% 0,65% 0,100% 100%);opacity:.5}
+.lb .hs i.on{background:linear-gradient(#fffaf0,#ffcf3a);opacity:1}
+.lb .hs.glow i.on{animation:hsGlow .25s ease-in-out infinite alternate}
+@keyframes hsGlow{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.6) drop-shadow(0 0 6px #fff6c8);transform:scale(1.25)}}
+#timer{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:84px;text-align:center;font-family:var(--disp);font-size:44px;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+.combo{position:absolute;top:118px;font-family:var(--disp);color:#fff;font-size:34px;line-height:1;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink);opacity:0;transition:opacity .25s}
+.combo small{font-size:18px;color:var(--gold)}
+.combo.l{left:22px} .combo.r{right:22px;text-align:right}
+.combo.on{opacity:1;transition:none}
+/* 大きい告知（ROUND / ファイト / KO） */
+#big{position:fixed;left:0;right:0;top:38%;text-align:center;font-family:var(--disp);font-size:min(14vw,120px);color:#fff;pointer-events:none;
+  text-shadow:5px 5px 0 var(--ink),-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),9px 10px 0 var(--red);opacity:0}
+#big.on{animation:bigIn .18s cubic-bezier(.2,1.6,.4,1) forwards}
+#big.sm{font-size:min(9vw,72px)}
+@keyframes bigIn{from{opacity:0;transform:scale(2.2) rotate(-6deg)}to{opacity:1;transform:scale(1) rotate(-3deg)}}
+/* その場の文字 */
+.pop{position:absolute;transform:translate(-50%,-100%);font-family:var(--disp);white-space:nowrap;color:#fff;font-size:24px;
+  text-shadow:2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);pointer-events:none}
+.pop.cue{font-size:46px;color:var(--gold)}
+.pop.line{font-family:var(--body);font-weight:800;font-size:19px;background:var(--paper);color:var(--ink);text-shadow:none;border:3px solid var(--ink);border-radius:14px;padding:3px 12px;box-shadow:3px 3px 0 var(--ink)}
+.pop.big{font-size:54px;color:var(--gold)}
+.pop.mid{font-size:32px}
+.pop.blue{color:#9fe3ff}
+.tip{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:18px;padding:8px 18px;border-radius:10px;border:3px solid var(--gold);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.tip.on{opacity:1}
+.tip kbd{background:var(--gold);color:var(--ink);border-radius:5px;padding:0 7px;font-family:var(--disp);font-size:16px}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0}
+/* なーの加工中：プリクラ風の枠 */
+#kako{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;border:10px solid #ff9ccf;box-shadow:inset 0 0 0 4px #fff,inset 0 0 40px rgba(255,156,207,.6)}
+#kako.on{opacity:1}
+/* くんちの時間停止：色が抜けて止まる */
+#tstop{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;background:rgba(70,60,110,.28);mix-blend-mode:multiply}
+#tstop.on{opacity:1}
+/* 給料カット：体力バーをハサミが走る */
+.cutfx{position:absolute;top:-10px;left:-30px;font-size:34px;line-height:1;animation:cutRun 1s linear forwards;z-index:3}
+@keyframes cutRun{from{left:-30px;transform:rotate(-20deg)}to{left:100%;transform:rotate(20deg)}}
+#kako span{position:absolute;font-family:var(--disp);color:#fff;font-size:22px;text-shadow:2px 2px 0 #ff5fa8,-2px -2px 0 #ff5fa8,2px -2px 0 #ff5fa8,-2px 2px 0 #ff5fa8}
+#kako span:nth-child(1){left:18px;bottom:16px;transform:rotate(-8deg)} #kako span:nth-child(2){right:22px;top:76px;transform:rotate(7deg)}
+#lines{position:fixed;inset:0;pointer-events:none;opacity:0}
+/* ポーズ・結果 */
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:18px 22px;min-width:min(420px,88vw)}
+.panel h3{font-family:var(--disp);margin:0 0 10px;font-size:26px}
+#pause,#result,#moves,#online{background:rgba(16,19,28,.55)}
+/* オンライン対戦 */
+#onCode{display:block;width:100%;margin-top:12px;font-family:var(--body);font-weight:800;font-size:22px;padding:8px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.onbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.onbtns button{font-family:var(--disp);font-size:19px;padding:10px 8px;border:3px solid var(--ink);border-radius:12px;background:var(--gold);box-shadow:4px 4px 0 var(--ink);color:var(--ink);cursor:pointer}
+.onbtns button:disabled{opacity:.5}
+#onStat{min-height:1.5em;margin-top:10px;font-size:15px;color:#b3261e}
+#netst{position:absolute;top:66px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+/* 技の一覧 */
+.panel.wide{width:min(860px,94vw);max-height:94vh;overflow:auto}
+.mvwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mvhead{font-family:var(--disp);font-size:17px;color:#fff;padding:3px 10px;border:3px solid var(--ink);border-radius:8px;margin-bottom:6px}
+.mvhead.p1{background:var(--p1)} .mvhead.p2{background:var(--p2)}
+.mvrow{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center;padding:4px 0;border-bottom:2px dotted #d9d2c0}
+.mvtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;position:sticky;top:-18px;background:var(--paper);padding:4px 0;z-index:1}
+.mvtop h3{margin:0}
+.mvback{font-family:var(--disp);font-size:17px;padding:5px 18px;border:3px solid var(--ink);border-radius:10px;background:var(--gold);box-shadow:3px 3px 0 var(--ink);color:var(--ink);cursor:pointer}
+.mvin{font-family:var(--body);font-weight:800;font-size:14px;text-align:center;background:var(--gold);border:2px solid var(--ink);border-radius:6px;padding:2px 4px;white-space:nowrap}
+.mvin.tip0{background:#eef1f6}
+.mvtx b{display:block;font-family:var(--body);font-weight:800;font-size:16px;line-height:1.25}
+.mvtx small{display:block;font-size:12px;color:#5b6477;line-height:1.35}
+.mvtx i,.mvnote i{font-style:normal;font-family:var(--disp);color:#d89a00;margin-left:4px}
+.mvnote{font-size:12px;color:#5b6477;margin-top:8px}
+.mvnote i{margin:0 2px 0 0}
+.keys{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 14px;font-size:14px;margin-top:10px}
+.keys b{font-family:var(--disp);font-weight:400}
+.keys kbd{background:#eef1f6;border:2px solid var(--ink);border-radius:5px;padding:0 6px;font-family:var(--body);font-size:13px}
+.res-line{font-size:20px;margin:6px 0 14px}
+/* スマホ：タッチ操作（横画面）。左は指を置いた所が中心のスティック、右はボタン（ツッコミがいちばん大きい） */
+html,body{touch-action:manipulation}
+#touch{display:none;touch-action:none}
+#touch.on{display:block}
+#stickZone{position:absolute;left:0;top:22%;bottom:0;width:45%;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(27,33,48,.25);opacity:.55;left:calc(80px + env(safe-area-inset-left,0px));top:calc(100% - 90px)}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.85);border:3px solid var(--ink)}
+#stick.act{opacity:1}
+#tbtns{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:236px;height:200px;pointer-events:none}
+#tbtns button{position:absolute;pointer-events:auto;touch-action:none;width:74px;height:74px;border-radius:50%;border:3px solid var(--ink);background:rgba(255,250,240,.82);font-family:var(--disp);font-size:17px;color:var(--ink);box-shadow:3px 3px 0 var(--ink);padding:0}
+#tbtns button.on{background:var(--gold);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+#tbtns [data-k=a]{left:0;bottom:0} #tbtns [data-k=b]{left:82px;bottom:30px} #tbtns [data-k=c]{left:6px;bottom:84px;background:rgba(255,200,220,.88)}
+#tbtns [data-k=t]{right:0;bottom:56px;width:100px;height:100px;font-size:19px;background:rgba(255,207,58,.92)}
+#tpause{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);pointer-events:auto;width:44px;height:34px;border-radius:10px;border:3px solid var(--ink);background:rgba(255,250,240,.85);font-family:var(--disp);font-size:15px;color:var(--ink);padding:0}
+#rotate{display:none;position:fixed;inset:0;z-index:50;background:#10131c;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;font-size:18px}
+#rotate b{font-family:var(--disp);font-size:64px;display:inline-block;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){ #rotate{display:flex} }
+@media (max-height:520px){
+  .lb{top:8px} .lb .frame{height:16px;border-width:2px} .lb .nm{font-size:14px} .lb .wins i{width:11px;height:11px;border-width:2px}
+  #timer{font-size:30px;top:4px} .combo{top:74px;font-size:24px}
+  .pop{font-size:18px} .pop.big{font-size:36px} .pop.mid{font-size:22px} .pop.cue{font-size:32px} .pop.line{font-size:14px}
+  .logo{font-size:min(10vw,64px)} .sub{font-size:12px} .menu{margin-top:14px;gap:6px} .menu button{font-size:17px;padding:6px 14px}
+  .panel{padding:12px 16px;max-height:92vh;overflow:auto} .card .one,.card .rl{display:none} .card{padding:6px 10px;min-width:96px} .card .nm{font-size:16px} .panel h3{font-size:20px} #select h2{font-size:22px;top:2vh} .card .nm{font-size:20px} .card .one{font-size:12px}
+  .mvwrap{gap:8px} .mvrow{grid-template-columns:86px 1fr;padding:2px 0} .mvin{font-size:12px} .mvtx b{font-size:14px} .mvtx small{font-size:11px} .mvtop{top:-12px;margin-bottom:4px} .mvback{font-size:14px;padding:3px 14px} .mvhead{font-size:14px}
+  #netst{top:40px;font-size:11px} #onCode{font-size:17px;padding:5px 10px;margin-top:6px} .onbtns button{font-size:15px;padding:6px}
+  .tip{font-size:14px;bottom:auto;top:28%} #big{font-size:min(12vw,80px)}
+}
+</style>
+<canvas id="cv"></canvas>
+<canvas id="lines"></canvas>
+<div id="flash"></div>
+<div id="tstop"></div>
+<div id="kako"><span>盛れてる♡</span><span>なー 美女です</span></div>
+
+<div class="layer" id="pops"></div>
+<div class="layer" id="hud">
+  <div class="lb l"><div class="frame"><i class="trail" id="tr0"></i><i class="hp" id="hp0"></i></div><div class="nm" id="nm0"></div><div class="wins" id="w0"><i></i><i></i></div><div class="hs" id="hs0"><i></i><i></i><i></i></div></div>
+  <div id="timer">60</div>
+  <div id="netst"></div>
+  <div class="lb r"><div class="frame"><i class="trail" id="tr1"></i><i class="hp" id="hp1"></i></div><div class="nm" id="nm1"></div><div class="wins" id="w1"><i></i><i></i></div><div class="hs" id="hs1"><i></i><i></i><i></i></div></div>
+  <div class="combo l" id="cb0"></div><div class="combo r" id="cb1"></div>
+</div>
+<div class="layer" id="touch">
+  <div id="stickZone"><div id="stick"><i></i></div></div>
+  <div id="tbtns"><button data-k="c">必殺</button><button data-k="b">強</button><button data-k="a">弱</button><button data-k="t">ツッコミ</button></div>
+  <button id="tpause" aria-label="ひと休み">Ⅱ</button>
+</div>
+<div id="rotate"><b>📱</b><div>スマホを横にして遊んでね</div></div>
+<div id="big"></div>
+<div class="tip" id="tip"></div>
+
+<div class="scr on" id="load"><div style="font-family:var(--disp);font-size:30px">極上ファイター</div><div class="bar"><i id="loadBar"></i></div><small id="loadStep">選手入場の準備中…</small></div>
+
+<div class="scr" id="title">
+  <div class="logo">極上<b>ファイター</b></div>
+  <div class="sub">エクストリーム極上バトル</div>
+  <div class="menu" id="tmenu">
+    <button data-m="cpu">ひとりで遊ぶ <small>CPU と勝負</small></button>
+    <button data-m="vs">ふたりで遊ぶ <small>1台のキーボード・パッドで対戦</small></button>
+    <button data-m="online">オンライン対戦 <small>合言葉で、はなれた相手と</small></button>
+    <button data-m="help">あそびかた <small>ボタンとツッコミ</small></button>
+  </div>
+  <div class="hint">↑↓ で選ぶ　J / Enter / Space で決定</div>
+</div>
+
+<div class="scr" id="select">
+  <h2>選手をえらぶ</h2>
+  <div class="cards" id="cards"></div>
+  <div class="hint" id="selHint">← → で選ぶ　J で決定　K で戻る</div>
+</div>
+
+<div class="scr" id="pause"><div class="panel">
+  <h3>ひと休み</h3>
+  <div class="menu" id="pmenu" style="margin-top:6px">
+    <button data-m="resume">続ける</button>
+    <button data-m="moves">技をみる <small>2人の技の出し方</small></button>
+    <button data-m="select">選手をえらびなおす</button>
+    <button data-m="title">タイトルへ</button>
+  </div>
+  <div id="keysP"></div>
+</div></div>
+
+<div class="scr" id="online"><div class="panel">
+  <h3>オンライン対戦</h3>
+  <div style="font-size:14px;line-height:1.7">同じ合言葉を入れた2人で対戦します。<br>ひとりが「部屋をつくる」、もうひとりが「部屋にはいる」。</div>
+  <input id="onCode" maxlength="16" placeholder="合言葉（例：gokujo7）" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+  <div class="onbtns"><button id="onMake">部屋をつくる</button><button id="onJoin">部屋にはいる</button></div>
+  <div id="onStat"></div>
+  <div class="menu" style="margin-top:10px"><button class="sel" id="onBack">もどる</button></div>
+</div></div>
+
+<div class="scr" id="moves"><div class="panel wide">
+  <div class="mvtop"><h3>技をみる</h3><button class="mvback" data-m="movesBack">もどる</button></div>
+  <div class="mvwrap" id="movesBody"></div>
+  <div class="mvnote"><i>！</i> はボケ（大技）。ツッコミを合わせると返せる。必殺は、方向を押しながら必殺ボタン。</div>
+</div></div>
+
+<div class="scr" id="help"><div class="panel">
+  <h3>あそびかた</h3>
+  <div style="font-size:15px;line-height:1.7">2本先取。相手の体力を 0 にしたら勝ち。<br>
+  頭の上に <b style="color:#d89a00">！</b> が出たら<b>ボケ</b>（大技）の合図。<b>ツッコミ</b>を合わせると相手がずっこけて、殴り放題。<br>
+  でもツッコミを空振りすると、こっちが隙だらけ。<br>ハメられている最中でも <b>ツッコミ</b> で抜けられる（ハリセンは1ラウンド3枚）。ハリセンが光っている間に押すと <b>ハメ返し</b>。<br>
+  飛び道具や請求書にツッコむと打ち返せる。たなかっぱの大鎌は紙でできている。</div>
+  <div id="keysH"></div>
+  <div class="menu" style="margin-top:14px"><button class="sel" data-m="back">もどる</button></div>
+</div></div>
+
+<div class="scr" id="result"><div class="panel">
+  <h3 id="resTitle"></h3>
+  <div class="res-line" id="resLine"></div>
+  <div class="menu" id="rmenu">
+    <button data-m="again">もう一回</button>
+    <button data-m="select">選手をえらびなおす</button>
+    <button data-m="title">タイトルへ</button>
+  </div>
+</div></div>
+
+<script>
+window.__ld = {n:0, all:6, step:function(){ var L = window.__ld; L.n++; var b = document.getElementById('loadBar'), s = document.getElementById('loadStep'); if (b) b.style.width = Math.round(4+L.n/L.all*96) + '%'; if (s) s.textContent = '選手入場の準備中… ' + L.n + ' / ' + L.all; }};
+window.GOKUJO_GLB = { base:'models/', ids:['kirari','tanakappa'] };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onload="__ld.step()"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" onload="__ld.step()"></script>
+<script src="look-toon.js" onload="__ld.step()"></script>
+<script src="chars.js" onload="__ld.step()"></script>
+<script src="chars-glb.js"></script>
+<script>(function(){ var L = window.GOKUJO_CHARS_GLB; if (L) L.onProgress = function(){ __ld.step(); }; })();</script>
+<script src="game/audio.js"></script>
+<script src="fight/net.js"></script>
+<script src="fight/data.js"></script>
+<script src="fight/poses.js"></script>
+<script src="fight/main.js"></script>
+
+</html>
