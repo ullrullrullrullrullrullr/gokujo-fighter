@@ -89,13 +89,90 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .lb.r .wins{justify-content:flex-end}
 .lb .wins i{width:16px;height:16px;border:3px solid var(--ink);border-radius:50%;background:#3a3f52}
 .lb .wins i.on{background:var(--gold)}
-/* ハリセンの残り（ハメ抜けに使う）。光っている間に押すとハメ返し */
-.lb .hs{display:flex;gap:4px;margin-top:5px}
+/* ハリセンの残り（ハメ抜けに使う）。光っている間に押すとハメ返し。その隣に稟議ゲージ */
+.lb .rw{display:flex;align-items:center;gap:12px;margin-top:5px}
+.lb.r .rw{flex-direction:row-reverse}
+.lb .hs{display:flex;gap:4px}
 .lb.r .hs{justify-content:flex-end}
 .lb .hs i{width:22px;height:16px;background:#3a3f52;border:2px solid var(--ink);clip-path:polygon(0 100%,35% 0,65% 0,100% 100%);opacity:.5}
 .lb .hs i.on{background:linear-gradient(#fffaf0,#ffcf3a);opacity:1}
 .lb .hs.glow i.on{animation:hsGlow .25s ease-in-out infinite alternate}
 @keyframes hsGlow{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.6) drop-shadow(0 0 6px #fff6c8);transform:scale(1.25)}}
+/* 稟議ゲージ：ハンコ欄3つ（係長・部長・社長）。1欄＝1本。溜まり具合は欄の下から朱がにじみ、満ちたら印が押される */
+.rg{--shu:#e2421f;position:relative;display:flex;align-items:center}
+.lb.r .rg{flex-direction:row-reverse}
+.rg .cells{display:flex;border:2px solid var(--ink);border-radius:4px;background:var(--paper);box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.lb.r .rg .cells{flex-direction:row-reverse}
+.rg .cells i{position:relative;width:44px;height:26px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.rg .cells i+i{border-left:2px solid var(--ink)}
+.lb.r .rg .cells i+i{border-left:0;border-right:2px solid var(--ink)}
+.rg .cells u{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(226,66,31,.34);border-top:2px solid rgba(226,66,31,.7);text-decoration:none}
+.rg .cells u.z{border-top:0}
+.rg .cells b{position:relative;font-family:var(--body);font-weight:800;font-size:12px;line-height:1;letter-spacing:.02em;color:#a9a393;padding:3px 4px;border:2px solid transparent;border-radius:50%;white-space:nowrap}
+.rg .cells i.on u{display:none}
+.rg .cells i.on b{color:var(--shu);border-color:var(--shu);transform:rotate(-9deg);box-shadow:inset 0 0 0 1px rgba(226,66,31,.35)}
+.rg .cells i.hit b{animation:rgStamp .2s cubic-bezier(.3,1.6,.5,1) backwards}
+.rg .cells i.hit{animation:rgCell .24s linear}
+.rg .cells i.hit::after{content:"";position:absolute;inset:-5px;border:3px solid var(--shu);border-radius:50%;animation:rgRing .3s ease-out forwards;pointer-events:none}
+.rg .cells i.out b{animation:rgOut .25s ease-out}
+@keyframes rgStamp{0%{transform:rotate(-9deg) scale(3);opacity:0}60%{transform:rotate(-9deg) scale(.85);opacity:1}100%{transform:rotate(-9deg) scale(1)}}
+@keyframes rgCell{0%,100%{transform:none}25%{transform:translateY(4px)}55%{transform:translateY(-2px)}80%{transform:translateY(1px)}}
+@keyframes rgRing{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes rgOut{0%{color:#fff;background:var(--shu);transform:scale(1.3)}100%{background:transparent;transform:scale(1)}}
+/* 3つ揃った：欄全体が光って「決裁」。決め技が出せる合図 */
+.rg em{display:none;font-style:normal;font-family:var(--body);font-weight:800;font-size:17px;line-height:1;color:#fff;background:var(--shu);border:2px solid var(--ink);border-radius:5px;padding:4px 7px 5px;margin:0 0 0 8px;transform:rotate(-6deg);box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.lb.r .rg em{margin:0 8px 0 0;transform:rotate(6deg)}
+.rg s{display:none;text-decoration:none;font-family:var(--body);font-weight:800;font-size:13px;line-height:1;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:99px;padding:3px 9px;margin:0 6px;white-space:nowrap}
+.rg.full em{display:block;animation:rgKessai .2s cubic-bezier(.3,1.7,.5,1) backwards}
+.rg.full s{display:block}
+.rg.full .cells{animation:rgGlow .5s ease-in-out infinite alternate}
+@keyframes rgKessai{0%{transform:rotate(-6deg) scale(2.6);opacity:0}100%{opacity:1}}
+@keyframes rgGlow{from{box-shadow:2px 2px 0 rgba(0,0,0,.35),0 0 0 2px var(--gold)}to{box-shadow:2px 2px 0 rgba(0,0,0,.35),0 0 0 3px #fff3b8,0 0 14px 4px rgba(255,207,58,.9)}}
+.rg.no{animation:rgNo .26s linear}
+@keyframes rgNo{0%,100%{transform:none}20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+/* 決め技の演出中は HUD をしまう */
+#hud.cine{visibility:hidden}
+/* ゲージ技の見せ方（カットイン・却下・画面の縁・飛ばす） */
+#gfx{--shu:#e2421f;overflow:hidden}
+.gcut{--c:#ff6f9c;position:absolute;top:47px;height:48px;display:flex;align-items:center;gap:14px;max-width:calc(50% - 22px);padding:0 34px 0 44px;background:var(--c);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);animation:gcutL var(--t,.6s) linear forwards}
+.gcut::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(27,33,48,0) 0 18px,rgba(27,33,48,.16) 18px 30px),linear-gradient(90deg,rgba(27,33,48,.5),rgba(27,33,48,0) 55%)}
+.gcut.l{left:-24px;transform-origin:0 50%}
+.gcut.r{right:-24px;flex-direction:row-reverse;padding:0 44px 0 34px;animation-name:gcutR}
+.gcut.r::before{transform:scaleX(-1)}
+.gcut>*{position:relative}
+.gcut .who{font-family:var(--body);font-weight:800;font-size:16px;line-height:1;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:99px;padding:4px 11px;white-space:nowrap;transform:skewX(12deg)}
+.gcut.r .who{transform:skewX(-12deg)}
+.gcut .mv{font-family:var(--disp);font-size:min(4.4vw,32px);line-height:1;color:#fff;white-space:nowrap;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;transform:skewX(12deg)}
+.gcut.r .mv{transform:skewX(-12deg)}
+.gcut .cost{display:flex;gap:5px;transform:skewX(12deg)}
+.gcut.r .cost{transform:skewX(-12deg)}
+.gcut .cost i{width:32px;height:32px;border-radius:50%;background:var(--paper);border:3px solid var(--shu);color:var(--shu);font-style:normal;font-family:var(--body);font-weight:800;font-size:16px;line-height:26px;text-align:center;transform:rotate(-10deg);box-shadow:0 0 0 2px var(--ink)}
+@keyframes gcutL{0%{transform:translateX(-104%) skewX(-12deg)}12%{transform:translateX(10px) skewX(-12deg)}20%,82%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(-104%) skewX(-12deg)}}
+@keyframes gcutR{0%{transform:translateX(104%) skewX(12deg)}12%{transform:translateX(-10px) skewX(12deg)}20%,82%{transform:translateX(0) skewX(12deg)}100%{transform:translateX(104%) skewX(12deg)}}
+/* 決め技（3本）：画面の幅いっぱいの帯。選手は隠さない高さに */
+.gcut.c3{top:0;height:128px;padding:0 44px;left:-24px;right:-24px;max-width:none;justify-content:center;gap:24px;background:var(--ink);border-width:0;box-shadow:0 10px 0 var(--c),0 14px 0 var(--ink)}
+.gcut.c3::before{background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 26px,rgba(255,255,255,.07) 26px 44px)}
+.gcut.c3 .mv{font-size:min(8vw,76px);color:var(--gold);-webkit-text-stroke:0;text-shadow:4px 4px 0 var(--c)}
+.gcut.c3 .who{font-size:20px}
+.gcut.c3 .kes{font-family:var(--body);font-weight:800;font-size:min(5vw,46px);line-height:1;color:var(--shu);border:5px solid var(--shu);border-radius:10px;padding:6px 12px 8px;background:var(--paper);white-space:nowrap;animation:gKes .22s .16s cubic-bezier(.3,1.7,.5,1) backwards}
+.gcut.l .kes{transform:skewX(12deg) rotate(-8deg)} .gcut.r .kes{transform:skewX(-12deg) rotate(8deg)}
+@keyframes gKes{0%{scale:3.4;opacity:0}100%{scale:1;opacity:1}}
+/* 却下：足りないのに押した。ゲージの上にハンコ */
+.gden{position:absolute;font-family:var(--body);font-weight:800;font-size:30px;line-height:1;color:var(--shu);background:rgba(255,250,240,.94);border:4px solid var(--shu);border-radius:8px;padding:5px 12px 7px;white-space:nowrap;box-shadow:0 0 0 2px var(--ink);transform:translate(-50%,-50%) rotate(-11deg);animation:gDen .62s linear forwards}
+@keyframes gDen{0%{scale:2.8;opacity:0}14%{scale:.9;opacity:1}22%,74%{scale:1;opacity:1}100%{scale:1;opacity:0}}
+/* 2本技の予告：画面の縁が赤く点滅（暗い縁と交互） */
+#gedge{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 0 7px #ff2b2b,inset 0 0 70px 18px rgba(255,43,43,.6)}
+#gedge.on{animation:gEdge .2s steps(1) infinite}
+#gedge.l{box-shadow:inset 0 0 0 7px #ff2b2b,inset 60px 0 70px 0 rgba(255,43,43,.6),inset 0 0 50px 10px rgba(255,43,43,.4)}
+#gedge.r{box-shadow:inset 0 0 0 7px #ff2b2b,inset -60px 0 70px 0 rgba(255,43,43,.6),inset 0 0 50px 10px rgba(255,43,43,.4)}
+@keyframes gEdge{0%{opacity:1}50%{opacity:.25;filter:brightness(.35)}}
+/* 決め技の演出中：押した側の隅に「飛ばす✓」 */
+.gskip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));display:none;font-family:var(--body);font-weight:800;font-size:15px;line-height:1;color:#fff;background:rgba(27,33,48,.6);border:2px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.gskip.l{left:calc(16px + env(safe-area-inset-left,0px))} .gskip.r{right:calc(16px + env(safe-area-inset-right,0px))}
+.gskip.show{display:block}
+.gskip.ok{color:var(--ink);background:var(--gold);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);animation:gSkip .16s cubic-bezier(.3,1.7,.5,1)}
+@keyframes gSkip{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){ #gedge.on{animation:none;opacity:.8} .rg.full .cells{animation:none;box-shadow:0 0 0 3px var(--gold)} }
 #timer{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:84px;text-align:center;font-family:var(--disp);font-size:44px;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
 .combo{position:absolute;top:118px;font-family:var(--disp);color:#fff;font-size:34px;line-height:1;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink);opacity:0;transition:opacity .25s}
 .combo small{font-size:18px;color:var(--gold)}
@@ -158,6 +235,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .mvtx i,.mvnote i{font-style:normal;font-family:var(--disp);color:#d89a00;margin-left:4px}
 .mvnote{font-size:12px;color:#5b6477;margin-top:8px}
 .mvnote i{margin:0 2px 0 0}
+/* ハンコが要る技の印（技の一覧で、技名のうしろに本数ぶん並べる） */
+.han{display:inline-block;font-style:normal;font-family:var(--body);font-weight:800;font-size:11px;line-height:15px;width:19px;height:19px;text-align:center;color:#e2421f;background:#fff;border:2px solid #e2421f;border-radius:50%;transform:rotate(-9deg);margin:0 1px 0 3px;vertical-align:2px}
+.mvnote .han{margin:0 3px 0 0;vertical-align:0}
 .keys{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 14px;font-size:14px;margin-top:10px}
 .keys b{font-family:var(--disp);font-weight:400}
 .keys kbd{background:#eef1f6;border:2px solid var(--ink);border-radius:5px;padding:0 6px;font-family:var(--body);font-size:13px}
@@ -175,6 +255,10 @@ html,body{touch-action:manipulation}
 #tbtns button.on{background:var(--gold);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 #tbtns [data-k=a]{left:0;bottom:0} #tbtns [data-k=b]{left:82px;bottom:30px} #tbtns [data-k=c]{left:6px;bottom:84px;background:rgba(255,200,220,.88)}
 #tbtns [data-k=t]{right:0;bottom:56px;width:100px;height:100px;font-size:19px;background:rgba(255,207,58,.92)}
+#tbtns [data-k=ab]{left:80px;bottom:110px;width:56px;height:56px;font-family:var(--body);font-weight:800;font-size:26px;line-height:1;background:rgba(255,250,240,.7);color:rgba(27,33,48,.7);border-color:rgba(27,33,48,.7);box-shadow:none}
+#tbtns [data-k=ab].rdy{background:#e2421f;color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);animation:tSuper .45s ease-in-out infinite alternate}
+#tbtns [data-k=ab].on{background:var(--gold);color:var(--ink);animation:none}
+@keyframes tSuper{from{filter:none}to{filter:brightness(1.25) drop-shadow(0 0 8px #ffe27a)}}
 #tpause{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);pointer-events:auto;width:44px;height:34px;border-radius:10px;border:3px solid var(--ink);background:rgba(255,250,240,.85);font-family:var(--disp);font-size:15px;color:var(--ink);padding:0}
 #rotate{display:none;position:fixed;inset:0;z-index:50;background:#10131c;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;font-size:18px}
 #rotate b{font-family:var(--disp);font-size:64px;display:inline-block;animation:rot 1.6s ease-in-out infinite}
@@ -182,6 +266,11 @@ html,body{touch-action:manipulation}
 @media (orientation:portrait) and (pointer:coarse){ #rotate{display:flex} }
 @media (max-height:520px){
   .lb{top:8px} .lb .frame{height:16px;border-width:2px} .lb .nm{font-size:14px} .lb .wins i{width:11px;height:11px;border-width:2px}
+  .lb .rw{margin-top:3px;gap:8px} .lb .hs i{width:17px;height:13px}
+  .rg .cells i{width:36px;height:20px} .rg .cells b{font-size:11px;padding:2px 2px} .rg em{font-size:13px;padding:2px 5px 3px;margin-left:5px} .lb.r .rg em{margin-right:5px} .rg s{font-size:11px;padding:2px 6px;margin:0 4px}
+  .gcut{top:25px;height:36px;gap:8px;padding:0 20px 0 34px;border-width:3px;box-shadow:0 4px 0 var(--ink)} .gcut.r{padding:0 34px 0 20px} .gcut .who{font-size:13px;padding:3px 9px;border-width:2px} .gcut .mv{font-size:min(4.4vw,24px);-webkit-text-stroke-width:5px} .gcut .cost i{width:24px;height:24px;font-size:12px;line-height:19px;border-width:2px}
+  .gcut.c3{top:0;height:84px;padding:0 40px;gap:14px;box-shadow:0 6px 0 var(--c),0 9px 0 var(--ink)} .gcut.c3 .mv{font-size:min(7vw,42px);text-shadow:3px 3px 0 var(--c)} .gcut.c3 .who{font-size:14px} .gcut.c3 .kes{font-size:min(4.4vw,28px);border-width:3px;padding:3px 8px 5px}
+  .gden{font-size:20px;border-width:3px;padding:3px 8px 5px} .gskip{font-size:13px;padding:4px 10px;top:calc(6px + env(safe-area-inset-top,0px))}
   #timer{font-size:30px;top:4px} .combo{top:74px;font-size:24px}
   .pop{font-size:18px} .pop.big{font-size:36px} .pop.mid{font-size:22px} .pop.cue{font-size:32px} .pop.line{font-size:14px}
   .menu{margin-top:14px;gap:6px} .menu button{font-size:17px;padding:6px 14px}
@@ -205,15 +294,16 @@ html,body{touch-action:manipulation}
 
 <div class="layer" id="pops"></div>
 <div class="layer" id="hud">
-  <div class="lb l"><div class="frame"><i class="trail" id="tr0"></i><i class="hp" id="hp0"></i></div><div class="nm" id="nm0"></div><div class="wins" id="w0"><i></i><i></i></div><div class="hs" id="hs0"><i></i><i></i><i></i></div></div>
+  <div class="lb l"><div class="frame"><i class="trail" id="tr0"></i><i class="hp" id="hp0"></i></div><div class="nm" id="nm0"></div><div class="wins" id="w0"><i></i><i></i></div><div class="rw"><div class="hs" id="hs0"><i></i><i></i><i></i></div><div class="rg" id="rg0" aria-label="稟議ゲージ"><div class="cells"><i><u></u><b>係長</b></i><i><u></u><b>部長</b></i><i><u></u><b>社長</b></i></div><em>決裁</em><s></s></div></div></div>
   <div id="timer">60</div>
   <div id="netst"></div>
-  <div class="lb r"><div class="frame"><i class="trail" id="tr1"></i><i class="hp" id="hp1"></i></div><div class="nm" id="nm1"></div><div class="wins" id="w1"><i></i><i></i></div><div class="hs" id="hs1"><i></i><i></i><i></i></div></div>
+  <div class="lb r"><div class="frame"><i class="trail" id="tr1"></i><i class="hp" id="hp1"></i></div><div class="nm" id="nm1"></div><div class="wins" id="w1"><i></i><i></i></div><div class="rw"><div class="hs" id="hs1"><i></i><i></i><i></i></div><div class="rg" id="rg1" aria-label="稟議ゲージ"><div class="cells"><i><u></u><b>係長</b></i><i><u></u><b>部長</b></i><i><u></u><b>社長</b></i></div><em>決裁</em><s></s></div></div></div>
   <div class="combo l" id="cb0"></div><div class="combo r" id="cb1"></div>
 </div>
+<div class="layer" id="gfx"><div id="gedge"></div><div class="gskip l" id="gsk0"></div><div class="gskip r" id="gsk1"></div></div>
 <div class="layer" id="touch">
   <div id="stickZone"><div id="stick"><i></i></div></div>
-  <div id="tbtns"><button data-k="c">必殺</button><button data-k="b">強</button><button data-k="a">弱</button><button data-k="t">ツッコミ</button></div>
+  <div id="tbtns"><button data-k="c">必殺</button><button data-k="ab" aria-label="決め技（弱と強を同時に押す）">超</button><button data-k="b">強</button><button data-k="a">弱</button><button data-k="t">ツッコミ</button></div>
   <button id="tpause" aria-label="ひと休み">Ⅱ</button>
 </div>
 <div id="rotate"><b>📱</b><div>スマホを横にして遊んでね</div></div>
@@ -266,7 +356,7 @@ html,body{touch-action:manipulation}
 <div class="scr" id="moves"><div class="panel wide">
   <div class="mvtop"><h3>技をみる</h3><button class="mvback" data-m="movesBack">もどる</button></div>
   <div class="mvwrap" id="movesBody"></div>
-  <div class="mvnote"><i>！</i> はボケ（大技）。ツッコミを合わせると返せる。必殺は、方向を押しながら必殺ボタン。</div>
+  <div class="mvnote"><i>！</i> はボケ（大技）。ツッコミを合わせると返せる。必殺は、方向を押しながら必殺ボタン。<br><em class="han">印</em> はハンコが要る技（押した時にハンコを使う。足りないと「却下」）。ハンコが3つ揃ったら、弱と強を同時に押すと決め技。</div>
 </div></div>
 
 <div class="scr" id="help"><div class="panel">
@@ -274,7 +364,9 @@ html,body{touch-action:manipulation}
   <div style="font-size:15px;line-height:1.7">2本先取。相手の体力を 0 にしたら勝ち。<br>
   頭の上に <b style="color:#d89a00">！</b> が出たら<b>ボケ</b>（大技）の合図。<b>ツッコミ</b>を合わせると相手がずっこけて、殴り放題。<br>
   でもツッコミを空振りすると、こっちが隙だらけ。<br>ハメられている最中でも <b>ツッコミ</b> で抜けられる（ハリセンは1ラウンド3枚）。ハリセンが光っている間に押すと <b>ハメ返し</b>。<br>
-  飛び道具や請求書にツッコむと打ち返せる。たなかっぱの大鎌は紙でできている。</div>
+  飛び道具や請求書にツッコむと打ち返せる。たなかっぱの大鎌は紙でできている。<br>
+  殴っても殴られても、体力バーの下の<b>ハンコ</b>が溜まる（ハメられている間はよく溜まる）。強い必殺はハンコを1つか2つ使う。<br>
+  3つ揃うと<b style="color:#e2421f">決裁</b>。<b>弱と強を同時</b>に押すと、いちばん強い<b>決め技</b>。ただし読まれてツッコまれると大ピンチ。</div>
   <div id="keysH"></div>
   <div class="menu" style="margin-top:14px"><button class="sel" data-m="back">もどる</button></div>
 </div></div>
@@ -303,8 +395,19 @@ window.GOKUJO_GLB = { base:'models/', ids:['kirari','tanakappa'] };
 <script src="fight/net.js"></script>
 <script src="fight/data.js"></script>
 <script src="fight/poses.js"></script>
+<script src="fight/cine/kirari.js"></script>
+<script src="fight/cine/tanakappa.js"></script>
+<script src="fight/cine/kunchi.js"></script>
+<script src="fight/cine/naa.js"></script>
+<script src="fight/cine/marokichi.js"></script>
+<script src="fight/cine/hihei.js"></script>
+<script src="fight/cine/pekochi.js"></script>
+<script src="fight/cine/shiwasu.js"></script>
+<script src="fight/cine/seki.js"></script>
+<script src="fight/cine/mahoro.js"></script>
 <script src="fight/main.js"></script>
 <script src="fight/title.js"></script>
 <script src="fight/log.js"></script>
+<script src="fight/gauge.js"></script>
 
 </html>

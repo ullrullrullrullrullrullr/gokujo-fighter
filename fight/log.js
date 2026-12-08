@@ -5,7 +5,7 @@
  * タイトルの右上の「記録：オン／オフ」で止められる（この端末に覚える）。
  * VER は公開のたびに上げる（技の数値が変わると古い記録は同じ試合にならないので、当時の版で再生する）。 */
 (function(){
-  var VER = '2026-12-09a';
+  var VER = '2026-12-09b';
   var DB = 'https://gokujoslotbattle-default-rtdb.asia-southeast1.firebasedatabase.app';
   var MIN_F = 600, MAX_F = 40000;   // 10 秒未満は送らない／長すぎる記録は打ち切る
   var ls = (function(){ try { return window.localStorage; } catch (e){ return null; } })();

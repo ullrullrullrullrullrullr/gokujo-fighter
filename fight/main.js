@@ -215,7 +215,7 @@ function makeFighter(id, side){
   noSnap(ud);
   var F = { id:id, def:def, side:side, g:g, obj:obj, shk:shk, ud:ud, u:u, J:u.J, H:def.H,
     x:0, y:0, vx:0, vy:0, dir:1, hp:CM.hp, st:'idle', sf:0, mv:null, mf:0, stun:0, wins:0,
-    props:[], pose:null, poseFrom:null, blend:1, blendLen:1, shake:0, shakeAmp:0, combo:0, comboT:0, jug:0, inp:null, ai:null, hitN:0, lastHit:-99, armorUsed:0, counterable:0, faceCam:0, yaw:0 };
+    props:[], pose:null, poseFrom:null, blend:1, blendLen:1, shake:0, shakeAmp:0, combo:0, comboT:0, jug:0, inp:null, ai:null, hitN:0, lastHit:-99, armorUsed:0, counterable:0, faceCam:0, yaw:0, gauge:0, healed:0 };
   // ハリセン（近い手）
   var hs = ud.props && ud.props.harisen; if (hs){ hs.rotation.y += PI/2; F.props.push(seatInfo(hs, 'r')); } F.harisen = hs;   // 扇の面をカメラへ向ける
   var tb = ud.props && ud.props.tablet; if (tb && tb.isObject3D){ F.props.push(seatInfo(tb, 'l')); F.tablet = tb; }
@@ -307,7 +307,7 @@ function startMove(F, key){
   if (mv.petals) petals(F);
   F.st = 'atk'; F.sf = 0; F.mv = mv; F.mvKey = key; F.mf = 0; F.hitN = 0; F.lastHit = -99; F.hitAny = 0; F.armorUsed = 0; F.spawned = 0;
   if (!mv.air && onGround(F)) F.vx = 0;
-  if (mv.boke) cue(F); else if (F.reproT > 0) cue(F, 1);
+  if (mv.boke) cue(F, 0, mv.cost | 0); else if (F.reproT > 0) cue(F, 1);
   F.mvId = (F.mvId || 0) + 1;
   if (mv.name) popAt(F, mv.name, 'mid', 1.15);
   hitSnd('whiff');
@@ -373,8 +373,10 @@ function startMatch(){
   fighters[1].ai = (G.mode === 'cpu' || G.mode === 'demo') ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].ai = G.mode === 'demo' ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].oppo = fighters[1]; fighters[1].oppo = fighters[0];
+  G.aiMask = (fighters[0].ai ? 1 : 0) | (fighters[1].ai ? 2 : 0);   // CPU の側（演出を飛ばすとき、CPU は人に合わせる）
   $('nm0').textContent = fighters[0].def.name; $('nm1').textContent = fighters[1].def.name;
   G.round = 1; fighters.forEach(function(F){ F.wins = 0; });
+  G.cine = null; cineBuild(G.pick[0]); cineBuild(G.pick[1]);
   prewarm();
   startRound();
   show('hud'); bgm('event');
@@ -384,14 +386,14 @@ function startRound(){
   fighters.forEach(function(F, i){
     F.obj.visible = true; F.obj.rotation.z = 0; F.gag = null; F.boing = 0; F.shk.scale.set(1, 1, 1);
     if (F.afro){ F.afro.parent && F.afro.parent.remove(F.afro); F.afro = null; }
-    F.harisenN = HAME.per; F.hameT = 0; F.hameDmg = 0; F.hameN = 0;
+    F.healed = 0; F.harisenN = HAME.per; F.hameT = 0; F.hameDmg = 0; F.hameN = 0;
     F.revived = 0; F.bigT = 0; F.bigVis = 1; F.drunkT = 0; F.smallT = 0; F.clearT = 0; F.autoT = 0; F.reproT = 0; F.noriDmg = 0; F.sealed = {}; F.lastSp = null; $('nm' + i).textContent = F.def.name;
     F.paper = F.def.paper || 0; F.scyN = 0; F.scyBroken = false; if (F.scyHold) F.scyHold.visible = true;
     F.x = i ? 1.35 : -1.35; F.y = 0; F.vx = F.vy = 0; F.dir = i ? -1 : 1; F.hp = CM.hp; F.st = 'idle'; F.sf = 0; F.mv = null; F.stun = 0; F.combo = 0; F.comboT = 0; F.jug = 0; F.faceCam = 0; F.trail = CM.hp; F.trailT = 0;
     F.inp.at = {}; F.inp.hist = [];
   });
   if (G.tarai){ scene.remove(G.tarai); G.tarai = null; }
-  G.timer = CM.roundSec*60; G.phase = 'intro'; G.phaseF = 0; G.stop = 0; G.slow = 0; G.ko = null; G.winner = null;
+  G.timer = CM.roundSec*60; G.phase = 'intro'; G.phaseF = 0; G.stop = 0; G.slow = 0; G.ko = null; G.winner = null; G.cine = null; G.koCine = 0;
   big(G.round >= 3 ? 'ファイナル' : 'ROUND ' + G.round, 'sm');
   if (G.round === 1 && G.mode === 'cpu' && !G.shownKeys) { G.shownKeys = 1; tip(IS_TOUCH ? '左で移動、右のボタンで攻撃。<kbd>ツッコミ</kbd> は大きいボタン' : '<kbd>J</kbd> 弱　<kbd>K</kbd> 強　<kbd>L</kbd> 必殺　<kbd>Space</kbd> ツッコミ', 150); }
   sfx('cutin');
@@ -424,6 +426,7 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   if (window.FIGHT_LOG && !ext) FIGHT_LOG.frame(encIn(hum0 || {}), encIn(h1 || {}));
   feed(F0.inp, hum0, F0.dir); feed(F1.inp, h1, F1.dir);
   fighters.forEach(function(F){ F.px = F.x; F.py = F.y; });
+  if (G.cine){ cineStep(hum0 || {}, h1 || {}); fighters.forEach(shakeTick); return; }   // 3本技の演出中：試合もタイマーも止める
   if (G.stop > 0){ G.stop--; fighters.forEach(shakeTick); return; }
   if (G.slow > 0){ G.slow--; if ((G.slow % Math.round(1/CM.koSlow)) !== 0){ fighters.forEach(shakeTick); return; } }
   if (G.ts){ if (--G.ts.t <= 0){ G.ts = null; $('tstop').classList.remove('on'); sfx('chime'); } }
@@ -455,6 +458,7 @@ function tryEscape(F){
   if (G.phase !== 'fight') return;
   if (!hamed(F) && !(G.ts && G.ts.o !== F)){ F.hameT = 0; if (actionable(F)){ F.hameDmg = 0; F.hameN = 0; } return; }
   F.hameT = (F.hameT || 0) + 1;
+  if (!G.ts && F.hameT % GA.hameEvery === 0) gain(F, GA.hameGain);
   if (hameGlow(F) && F.hameT % HAME.cycle === HAME.cycle - HAME.glow && F.harisenN > 0) popAt(F, '今！', 'cue', 1.15, HAME.glow);
   if (!(F.inp.at.t && F.inp.frame - F.inp.at.t <= 24) || F.harisenN <= 0) return;   // ヒットストップ中に押しても効くよう、受付は長め
   consume(F.inp, 't');
@@ -471,10 +475,10 @@ function tryEscape(F){
   if (perfect){
     var back = Math.max(HAME.min, Math.round((F.hameDmg || 0)*2));
     A.hp = Math.max(0, A.hp - back); A.trailT = 40;
-    big('ハメ返し！'); line(F, pick(F.def.tsukLine)); popAt(A, '-' + back, 'big', 1.2, 60);
+    gain(F, GA.hameBack); big('ハメ返し！'); line(F, pick(F.def.tsukLine)); popAt(A, '-' + back, 'big', 1.2, 60);
     G.stop = 24; G.slow = 40; lines(1.3); flash(3); shakeCam(.1, 20); ev('hameBack');
     hpCheck(F, A);
-  } else { popAt(F, 'ハメ抜け', 'big', 1.3, 50); G.stop = 12; flash(1); shakeCam(.05, 10); ev('hameOut'); }
+  } else { gain(F, GA.escape); popAt(F, 'ハメ抜け', 'big', 1.3, 50); G.stop = 12; flash(1); shakeCam(.05, 10); ev('hameOut'); }
   F.hameDmg = 0; F.hameN = 0; F.hameT = 0;
 }
 function updHarisen(){ fighters.forEach(function(F, i){ var el = $('hs' + i); if (!el) return; var c = el.children; for (var k = 0; k < c.length; k++) c[k].className = k < F.harisenN ? 'on' : ''; el.classList.toggle('glow', hamed(F) && hameGlow(F) && F.harisenN > 0); }); }
@@ -496,7 +500,7 @@ function update(F){
 
   switch (F.st){
     case 'jsq':
-      if (pressed(inp, 'c')){ consume(inp, 'c'); F.vy = 0; startMove(F, 'spB'); break; }
+      if (pressed(inp, 'c')){ consume(inp, 'c'); F.vy = 0; special(F, 'spB'); break; }
       if (F.sf >= CM.jumpSquat){ F.st = 'air'; F.sf = 0; F.vy = F.def.jumpV; F.vx = F.jdir*F.def.jumpVx; F.airAtk = 0; sfx('step'); }
       break;
     case 'air':
@@ -525,6 +529,7 @@ function update(F){
     case 'tsuk': tsukTick(F); break;
     case 'gag': gagTick(F); break;
     case 'tsukOK': if (F.sf >= F.stun) setSt(F, onGround(F) ? 'idle' : 'air'); break;
+    case 'deny': if (F.sf >= GA.deniedF) setSt(F, 'idle'); break;
   }
   if (actionable(F)) freeAct(F);
 }
@@ -533,6 +538,7 @@ function freeAct(F){
   if (G.phase !== 'fight') return;
   // 攻撃
   if (pressed(inp, 't')){ consume(inp, 't'); startTsuk(F); return; }
+  if (sp3Want(F) && (F.gauge >= GA.max || inp.at.a === inp.at.b)){ super3(F); return; }   // 3本技：弱＋強。ゲージ不足の「却下」は、ぴったり同時に押したときだけ（連打の暴発で止まらないように）
   if (pressed(inp, 'c')){ consume(inp, 'c'); special(F); return; }
   if (pressed(inp, 'b')){ consume(inp, 'b'); startMove(F, h.d ? 'b2' : 'b5'); return; }
   if (pressed(inp, 'a')){ consume(inp, 'a'); startMove(F, h.d ? 'a2' : 'a5'); return; }
@@ -550,9 +556,10 @@ function freeAct(F){
   }
   F.st = 'idle'; F.vx = 0;
 }
-function special(F){
+function special(F, force){
   var inp = F.inp, h = inp.held, k;
-  if (cmd(inp, CMD.c623) || h.u) k = 'spB';
+  if (force) k = force;
+  else if (cmd(inp, CMD.c623) || h.u) k = 'spB';
   else if (cmd(inp, CMD.c236)) k = 'spA';
   else if (cmd(inp, CMD.c214) || inp.f) k = 'spC';
   else if (h.d) k = 'spD';
@@ -560,12 +567,35 @@ function special(F){
   if (F.sealed && F.sealed[k]){ popAt(F, '差し押さえ中', 'big', 1.4, 50); sfx('buzz'); setSt(F, 'hit', 14); F.hitPose = 'hitL'; return; }
   if (F.def.moves[k] && F.def.moves[k].bodyguard){ var bgE = ents.find(function(e){ return e.guardOf === F; }); if (bgE){ bgE.charge = true; popAt(F, 'いけっ', 'mid', 1.4); return; } }
   // 場に残る効果は重ねられない：同じ技の物が残っている間は出せない（モテ期の連打などで相手が何もできなくなるのを防ぐ）
-  if (ents.some(function(e){ return e.own === F && e.ownKey === k; }) || (F.def.moves[k] && F.def.moves[k].conveyor && G.conv)){ popAt(F, '（品切れ）', 'line', 1.3, 40); sfx('buzz'); return; }
+  if (ents.some(function(e){ return e.own === F && e.ownKey === k; }) || (F.def.moves[k] && F.def.moves[k].conveyor && G.conv) || (F.def.moves[k] && F.def.moves[k].proj && !F.def.moves[k].proj.multi && projs.some(function(p){ return p.owner === F; }))){ popAt(F, '稟議中', 'line', 1.3, 40); sfx('buzz'); return; }
+  var cost = (F.def.moves[k] && F.def.moves[k].cost) | 0;
+  if (cost && F.gauge < cost*GA.unit){ denied(F); return; }   // ゲージ不足：「却下」
+  if (cost){ F.gauge -= cost*GA.unit; hud('cutin', F.side, mvName(F, k), cost); if (cost >= 2) hud('edge', F.side, 40); }   // 出した時点で消費（空振り・ガードでも戻らない）
   F.lastSp = k;
   startMove(F, k);
 }
+/* ---- 稟議ゲージ ---- */
+function gain(F, n){ if (G.phase !== 'fight' || !(n > 0)) return; F.gauge = Math.min(GA.max, (F.gauge || 0) + n); }
+function gmv(A, mv, proj){ return !!(mv.gm || mv.cost > 0 || (proj && proj.cost > 0) || (!proj && A.st === 'atk' && A.mv && A.mv.cost > 0)); }   // ゲージ技（とその技が出した物）か。ゲージ技で与えたダメージでは溜まらない
+function heal(F, n){ n = Math.max(0, Math.min(n, GA.healCap - (F.healed || 0), CM.hp - F.hp)); F.hp += n; F.healed = (F.healed || 0) + n; return n; }   // 回復は 1 ラウンド合計 healCap まで
+function hud(fn, a, b, c){ var H = window.FIGHT_HUD; if (H && typeof H[fn] === 'function' && once('hud' + fn + a)) try { H[fn](a, b, c); } catch (e){} }
+function mvName(F, k){ var mv = F.def.moves[k]; if (mv && mv.name) return mv.name; var rows = (D.cmds && D.cmds[F.id]) || []; for (var i = 0; i < rows.length; i++) if (rows[i][0] === k) return rows[i][1]; return ''; }
+function denied(F){   // 押して何も起きないボタンを作らない：首を振って「却下」
+  F.st = 'deny'; F.sf = 0; F.mv = null; if (onGround(F)) F.vx = 0;
+  popAt(F, '却下', 'mid', 1.3, 36); sfx('buzz'); hud('denied', F.side); ev('denied');
+}
+function sp3Want(F){   // 弱＋強の同時押し（数フレームのずれは許す）
+  var at = F.inp.at; return !!(F.def.moves.sp3 && at.a && at.b && pressed(F.inp, 'a') && pressed(F.inp, 'b') && Math.abs(at.a - at.b) <= GA.sp3Buf);
+}
+function super3(F){
+  var mv = F.def.moves.sp3; consume(F.inp, 'a'); consume(F.inp, 'b');
+  if (F.gauge < mv.cost*GA.unit){ denied(F); return; }
+  F.gauge -= mv.cost*GA.unit; startMove(F, 'sp3'); hud('cutin', F.side, mv.name, 3); sfx('alarm'); ev('sp3');
+}
 function atkTick(F){
   var mv = F.mv, inp = F.inp, en0 = ents.length;
+  // 弱・強の出始めにもう片方を押したら 3本技へ切り替える（同時押しの猶予。ゲージが足りるときだけ）
+  if (F.mf <= GA.sp3Buf && !F.hitAny && onGround(F) && F.gauge >= GA.max && F.def.moves.sp3 && (((F.mvKey === 'a5' || F.mvKey === 'a2') && pressed(inp, 'b')) || ((F.mvKey === 'b5' || F.mvKey === 'b2') && pressed(inp, 'a')))){ super3(F); return; }
   if (mv.go){ if (F.mf >= mv.go[0] && F.mf < mv.go[1]) F.vx = F.dir*mv.go[2]; else if (onGround(F)) F.vx *= .7; }
   else if (onGround(F) && !mv.air) F.vx *= .7;
   if (mv.lift && F.mf === mv.lift[0]){ F.vy = Math.sqrt(2*CM.gUp*mv.lift[2]); }
@@ -584,13 +614,13 @@ function atkTick(F){
     if (mv.gacha) gacha(F);
     if (mv.bodyguard) bodyguard(F, mv);
     if (mv.hearts) hearts(F, mv);
-    for (var ei = en0; ei < ents.length; ei++){ ents[ei].own = F; ents[ei].ownKey = F.mvKey; }   // 場に残る物に持ち主と技を記す（重ねがけの禁止に使う）
+    for (var ei = en0; ei < ents.length; ei++){ ents[ei].own = F; ents[ei].ownKey = F.mvKey; ents[ei].cost = mv.cost | 0; }   // 場に残る物に持ち主と技を記す（重ねがけの禁止に使う）
   }
   if (mv.catchStance && F.mf >= mv.s && F.mf < mv.s + mv.a){ var O3 = F.oppo; if (Math.abs(O3.x - F.x) < .95 && onGround(O3) && O3.st !== 'gag'){ var hc = hurtBoxes(O3); if (hc.length){ popAt(F, 'つかまえた', 'mid', 1.5); contact(F, O3, F.def.catchMv, hc[0], hc[0], null); F.mf = mv.s + mv.a; } } }
   if (mv.nori && F.noriDmg > 0){ F.noriT = (F.noriT || 22) - 1; if (F.noriT <= 0 || F.mf >= mv.s + mv.a){ noriBack(F); } }
   if (mv.proj && mv.proj.multi && F.mf > mv.s && mv.proj.multi.indexOf(F.mf - mv.s) >= 0) spawnProj(F, mv);
   if (mv.counter && F.mf === mv.s && mv.reflect) { var kt = textPlane('(°д° )!!', .7, '#ffffff', '#1b2130'); kt.position.set(F.x + F.dir*.55, 1.1, .4); addFx(kt, mv.a, function(f, L){ kt.position.x = F.x + F.dir*.55; kt.scale.setScalar(1 + Math.sin(f*.3)*.05); }); }
-  if (mv.sleep && F.mf >= mv.s && F.mf < mv.s + mv.a){ if (mv.heal && F.hp < CM.hp) F.hp = Math.min(CM.hp, F.hp + 1); if ((F.mf - mv.s) % 36 === 0) popAt(F, 'Zzz', 'mid', .45, 34); }
+  if (mv.sleep && F.mf >= mv.s && F.mf < mv.s + mv.a){ if (mv.heal) heal(F, 1); if ((F.mf - mv.s) % 36 === 0) popAt(F, 'Zzz', 'mid', .45, 34); }
   if (mv.summon === 'kunchi' && F.mf === 6) line(F, '社長命令です');
   if (mv.qmark && F.mf === 3) spawnQ(F);
   if (mv.omoroi){ if (F.mf === mv.s - 12) line(F, 'おもろい'); if (F.mf === mv.s){ var O = F.oppo, hu = hurtBoxes(O); if (hu.length && G.phase === 'fight'){ F.hitN++; contact(F, O, mv, hu[0], hu[0], null); } } }
@@ -670,16 +700,16 @@ function contact(A, B, mv, hb, hu, proj){
   // オートツッコミ（ひへい）
   if (B.autoT > 0 && mv.boke && (actionable(B) || B.st === 'block' || B.st === 'cblock' || B.st === 'guard')){ B.st = 'tsuk'; B.sf = CM.tsuk.s; B.tsukAuto = 1; B.tsukR = 0; popAt(B, 'オート', 'mid', 1.6, 30); }
   // ノリツッコミの構え：殴られても耐える（あとで倍返し）
-  if (B.st === 'atk' && B.mv.nori && B.mf >= B.mv.s && B.mf < B.mv.s + B.mv.a){
+  if (!mv.sp3 && B.st === 'atk' && B.mv.nori && B.mf >= B.mv.s && B.mf < B.mv.s + B.mv.a){   // 3本技の始動は、構え・アーマーでは止められない（ガード・ツッコミ・よける）
     var nd = Math.round(mv.d*(A.smallT > 0 ? .6 : 1)/(B.def.hpMul || 1)); B.hp = Math.max(0, B.hp - nd); B.noriDmg = (B.noriDmg || 0) + nd; B.combo = 0;
     popAt(B, 'せやな〜', 'big', 1.4, 40); spark(px, py, 'hit', mv.d/80); hitSnd(mv.sfx || 'md'); G.stop = 8; B.shake = 8; B.shakeAmp = .04; hpCheck(A, B); return;
   }
   // 名乗っている なー に殴りかかると、つかまれる
-  if (!proj && B.st === 'atk' && B.mv.catchStance && B.mf >= B.mv.s && B.mf < B.mv.s + B.mv.a){ popAt(B, 'つかまえた', 'mid', 1.5); var hcx = hurtBoxes(A); B.mf = B.mv.s + B.mv.a; if (hcx.length) contact(B, A, B.def.catchMv, hcx[0], hcx[0], null); return; }
+  if (!proj && !mv.sp3 && B.st === 'atk' && B.mv.catchStance && B.mf >= B.mv.s && B.mf < B.mv.s + B.mv.a){ popAt(B, 'つかまえた', 'mid', 1.5); var hcx = hurtBoxes(A); B.mf = B.mv.s + B.mv.a; if (hcx.length) contact(B, A, B.def.catchMv, hcx[0], hcx[0], null); return; }
   // ツッコミ
   if (tsukActive(B)){ ev(mv.boke ? 'parryBoke' : 'parryNorm'); parry(A, B, mv, proj, px, py); return; }
   // 寝ている社長を殴ると、寝返りで反撃される（飛び道具は上を通る）
-  var stance = B.st === 'atk' && (B.mv.sleep || B.mv.counter) && B.mf >= B.mv.s && B.mf < B.mv.s + B.mv.a;
+  var stance = !mv.sp3 && B.st === 'atk' && (B.mv.sleep || B.mv.counter) && B.mf >= B.mv.s && B.mf < B.mv.s + B.mv.a;
   if (stance && proj && B.mv.reflect){ proj.owner = B; proj.vx = -proj.vx*1.3; proj.d = Math.round(proj.d*1.2); popAt(B, '跳ね返し', 'big', 1.5); spark(px, py, 'block', 1.4); hitSnd('block'); G.stop = 8; return; }
   if (stance && !proj && !tsukActive(B)){
     var cm = B.def[B.mv.cmv || 'roll'];
@@ -687,7 +717,7 @@ function contact(A, B, mv, hb, hu, proj){
   }
   if (mv.grab && !onGround(B)) return;
   // アーマー（たなかっぱ：動じない）
-  if (B.st === 'atk' && B.mv.armor && B.mf < B.mv.s && !B.armorUsed){
+  if (!mv.sp3 && B.st === 'atk' && B.mv.armor && B.mf < B.mv.s && !B.armorUsed){
     B.armorUsed = 1; B.hp -= Math.round(mv.d*.5); G.stop = 8; B.shake = 8; B.shakeAmp = .05; spark(px, py, 'armor', 1); hitSnd('block'); popAt(B, '動じない', 'blue', 1.5); hpCheck(A, B); return;
   }
   var dirAB = A.x <= B.x ? 1 : -1; if (proj) dirAB = proj.vx > 0 ? 1 : -1;
@@ -699,11 +729,18 @@ function contact(A, B, mv, hb, hu, proj){
     setSt(B, held.d ? 'cblock' : 'block', mv.bs); B.vx = dirAB*mv.kb*2.4;
     if (Math.abs(B.x) >= CM.stageHalf - .05 && !proj) A.vx = -dirAB*mv.kb*2;
     G.stop = Math.round(mv.stop*.7); B.shake = G.stop; B.shakeAmp = .03; A.shake = G.stop; A.shakeAmp = .008;
+    if (!G.ts && !gmv(A, mv, proj)) gain(A, mv.d*GA.block);
     ev('block'); spark(px, py, 'block', mv.d/80); hitSnd('block'); if (mv.sfx === 'blade') sfx('sword_clang');
     return;
   }
   // 食らい（ギャグの最中に殴られたら、見た目を戻してから次のハメへ）
   if (B.st === 'gag'){ B.obj.visible = true; B.faceCam = 0; B.obj.rotation.z = 0; B.gag = null; if (B.y > .05) B.vy = 0; }
+  if (mv.sp3 && !proj){   // 3本技の始動が当たった：「決裁印ドン」の止めのあと演出へ（ダメージは演出の終わりに入る）
+    var d3 = Math.max(CG.dmgMin, Math.round(CG.dmg*CM.scale[Math.min(B.combo, CM.scale.length-1)]));
+    setSt(B, 'hit', 9999); B.hitPose = 'hitH'; B.vx = 0; B.vy = 0; A.vx = 0; B.shake = CG.stampF; B.shakeAmp = .09; A.shake = CG.stampF; A.shakeAmp = .012;
+    spark(px, py, 'parry', 2.4); hitSnd('hv'); sfx('bounce'); big('決裁'); flash(2); shakeCam(.1, 12); lines(1.2); ev('sp3hit');
+    cineBegin(A, B, d3); return;
+  }
   if (B.def.debugMv && A.reproT > 0){ A.reproT = 0; }   // ひへいが殴られたら、相手の再現待ちは解ける
   if (mv.repro && proj && B.hp > 0){ B.reproT = mv.repro; ev('repro'); var rp = popAt(B, '再現お願いします', 'mid', 1.55, mv.repro); if (rp.el) rp.el.style.color = '#6fd3ff'; }
   var counter = (B.st === 'atk' && B.mf < B.mv.s) || B.counterable > 0;
@@ -711,6 +748,7 @@ function contact(A, B, mv, hb, hu, proj){
   if (mv.shrink || mv.gag === 'pulled') sc = 1;
   var dmg = Math.round(mv.d*sc*(counter ? CM.counterMul : 1)*(A.bigT > 0 && !proj ? A.def.bigDmg : 1)*(A.drunkT > 0 ? A.def.drunkDmg : 1)*(A.smallT > 0 ? .6 : 1)/(B.def.hpMul || 1));
   B.hp = Math.max(0, B.hp - dmg); B.combo++; B.hameDmg = (B.hameDmg || 0) + dmg; if (mv.gag || mv.mosaic || mv.shrink) B.hameN = (B.hameN || 0) + 1; B.comboT = 70; B.trailT = 40;
+  if (!G.ts){ if (!gmv(A, mv, proj)) gain(A, dmg*GA.hit); gain(B, dmg*GA.hurt); }
   ev('hit'); if (counter){ ev('counter'); popAt(B, 'カウンター', 'mid', 1.9); }
   var lastHit = mv.hits && A.hitN >= mv.hits[1];
   var kd = mv.kd || (mv.kdLast && lastHit) || mv.launch || !onGround(B) || B.st === 'fall' || B.hp <= 0;
@@ -736,10 +774,10 @@ function contact(A, B, mv, hb, hu, proj){
 function parry(A, B, mv, proj, px, py){
   var ts = CM.tsuk;
   B.st = 'tsukOK'; B.sf = 0; B.vx = 0;
-  if (proj && proj.onParry){ B.stun = ts.normRec + 4; G.stop = 14; spark(px, py, 'parry', 1.8); sfx('harisen'); hitSnd('parry'); shakeCam(.06, 12); flash(2); proj.onParry(B); return; }
+  if (proj && proj.onParry){ gain(B, GA.reflect + ((proj.cost | 0) >= 2 ? GA.tsuk2.gain : 0)); B.stun = ts.normRec + 4; G.stop = 14; spark(px, py, 'parry', 1.8); sfx('harisen'); hitSnd('parry'); shakeCam(.06, 12); flash(2); proj.onParry(B); return; }
   if (!proj && mv.blade && A.def.scythe) (G.defer = G.defer || []).push({ k:'break', s:A.side });   // 次のフレームで折れる
   if (proj){
-    proj.owner = B; proj.vx = -proj.vx*ts.reflect; proj.reflected = 1; proj.d = Math.round(proj.d*1.3);
+    gain(B, GA.reflect); proj.owner = B; proj.vx = -proj.vx*ts.reflect; proj.reflected = 1; proj.d = Math.round(proj.d*1.3);
     B.stun = ts.normRec + 4; G.stop = 12; spark(px, py, 'parry', 1.4); sfx('harisen'); hitSnd('parry'); popAt(B, '打ち返し！', 'big', 1.7); shakeCam(.05, 10); flash(1);
     return;
   }
@@ -747,11 +785,13 @@ function parry(A, B, mv, proj, px, py){
     A.reproT = 0; B.stun = ts.myRec; var hd = hurtBoxes(A); line(B, 'デバック完了です'); if (hd.length) contact(B, A, B.def.debugMv, hd[0], hd[0], null); ev('debugDone'); return;
   }
   if (mv.boke){
-    A.st = 'zukko'; A.sf = 0; A.stun = ts.zukko; A.mv = null; A.vx = -B.dir*1.2; A.hp = Math.max(1, A.hp - ts.d); A.combo = 1; A.comboT = 90;
+    var tier = mv.cost != null ? mv.cost | 0 : (A.st === 'atk' && A.mv ? A.mv.cost | 0 : 0), pen = tier >= 3 ? GA.tsuk3 : tier === 2 ? GA.tsuk2 : null;   // 大きい技ほど、ツッコまれたときの罰が重い
+    gain(B, GA.zukko + (pen ? pen.gain : 0));
+    A.st = 'zukko'; A.sf = 0; A.stun = pen ? pen.zukko : ts.zukko; A.mv = null; A.vx = -B.dir*1.2; A.hp = Math.max(1, A.hp - ts.d); A.combo = 1; A.comboT = 90;
     B.stun = ts.myRec;
     G.stop = ts.stopOK; B.shake = 6; B.shakeAmp = .012; A.shake = ts.stopOK; A.shakeAmp = .07;
     spark(px, py, 'parry', 2.2); sfx('harisen'); hitSnd('parry'); if (once('zk')) setTimeout(function(){ sfx('stars'); sfx('slip'); }, 160);
-    popAt(A, 'ずこーっ', 'big', 1.2); line(B, pick(B.def.tsukLine)); lines(1); flash(3); shakeCam(.08, 18);
+    popAt(A, tier >= 3 ? '却下' : 'ずこーっ', 'big', 1.2); if (tier >= 3) hud('denied', A.side); line(B, pick(B.def.tsukLine)); lines(1); flash(3); shakeCam(.08, 18);
     G.parryDone = true; tip('', 0);
   } else {
     A.st = 'parried'; A.sf = 0; A.stun = ts.parried; A.mv = null; A.vx = -B.dir*2.2;
@@ -775,7 +815,7 @@ function timeUp(){
 }
 function koTick(){
   var f = G.phaseF, L = G.ko, W = G.winner;
-  if (L && L.st === 'ko' && !G.tarai && !G.timeup){ dropTarai(L); }
+  if (L && L.st === 'ko' && !G.tarai && !G.timeup && !G.koCine){ dropTarai(L); }   // 3本技で決めたときはタライを省く（紙吹雪だけ）
   if (G.tarai) taraiTick();
   if (f === 150){
     if (W){ W.st = 'win'; W.sf = 0; W.faceCam = 1; line(W, pick(W.def.winLine)); confetti(W); sfx('laugh'); }
@@ -786,8 +826,8 @@ function koTick(){
   if (f >= 290){
     G.timeup = 0;
     var done = fighters.some(function(F){ return F.wins >= CM.winRounds; });
-    if (done){ G.phase = 'end'; G.endF = G.frame; if (window.FIGHT_LOG) FIGHT_LOG.end({ wins:fighters.map(function(F){ return F.wins; }), hp:fighters.map(function(F){ return F.hp; }), f:G.frame }); if (NT) NT.over = true; else result(); }
-    else { G.round++; startRound(); }
+    if (done){ G.phase = 'end'; G.endF = G.frame; if (window.FIGHT_LOG && !NT) FIGHT_LOG.end({ wins:fighters.map(function(F){ return F.wins; }), hp:fighters.map(function(F){ return F.hp; }), f:G.frame }); if (NT) NT.over = true; else result(); }
+    else { if (L && W) L.gauge = Math.min(GA.max, (L.gauge || 0) + GA.roundLoss); G.round++; startRound(); }   // ラウンドを落とした側は次の開始時に＋（ゲージは持ち越し）
   }
 }
 
@@ -904,17 +944,17 @@ function boom(x, y, k){ spark(x, y, 'parry', 2.4*(k || 1)); smoke(x, y, 10); sfx
 /* ---- 食らい方 ---- */
 function startGag(B, kind, A, dir, mv){
   var pp = mv && mv.pop;
-  if (kind === 'freeze'){ setSt(B, 'hit', 70); B.hitPose = 'hitH'; B.vx = 0; iceOn(B); popAt(B, 'カチーン', 'big', 1.2); sfx('blackout'); return; }
+  if (kind === 'freeze'){ setSt(B, 'hit', (mv && mv.freezeF) || 70); B.hitPose = 'hitH'; B.vx = 0; iceOn(B, (mv && mv.freezeF) || 70); popAt(B, 'カチーン', 'big', 1.2); sfx('blackout'); return; }
   if (kind === 'afro'){ addAfro(B); smoke(B.x, B.y + B.H*.9, 10, '#3a3a44'); popAt(B, 'ボフッ', 'big', 1.1); setSt(B, 'fall'); B.vy = 6.5; B.vx = dir*2.4; B.y = Math.max(B.y, .01); return; }
-  if (kind === 'daze'){ setSt(B, 'zukko'); B.stun = 70; B.vx = 0; popAt(B, pp || '目がーっ', 'big', 1.3); sfx('stars'); return; }
+  if (kind === 'daze'){ setSt(B, 'zukko'); B.stun = (mv && mv.dazeF) || 70; B.vx = 0; popAt(B, pp || '目がーっ', 'big', 1.3); sfx('stars'); return; }
   if (kind === 'fly'){ setSt(B, 'fall'); B.vy = 8; B.vx = dir*8.5; B.y = Math.max(B.y, .01); popAt(B, pp || 'なんで!?', 'big', 1.3); return; }
   setSt(B, 'gag'); B.gag = { k:kind, t:0, dir:dir, A:A }; B.vx = 0; B.vy = 0;
   if (kind === 'flat'){ B.y = 0; popAt(B, 'ぺちゃんこ', 'big', .45, 70); sfx('bounce'); }
   else if (kind === 'wall'){ B.vx = dir*13; B.y = Math.max(B.y, .25); popAt(B, pp || '社長〜!?', 'mid', 1.4); }
   else if (kind === 'star'){ B.vy = 15; popAt(B, 'キラーン', 'big', 1.2); }
   else if (kind === 'pulled'){ B.gag.dur = (mv && mv.pullF) || 90; popAt(B, pp || '今行きます〜', 'line', 1.3, 60); }
-  else if (kind === 'leave'){ B.gag.side = B.x >= A.x ? 1 : -1; popAt(B, pp || 'またね〜', 'line', 1.3, 60); }
-  else if (kind === 'mimic'){ B.gag.dur = 80; popAt(B, 'んゃゅょっ゛ー♡', 'line', 1.35, 70); }
+  else if (kind === 'leave'){ B.gag.backD = (mv && mv.backD) || 0; B.gag.side = B.x >= A.x ? 1 : -1; popAt(B, pp || 'またね〜', 'line', 1.3, 60); }
+  else if (kind === 'mimic'){ B.gag.dur = (mv && mv.mimicF) || 80; popAt(B, 'んゃゅょっ゛ー♡', 'line', 1.35, 70); }
   else if (kind === 'skewer'){ B.gag.ax = A.x + A.dir*.95; B.gag.ay = 2.25; popAt(B, 'ぐさっ', 'big', 1.3); }
 }
 function endGag(F, st, stun){
@@ -943,7 +983,8 @@ function gagTick(F){
   if (g.k === 'leave'){
     var edge = g.side*(CM.stageHalf + 2.6);
     if (!g.back){ F.dir = g.side; F.x += g.side*3.2*DT; if (Math.abs(F.x) > CM.stageHalf + 1.6) F.obj.visible = false; if (Math.abs(F.x) >= Math.abs(edge)){ F.x = edge; } if (g.t >= 150){ g.back = 1; F.obj.visible = true; F.x = g.side*(CM.stageHalf + 1.6); popAt(F, 'ただいま〜', 'line', 1.3, 50); } }
-    else { F.dir = -g.side; F.x -= g.side*3.2*DT; if (Math.abs(F.x) <= CM.stageHalf - .4){ endGag(F, 'idle'); } }
+    else { F.dir = -g.side; F.x -= g.side*3.2*DT; if (Math.abs(F.x) <= CM.stageHalf - .4){ var gA = g.A, bd = g.backD, gs = g.side; endGag(F, 'idle');
+      if (bd && G.phase === 'fight'){ var hb0 = hurtBoxes(F); if (hb0.length){ popAt(F, 'おかえり👋', 'big', 1.5, 50); contact(gA, F, { d:bd, hs:20, bs:0, stop:16, kb:1.6, unblock:1, kd:1, gm:1, sfx:'hv' }, hb0[0], hb0[0], { vx:-gs }); } } } }   // またね👋（2本）：戻ってきた瞬間に大ダメージ
     return;
   }
   if (g.k === 'skewer'){ F.x += (g.ax - F.x)*.35; F.y += (g.ay - F.y)*.35; if (g.t >= 56){ endGag(F, 'fall'); F.vy = 1; } }
@@ -1013,7 +1054,7 @@ function spawnSummon(F, key){
   ents.push(e); sfx('step_heavy'); if (!KM.model){ sfx('alarm'); hitSnd('hv'); }
 }
 function spawnGift(F){
-  if (ents.some(function(e){ return e.gift && e.owner === F; })){ popAt(F, '（品切れ）', 'line', 1.3, 60); return; }
+  if (ents.some(function(e){ return e.gift && e.owner === F; })){ popAt(F, '稟議中', 'line', 1.3, 60); return; }
   var GM = F.def.gift, gx = Math.max(-CM.stageHalf, Math.min(CM.stageHalf, F.x + F.dir*1.1)), g = new T.Group();
   var box = outl(new T.Mesh(new T.BoxGeometry(.42, .36, .42), toon('#ff8fb6')), .01); box.position.y = .18; g.add(box);
   var rb = toon('#ffd23f');
@@ -1156,16 +1197,16 @@ function bleep(){   // 「ピー」：自主規制の音
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t+.01); g.gain.setValueAtTime(.25, t+.5); g.gain.linearRampToValueAtTime(0, t+.52); o.connect(g); g.connect(aOut); o.start(t); o.stop(t+.55);
 }
 function buffOn(F, mv){
-  if (mv.buff === 'heal'){ F.hp = Math.min(CM.hp, F.hp + mv.heal); popAt(F, '+' + mv.heal, 'mid', 1.4, 50); confettiAt(F.x, 2.4, 20); sfx('chime'); }
+  if (mv.buff === 'heal'){ var hn = heal(F, mv.heal); popAt(F, hn > 0 ? '+' + hn : '（回復はここまで）', 'mid', 1.4, 50); confettiAt(F.x, 2.4, 20); sfx('chime'); }
   if (mv.buff === 'drunk'){ F.drunkT = F.def.drunkF; popAt(F, 'ひっく', 'big', 1.3, 60); sfx('buzz'); }
 }
 function warp(F){
   var O = F.oppo, nx = O.x - O.dir*.85; nx = Math.max(-CM.stageHalf, Math.min(CM.stageHalf, nx));
   smoke(F.x, 1, 6, '#ffffff'); F.x = nx; F.px = nx; F.dir = O.x >= F.x ? 1 : -1; smoke(F.x, 1, 6, '#ffffff'); hitSnd('star'); popAt(F, 'さらっ', 'mid', 1.4, 40);
 }
-function iceOn(B){
+function iceOn(B, n){
   var m = new T.Mesh(new T.BoxGeometry(.9, B.H*1.05, .8), new T.MeshBasicMaterial({ color:'#bfe6ff', transparent:true, opacity:.45, depthWrite:false })); m.material.userData.tmp = 1;
-  addFx(m, 70, function(f, L){ m.position.set(B.x, B.y + B.H*.52, 0); m.material.opacity = f > L-10 ? .45*(L-f)/10 : .45; });
+  addFx(m, n || 70, function(f, L){ m.position.set(B.x, B.y + B.H*.52, 0); m.material.opacity = f > L-10 ? .45*(L-f)/10 : .45; });
 }
 function kakoOn(F){
   F.bigT = F.def.bigF; popAt(F, '盛れた', 'big', 1.6, 70); sfx('camera_shutter'); flash(2); confettiAt(F.x, 2.6, 30);
@@ -1242,11 +1283,12 @@ function hearts(F, mv){
   big('モテ期', 'sm'); sfx('chime');
   var O = F.oppo;
   ents.push({ t:0, life:mv.hearts, list:[], g:null, tick:function(e){
+    if (F.st === 'zukko'){ popAt(F, 'モテ期おわり', 'mid', 1.4, 50); return false; }   // ツッコまれたら即終了
     if (e.t < e.life && e.t % 9 === 0){ var h = textPlane('♥', .4, pick(['#ff6f9c','#ff9ccf','#e8434f']), '#1b2130'); var cx = (F.x + O.x)/2 + (hrand()-.5)*7; h.position.set(cx, 4.4, .3); scene.add(h); e.list.push({ m:h, x:cx, y:4.4, ph:hrand()*6 }); }
     for (var i = e.list.length-1; i >= 0; i--){ var it = e.list[i]; it.y -= 2.6*DT; it.m.position.set(it.x + Math.sin(e.t*.08 + it.ph)*.25, it.y, .3); it.m.quaternion.copy(cam.quaternion);
       var hitO = Math.abs(it.x - O.x) < .4 && it.y < O.y + O.H && it.y > O.y, hitF = Math.abs(it.x - F.x) < .4 && it.y < F.y + F.H && it.y > F.y, gone = it.y < .1;
-      if (hitO && !invuln(O)){ var hu = hurtBoxes(O); if (hu.length){ contact(F, O, { d:16, hs:8, bs:0, stop:3, kb:.2, unblock:1, sfx:'star' }, hu[0], hu[0], { vx:F.x <= O.x ? 1 : -1 }); } }
-      if (hitF){ F.hp = Math.min(CM.hp, F.hp + 10); popAt(F, '♥', 'mid', 1.1, 25); }
+      if (hitO && !invuln(O)){ var hu = hurtBoxes(O); if (hu.length){ contact(F, O, { d:16, hs:8, bs:0, stop:3, kb:.2, unblock:1, gm:1, sfx:'star' }, hu[0], hu[0], { vx:F.x <= O.x ? 1 : -1 }); } }
+      if (hitF){ if (heal(F, 10) > 0) popAt(F, '♥', 'mid', 1.1, 25); }
       if (hitO || hitF || gone){ scene.remove(it.m); disposeTmp(it.m); e.list.splice(i, 1); } }
     if (e.t >= e.life && !e.list.length) return false;
   }, kill:function(){ this.list && this.list.forEach(function(it){ scene.remove(it.m); }); } });
@@ -1290,8 +1332,9 @@ function streak(x, y, c, s){
   addFx(m, 10, function(f, L){ var t = f/L; m.position.x = x + Math.cos(a)*v*s*t*2; m.position.y = y + Math.sin(a)*v*s*t*2; m.scale.set(s*(1-t)*1.4, 1, 1); m.material.opacity = 1-t; });
 }
 function trailDot(x, y, c){ var m = new T.Mesh(burstGeo, bmat(c)); m.position.set(x, y, .1); m.scale.setScalar(.08); addFx(m, 14, function(f, L){ m.scale.setScalar(.08*(1-f/L)); m.material.opacity = 1-f/L; m.quaternion.copy(cam.quaternion); }); }
-function cue(F, repro){
-  var p = popAt(F, '！', 'cue', 1.25);
+function cue(F, repro, tier){   // 予告：0本は白い「！」、1本は黄色い「！」、2本は「！！」、3本は特大の「！！！」
+  var p = popAt(F, tier >= 3 ? '！！！' : tier === 2 ? '！！' : '！', 'cue', 1.25, tier >= 3 ? 70 : 50);
+  if (p.el && !repro){ if (tier >= 3){ p.el.style.color = '#ff3b4a'; p.k = 1.9; } else if (tier === 2){ p.el.style.color = '#ff8a2a'; p.k = 1.35; } else if (!tier) p.el.style.color = '#ffffff'; }
   sfx('cursor');
   if (repro){ if (p.el) p.el.style.color = '#6fd3ff'; return; }   // 再現待ち（ひへい）の「！」は水色
   if (G.mode === 'cpu' && F.ai && !G.parryDone && G.tsukTips < 3 && G.phase === 'fight'){ G.tsukTips++; tip('<kbd>！</kbd> はボケの合図。' + (IS_TOUCH ? '<kbd>ツッコミ</kbd> ボタン！' : '<kbd>Space</kbd> でツッコミ！'), 80); }
@@ -1365,7 +1408,7 @@ function popsTick(){
   if ((G.frame % 30) === 0 || !HUDB){ var lb = document.querySelector('.lb.l'); HUDB = lb && $('hud').classList.contains('on') ? lb.getBoundingClientRect().bottom + 4 : 8; }
   for (var i = pops.length-1; i >= 0; i--){ var p = pops[i]; p.t++;
     vP.set(p.F.x + p.dx, p.F.y + p.F.H*p.hk, 0).project(cam);
-    var rise = p.el.className.indexOf('line') >= 0 ? 0 : Math.min(p.t, 14)*1.6, sc = p.t < 6 ? 1.6 - p.t*.1 : 1;
+    var rise = p.el.className.indexOf('line') >= 0 ? 0 : Math.min(p.t, 14)*1.6, sc = (p.t < 6 ? 1.6 - p.t*.1 : 1)*(p.k || 1);
     // 体力バーや画面の端に重ならないように押しこむ（文字は下端が基準）
     var ew = p.el.offsetWidth*sc, eh = p.el.offsetHeight*sc, top = HUDB + eh + 4, lx = (vP.x+1)/2*w, ty = (1-vP.y)/2*h - rise;
     lx = Math.max(ew/2 + 8, Math.min(w - ew/2 - 8, lx)); ty = Math.max(top, Math.min(h - 6, ty));
@@ -1418,6 +1461,7 @@ function poseFor(F){
   else if (st === 'air') P = get(F.vy > 1 ? 'airUp' : 'air');
   else if (st === 'hit'){ var hp = get(F.hitPose || 'hitH'), k2 = Math.min(1, F.sf/Math.max(4, F.stun)); P = F.sf < 4 ? hp : lerpPose(hp, get(idle), Math.pow(k2, 2)); }   // 1F目は極端に、そこから戻す
   else if (st === 'parried') P = get('parried');
+  else if (st === 'deny'){ P = JSON.parse(JSON.stringify(get(idle))); P.hd[1] += Math.sin(F.sf*PI/3)*.55; }   // 却下：首を振る
   else if (st === 'fall') P = get('fall');
   else if (st === 'down' || st === 'ko') P = get('down');
   else if (st === 'getup') P = get('getup');
@@ -1488,6 +1532,7 @@ function render(dt){
   var sx = 0, sy = 0;
   if (camShake.f < camShake.L){ var k = 1 - camShake.f/camShake.L, a2 = camShake.a*k*(camPos.z/6); sx = (Math.random()-.5)*2*a2; sy = (camShake.f % 2 ? 1 : -1)*a2; camShake.f++; }
   cam.position.set(camPos.x + sx, camPos.y + sy, camPos.z); cam.lookAt(camLook.x + sx, camLook.y + sy, 0);
+  cineDraw(sx, sy);
   if (showBoxes) drawBoxes();
   renderer.render(scene, cam);
 }
@@ -1501,6 +1546,184 @@ function drawBoxes(){
   boxG.renderOrder = 20; scene.add(boxG);
 }
 
+/* ================= 3本技の演出（cine） =================
+   試合の状態は G.cine = { id, f, a, short, skip, d, ko, hold } だけ（巻き戻しで戻る）。f は演出のフレーム（負の間は「決裁印ドン」の止めで、通常画面のまま）。
+   絵は fight/cine/<id>.js の draw(api, st, f, A, B, o) が f だけから決める（描画で試合の値は動かさない）。
+   演出の舞台は決まった形：撃った側 A が左（x = -0.8、右向き）、受ける側 B が右（x = +0.8、左向き）。実際の立ち位置とは関係なく、毎フレームこの形に置き直してから draw を呼ぶ。
+   部品が無い・壊れているときは、汎用の短い演出（CINE_FB）で代わりをする。調整用の数値は CM.cine（data.js）。 */
+var CINE = window.FIGHT_CINE = window.FIGHT_CINE || {};
+var CG = CM.cine, GA = CM.gauge;
+var cineRoot = new T.Group(); scene.add(cineRoot);
+var cineGrp = {}, cineSt = {}, cineBad = {}, cineCurG = null, cineCam = null, cineUI = {}, cineUsed = {}, cinePrevF = -1, cineNowF = 0, cinePrevKey = '', cineWas = null, cineDir = [1, -1], cineTintOn = false, cineFov = 28;
+var cineTint = document.createElement('div'); cineTint.id = 'cineTint'; cineTint.style.cssText = 'position:fixed;inset:0;pointer-events:none;opacity:0';
+(function(){ var fl = $('flash'); if (fl && fl.parentNode) fl.parentNode.insertBefore(cineTint, fl); else document.body.appendChild(cineTint); })();
+function chash(a, b){ var h = Math.imul((a | 0) + 0x9e3779b9, 2654435761) ^ Math.imul((b | 0) + 0x7f4a7c15, 1597334677); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); h ^= h >>> 16; return (h >>> 0)/4294967296; }
+function cineIdle(p){ return p.id === 'tanakappa' ? 'sIdle' : 'guard'; }
+function cineView(p){ if (!(p.def && p.shk && p.side < 2)) return p; var v = Object.create(p); v.dir = cineDir[p.side]; return v; }   // 本物の選手は、向きだけ差し替えた写しでポーズを当てる（試合の値は書き換えない）
+var capi = {
+  T:T,
+  add:function(o){ if (cineCurG && o) cineCurG.add(o); return o; },
+  cam:function(px, py, pz, tx, ty, tz, fov){ cineCam = { px:px, py:py, pz:pz, tx:tx, ty:ty, tz:tz, fov:fov || 28 }; cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz); },
+  face:function(o){ if (o) o.quaternion.copy(cam.quaternion); return o; },   // 板をカメラへ向ける（api.cam のあとで呼ぶ）
+  text:function(s, h, fill, stroke){ return textPlane(String(s), h || .4, fill || '#ffffff', stroke === undefined ? '#1b2130' : stroke); },
+  box:function(w, h, d, c){ var m = new T.Mesh(new T.BoxGeometry(w, h, d), toon(c || '#ffffff')); m.castShadow = true; return outl(m, Math.max(.006, Math.min(.03, Math.max(w, h, d)*.02))); },
+  sphere:function(r, c){ var m = new T.Mesh(new T.SphereGeometry(r, 18, 12), toon(c || '#ffffff')); m.castShadow = true; return outl(m, Math.max(.006, Math.min(.03, r*.04))); },
+  plane:function(w, h, c){ return new T.Mesh(new T.PlaneGeometry(w, h), toon(c || '#ffffff', { side:T.DoubleSide })); },
+  puppet:function(id){
+    var p = makeExtra(id); p.isPuppet = 1; p.obj.visible = false; if (cineCurG) cineCurG.add(p.obj);
+    var tidy = function(q){ var ud = q.ud; try { if (ud.setProp) ud.setProp('scythe', false); } catch (e){} ['harisen', 'tablet', 'phone'].forEach(function(k){ var o = ud.props && ud.props[k]; if (o && o.isObject3D) o.visible = false; }); };
+    tidy(p);
+    if (C.hasGLB && !C.hasGLB(id) && C.load) C.load(id).then(function(ok){   // まだ読めていない人は図形の仮の姿で作っておき、読めたら中身を入れ替える
+      if (!C.hasGLB(id)) return; var q = makeExtra(id); scene.remove(q.obj); tidy(q); p.obj.remove(p.shk); p.shk = q.shk; p.obj.add(q.shk); p.g = q.g; p.ud = q.ud; p.u = q.u; p.J = q.J; p.faceNow = null; });
+    return p;
+  },
+  pose:function(p, a, b, k){   // api.pose(p, 'win')／api.pose(p, 'jabW', 'jabH', 0.5)（2 つのポーズの間）。place のあとで呼ぶ
+    if (!p || !p.J) return; var P = typeof a === 'string' ? PS.get(p.id, a) : a; if (b != null){ var P2 = typeof b === 'string' ? PS.get(p.id, b) : b; P = lerpPose(P, P2, Math.max(0, Math.min(1, k == null ? 1 : k))); }
+    var v = cineView(p); applyPose(v, P, clock); if (v !== p){ p.faceNow = v.faceNow; orientScythe(v, P); }
+    if (p.obj.position.y < .05 && p.obj.rotation.z === 0 && p.obj.rotation.x === 0) keepAboveFloor(v, p.obj.position.y);
+  },
+  place:function(p, x, y, dir, scale, z){   // dir：1 で右向き、-1 で左向き。省くと今の向きのまま
+    if (!p || !p.obj) return; var real = p.def && p.shk && p.side < 2;
+    if (dir){ if (real) cineDir[p.side] = dir > 0 ? 1 : -1; else p.dir = dir > 0 ? 1 : -1; }
+    var d = real ? cineDir[p.side] : p.dir;
+    p.obj.position.set(x, y || 0, z || 0); p.obj.rotation.y = d*(PI/2 - .38); p.obj.scale.setScalar(scale == null ? 1 : scale); p.obj.visible = true;
+    if (!real){ p.x = x; p.y = y || 0; }
+  },
+  ui:function(key, text, cls, x, y, o){
+    var e = cineUI[key]; if (!e){ e = cineUI[key] = document.createElement('div'); $('pops').appendChild(e); }
+    var cn = 'pop ' + (cls || ''), s = e.style; if (e.className !== cn) e.className = cn; text = String(text); if (e._t !== text){ e.textContent = text; e._t = text; }
+    o = o || {}; s.left = x + '%'; s.top = y + '%'; s.transform = 'translate(-50%,-50%)' + (o.rot ? ' rotate(' + o.rot + 'deg)' : '') + (o.scale != null ? ' scale(' + o.scale + ')' : '');
+    s.color = o.color || ''; s.fontSize = o.size ? (typeof o.size === 'number' ? o.size + 'px' : o.size) : ''; s.opacity = o.alpha != null ? o.alpha : 1; cineUsed[key] = 1;
+  },
+  sfx:function(n, o){ sfx(n, o); },
+  hit:function(kind){ hitSnd(kind || 'md'); },
+  flash:function(n){ flash(n || 1); },
+  shake:function(a, f){ shakeCam(a, f || 12); },
+  tint:function(c, a){ if (!c){ cineTint.style.opacity = 0; return; } cineTint.style.background = c; cineTint.style.opacity = a == null ? .35 : a; cineTintOn = true; },
+  cross:function(F0){ return cinePrevF < F0 && F0 <= cineNowF; },
+  hash:function(f, i){ return chash(f, i || 0); },
+  ease:function(t){ t = t < 0 ? 0 : t > 1 ? 1 : t; return t*t*(3 - 2*t); },
+  clamp:function(x, a, b){ return x < a ? a : x > b ? b : x; }
+};
+/* 部品が無いときの汎用の演出（2.5 秒）：カットイン → 踏み込み → 決め */
+var CINE_FB = { name:'', len:150, shortLen:100, finishF:90,
+  build:function(api){ var s = { star:api.add(new T.Mesh(burstGeo, new T.MeshBasicMaterial({ color:'#fff6c8', transparent:true, depthTest:false, side:T.DoubleSide }))) }; s.star.renderOrder = 12; return s; },
+  draw:function(api, s, f, A, B, o){
+    var e = api.ease, k, fin = o.finishF, t = f - fin; s.star.visible = false;
+    if (f < 40){ k = e(f/14); api.place(A, -.8, 0, 1); api.pose(A, 'win'); api.place(B, .8, 0, -1); api.cam(-.8 + 1.1*(1 - k), 1.42, 5.2 - k*2.6, -.8, 1.28, 0, 28); api.ui('nm', o.name, 'big', 50, 80, { scale:1 + (1 - k)*.8, rot:-3 }); if (api.cross(0)){ api.sfx('cutin'); api.flash(1); } }
+    else if (t < 0){ k = (f - 40)/(fin - 40); api.place(A, -.8 + e(k)*.95, 0, 1); api.pose(A, 'jabW'); api.place(B, .8, 0, -1); api.pose(B, 'block'); api.cam(.1, 1.3, 5.4 - k*1.2, .3, 1.1, 0, 28); api.ui('q', '！？', 'cue', 62, 30); }
+    else {
+      var stop = Math.min(t, 20), fly = Math.max(0, t - 20), amp = .12*(1 - stop/24);
+      api.place(A, .15, 0, 1); api.pose(A, 'jabH');
+      api.place(B, .8 + (api.hash(f, 1) - .5)*2*amp*(fly ? 0 : 1) + fly*.11, (fly ? Math.sin(Math.min(1, fly/36)*PI)*1.3 : 0) + (api.hash(f, 2) - .5)*amp*(fly ? 0 : 1), -1); api.pose(B, fly ? 'fall' : 'hitH');
+      api.cam(.4, 1.25, 4.6 + fly*.03, .5 + fly*.03, 1.05, 0, 28);
+      if (t < 14){ s.star.visible = true; s.star.position.set(.62, 1.15, .6); s.star.scale.setScalar(.25 + t*.04); s.star.rotation.z = t*.3; s.star.material.opacity = 1 - t/14; }
+      if (api.cross(fin)){ api.flash(4); api.shake(.14, 26); api.hit('hv'); api.sfx('explosion'); }
+      if (t > 22) api.ui('dm', o.name + ' -' + o.dmg, 'big', 50, 30, { rot:-3, scale:t < 30 ? 1.6 - (t - 22)*.075 : 1 });
+    }
+  },
+  clear:function(){} };
+function cineOK(id){ var m = CINE[id]; return !!(m && typeof m.draw === 'function' && m.len > 40 && !cineBad[id]); }
+function cineInfo(id){   // 試合に効くのは長さだけ（部品が同じなら 2 台で同じ）
+  var m = CINE[id]; if (!(m && typeof m.draw === 'function' && m.len > 40)) m = CINE_FB;
+  var len = Math.round(m.len), fin = Math.max(CG.cutF + 1, Math.min(len - 1, Math.round(m.finishF || len*.7)));
+  return { m:m, len:len, fin:fin, name:m.name || (D.chars[id] && D.chars[id].moves.sp3 && D.chars[id].moves.sp3.name) || '決裁' };
+}
+function cineBuild(id){   // 試合の始めに 1 回：演出の部品を作っておく（まとまりは隠しておく）
+  ['_fb', id].forEach(function(k){
+    if (cineGrp[k]) return; var m = k === '_fb' ? CINE_FB : CINE[k]; if (!m) return;
+    var g = cineGrp[k] = new T.Group(); g.visible = false; cineRoot.add(g); cineCurG = g;
+    try { cineSt[k] = (m.build ? m.build(capi) : null) || {}; } catch (e){ cineBad[k] = 1; cineSt[k] = {}; if (window.console) console.error('cine build ' + k, e); }
+    cineCurG = null;
+  });
+}
+function cineRestore(){   // 演出で動かした選手の見た目を戻す
+  fighters.forEach(function(F){ F.obj.rotation.x = 0; F.obj.scale.set(1, 1, 1); F.obj.position.z = 0; F.obj.visible = true; F.shk.rotation.set(0, 0, 0); });
+}
+function cineOff(){
+  var k = cineWas; cineWas = null; for (var g in cineGrp) cineGrp[g].visible = false;
+  if (k){ var m = k === '_fb' ? CINE_FB : CINE[k]; try { if (m && m.clear){ cineCurG = cineGrp[k]; m.clear(capi, cineSt[k]); } } catch (e){} cineCurG = null; }
+  for (var u in cineUI){ cineUI[u].remove(); } cineUI = {}; cineUsed = {}; cineTint.style.opacity = 0; cineTintOn = false;
+  if (cineFov !== 28){ cineFov = 28; cam.fov = 28; cam.updateProjectionMatrix(); }
+  cineRestore(); cinePrevKey = '';
+}
+function cineDraw(sx, sy){   // 毎描画：通常の絵を置いたあとで呼ぶ。演出中ならカメラごと上書きする
+  var c = G.cine, on = !!(c && c.f >= 0 && fighters.length === 2 && (screen === 'hud' || screen === 'pause'));
+  if (!on){ if (cineWas) cineOff(); return; }
+  var I = cineInfo(c.id), A = fighters[c.a], B = fighters[1 - c.a], k = cineOK(c.id) && cineGrp[c.id] ? c.id : '_fb', m = k === '_fb' ? CINE_FB : CINE[k];
+  if (!cineGrp[k]) cineBuild(c.id);
+  if (cineWas && cineWas !== k) cineOff();
+  if (!cineWas){ clearPops(); for (var xk in extras) extras[xk].obj.visible = false; }
+  cineWas = k; for (var g in cineGrp) cineGrp[g].visible = g === k;
+  var key = c.id + '|' + c.a + '|' + (c.n || 0);
+  if (key !== cinePrevKey || c.f < cinePrevF || c.f - cinePrevF > 8) cinePrevF = c.f - 1;   // 飛ばした・巻き戻したときは、間の音をまとめて鳴らさない
+  cinePrevKey = key; cineNowF = c.f;
+  // 決まった舞台に置き直す（A 左・B 右）
+  cineRestore(); cineDir[c.a] = 1; cineDir[1 - c.a] = -1; cineCam = null; cineUsed = {}; cineTintOn = false;
+  capi.cam(0, 1.35, 6.2, 0, 1, 0, 28); cineCam = null;
+  capi.place(A, -.8, 0, 1); capi.pose(A, cineIdle(A)); capi.place(B, .8, 0, -1); capi.pose(B, cineIdle(B));
+  [A, B].forEach(function(F){ F.obj.rotation.z = 0; F.shk.position.set(0, 0, 0); F.shk.scale.set(1, 1, 1); if (F.harisen) F.harisen.visible = false; if (F.tablet) F.tablet.visible = false; if (F.phone) F.phone.visible = false; if (F.cards){ F.cards[0].visible = F.cards[1].visible = false; } });
+  var o = { short:!!c.short, ko:!!c.ko, len:I.len, finishF:I.fin, skip:c.skip || 0, dmg:c.d || CG.dmg, name:I.name, ax:-.8, bx:.8 };
+  cineCurG = cineGrp[k];
+  try { m.draw(capi, cineSt[k], c.f, A, B, o); }
+  catch (e){ if (!cineBad[k]){ cineBad[k] = 1; if (window.console) console.error('cine draw ' + k, e); window.__cineErr = String(e && e.stack || e); } }
+  cineCurG = null;
+  for (var u in cineUI) if (!cineUsed[u]){ cineUI[u].remove(); delete cineUI[u]; }
+  if (!cineTintOn) cineTint.style.opacity = 0;
+  var cc = cineCam || { px:0, py:1.35, pz:6.2, tx:0, ty:1, tz:0, fov:28 };
+  if (cc.fov !== cineFov){ cineFov = cc.fov; cam.fov = cc.fov; cam.updateProjectionMatrix(); }
+  cam.position.set(cc.px + sx, cc.py + sy, cc.pz); cam.lookAt(cc.tx + sx, cc.ty + sy, cc.tz);
+  cinePrevF = c.f;
+}
+/* ---- 試合の側（巻き戻しの対象）---- */
+function cineBegin(A, B, dmg){   // 始動が当たった：場を片付けて、止めのあと演出へ
+  clearProj(); clearEnts(); G.ts = null; $('tstop').classList.remove('on'); G.conv = null; G.stop = 0; G.slow = 0;
+  A.sp3N = (A.sp3N || 0) + 1;
+  G.cine = { id:A.id, f:-CG.stampF, a:A.side, short:A.sp3N > 1 ? 1 : 0, skip:0, d:dmg, ko:B.hp - dmg <= 0 ? 1 : 0, n:A.sp3N, hold:0, koDone:0 };
+}
+function cineStep(h0, h1){   // 演出中の 1 フレーム：入力は「飛ばす」だけを読む
+  var c = G.cine, I = cineInfo(c.id);
+  if (c.hold) return;
+  if (c.f >= 0){
+    [h0, h1].forEach(function(h, i){ var F = fighters[i], p = F.inp.prev || {}; if (!F.ai && ((h.a && !p.a) || (h.b && !p.b) || (h.c && !p.c) || (h.t && !p.t))) c.skip |= 1 << i; });
+    fighters.forEach(function(F, i){ if (F.ai && (c.skip & (1 << (1 - i)))) c.skip |= 1 << i; });   // CPU は人に合わせる
+  }
+  c.f++;
+  if (c.f < 0) return;
+  if (c.short && c.f >= CG.cutF && c.f < I.fin) c.f = I.fin;                       // 2 回目からは、カットインのあと決めへ
+  if (c.skip === 3 && c.f >= CG.skipMin && c.f < I.fin) c.f = I.fin;               // 2 人とも押したら決めへ
+  if (c.ko && !c.koDone && c.f >= I.fin + 20){ c.koDone = 1; big('K.O.'); sfx('explosion'); }   // 決めカットがそのまま KO 演出
+  if (c.f >= I.len) cineEnd();
+}
+function cineEnd(){
+  var c = G.cine, A = fighters[c.a], B = fighters[1 - c.a]; G.cine = null;
+  B.hp = Math.max(0, B.hp - c.d); B.trailT = 40; B.combo = 0; B.hameDmg = 0; B.hameN = 0; B.hameT = 0; A.combo = 0;
+  if (B.def.revive && !B.revived && B.hp > 0 && B.hp < B.def.revive.under){ B.revived = 1; B.hp += B.def.revive.heal; line(B, B.def.revive.line); sfx('chime'); }
+  // 位置：撃った側はその場、受けた側は少し離れてダウン
+  var d = A.dir || 1, bx = A.x + d*CG.endGap; if (Math.abs(bx) > CM.stageHalf){ bx = Math.sign(bx)*CM.stageHalf; A.x = bx - d*CG.endGap; }
+  [A, B].forEach(function(F){ F.y = 0; F.vx = F.vy = 0; F.gag = null; F.faceCam = 0; F.inp.at = {}; F.jug = 0; F.px = null; F.py = null; });
+  B.x = bx; A.dir = d; B.dir = -d; setSt(A, 'idle'); setSt(B, 'down');
+  popAt(B, '-' + c.d, 'big', .8, 60);
+  if (B.hp <= 0 && G.phase === 'fight'){ G.phase = 'ko'; G.phaseF = CG.koF; G.ko = B; G.winner = A; G.koCine = 1; setSt(B, 'ko'); }
+}
+/* 確認用：fight.html?cine=mahoro&vs=kirari&at=300（その場面で止める）／&play=1（頭から再生）／&short=1（短縮版）／&ko=1（KO になる場合）／&side=1（撃つ側が 2P） */
+function cineTest(id, vs, at, opt){
+  opt = opt || {}; var sd = opt.side ? 1 : 0;
+  var ready = fighters.length === 2 && fighters[sd].id === id && fighters[1 - sd].id === vs && (screen === 'hud' || screen === 'pause');
+  var go = function(){
+    if (!ready){ G.mode = 'vs'; G.pick = sd ? [vs, id] : [id, vs]; startMatch(); camPos.set(0, 1.35, 6.2); }
+    G.paused = false; G.phase = 'fight'; G.phaseF = 100; G.ko = null; G.winner = null; G.stop = 0; G.slow = 0; big(''); tip('', 0); clearPops();
+    var A = fighters[sd], B = fighters[1 - sd]; A.hp = CM.hp; B.hp = opt.ko ? 100 : CM.hp; setSt(A, 'idle'); setSt(B, 'idle');
+    A.sp3N = opt.short ? 1 : 0; cineBegin(A, B, CG.dmg);
+    G.cine.f = opt.play ? 0 : Math.max(0, at | 0); G.cine.hold = opt.play ? 0 : 1;
+    render(DT); document.body.setAttribute('data-ready', '1');
+    return { id:id, vs:vs, f:G.cine.f, len:cineInfo(id).len, finishF:cineInfo(id).fin, own:cineOK(id), err:window.__cineErr || null };
+  };
+  if (ready) return Promise.resolve(go());
+  var nd = needIds(id).concat(needIds(vs));
+  return Promise.all(nd.map(function(n){ return C.load ? C.load(n) : true; })).then(go);
+}
+
 /* ================= CPU ================= */
 function spDir(out, fwd){ var r = Math.random(); if (r < .28) return; if (r < .52) out[fwd] = 1; else if (r < .74) out.u = 1; else out.d = 1; }
 function cpuThink(F, O){
@@ -1509,7 +1732,7 @@ function cpuThink(F, O){
   if (G.phase !== 'fight'){ ai.walk = null; return out; }
   // ハメ抜け：大きなハメを食らっていて、ハリセンが残っていれば、ときどき抜ける（光っている時を少し狙う）
   if (hamed(F) && F.harisenN > 0 && F.hameT > 18 && (F.st === 'gag' || F.combo >= 3 || F.hameDmg > 150)){
-    var want = hameGlow(F) ? .12 : .025; if (Math.random() < want && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }
+    var full = F.gauge >= GA.max - 60, want = hameGlow(F) ? (full ? CP.glowFull : .12) : (full ? .008 : .025);   /* ゲージが貯まっていたら、光った瞬間を待つ（ハメ返し → 3本技） */ if (Math.random() < want && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }
   }
   // 人らしさ①：反応の遅れは毎回ばらつく（20F ごとに引き直す）
   if (!(ai.rT > 0)){ ai.react = CP.react + Math.floor(Math.random()*((CP.reactVar || 0) + 1)); ai.rT = 20; } ai.rT--;
@@ -1525,13 +1748,20 @@ function cpuThink(F, O){
   var risky = function(){ var k = out.u ? 'spB' : out[fwd] ? 'spC' : out.d ? 'spD' : 'spA', m = F.def.moves[k]; if (!m || !(m.boke || F.reproT > 0)) return false;
     var near = dist < 2.6 && (actionable(O) || O.st === 'tsuk'), r = mem[k] || { ok:0, bad:0 }, trust = (r.ok + 1)/(r.ok + r.bad + 2);
     return near && Math.random() > trust*(CP.bokeDare || 1); };
-  var spPress = function(){ press('c'); spDir(out, fwd); if (risky()){ out.c = 0; out.u = 0; out.d = 0; out[fwd] = 0; } };
+  // ゲージ：出せる技だけを選ぶ（足りない技を押して「却下」にならない）
+  var SPK = ['spA', 'spB', 'spC', 'spD'];
+  var canSp = function(k){ var m = F.def.moves[k]; return !!m && !(F.sealed && F.sealed[k]) && (m.cost | 0)*GA.unit <= F.gauge; };
+  var spKey = function(k){ if (k === 'spB') out.u = 1; else if (k === 'spC') out[fwd] = 1; else if (k === 'spD') out.d = 1; };
+  var costOf = function(n){ return SPK.filter(function(k){ return (F.def.moves[k].cost | 0) === n && canSp(k); }); };
+  var spPress = function(){ var free = costOf(0), paid = costOf(1), k = paid.length && Math.random() < (F.gauge >= 200 ? CP.sp1Save : CP.sp1Mix) ? paid[Math.random()*paid.length | 0] : free.length ? free[Math.random()*free.length | 0] : null;   // 1本技は混ぜる。3本を狙って貯めているときは控える
+    if (!k) return; press('c'); spKey(k); if (risky()){ out.c = 0; out.u = 0; out.d = 0; out[fwd] = 0; } };
+  var s3Press = function(){ press('a'); press('b'); };
   // 歩き・ジャンプは決めたらしばらく続ける（毎フレーム選び直すと前後に震える）
   var walkFor = function(way, n, jump){ ai.walk = { way:way, n:n, jump:!!jump }; };
   // 相手のボケを見てツッコミ（1つの技につき1回だけ判断）
   if (seen.st === 'atk' && seen.mv && (seen.mv.boke || (O.reproT > 0 && F.def.debugMv)) && seen.mf < seen.mv.s && ai.seenMv !== seen.id){
     ai.seenMv = seen.id;
-    if (dist < (seen.mv.hb ? seen.mv.hb[1] + .6 : 3) && R < CP.tsukChance){ press('t'); ai.walk = null; return done(); }
+    if (dist < (seen.mv.hb ? seen.mv.hb[1] + .6 + (seen.mv.sp3 ? 1.4 : 0) : 3) && R < CP.tsukChance*(seen.mv.sp3 ? 1.5 : 1)){   /* 3本技の予告（特大の！！！と警報）は気づきやすい */ press('t'); ai.walk = null; return done(); }
   }
   // 飛んでくる星
   var pr = projs.find(function(p){ return p.owner !== F && Math.abs(p.x - F.x) < 1.6 && Math.sign(F.x - p.x) === Math.sign(p.vx); });
@@ -1539,7 +1769,7 @@ function cpuThink(F, O){
   if (pr && actionable(F)){ out[back] = 1; return done(); }
   if (!pr) ai.prSeen = 0;
   // 対空（1回のジャンプにつき1回だけ判断）
-  if (O.y > .4 && dist < 1.7 && O.vx*(F.x - O.x) >= 0 && !ai.aaDone){ ai.aaDone = 1; if (R < CP.antiAir && actionable(F)){ press('c'); out.u = 1; ai.walk = null; return done(); } }
+  if (O.y > .4 && dist < 1.7 && O.vx*(F.x - O.x) >= 0 && !ai.aaDone){ ai.aaDone = 1; if (R < CP.antiAir && actionable(F)){ if (canSp('spB')){ press('c'); out.u = 1; } else press('b'); ai.walk = null; return done(); } }
   if (O.y <= 0) ai.aaDone = 0;
   // ガード（1つの技につき1回だけ決めて、その技のあいだは続ける）
   if (seen.st === 'atk' && dist < 2.4){
@@ -1547,15 +1777,23 @@ function cpuThink(F, O){
     if (ai.guarding && (actionable(F) || F.st === 'block' || F.st === 'cblock')){ out[back] = 1; if (ai.guardLow) out.d = 1; ai.walk = null; return done(); }
   }
   // コンボ・反撃
-  if (F.st === 'atk' && F.hitAny && F.mv && F.mv.cancel){ press('c'); out[fwd] = 1; return done(); }
+  if (F.st === 'atk' && F.hitAny && F.mv && F.mv.cancel){ var ck = canSp('spC') && (!(F.def.moves.spC.cost > 0) || F.gauge < GA.max - 40) ? 'spC' : canSp('spA') ? 'spA' : null; if (ck){ press('c'); spKey(ck); } return done(); }
   var opening = O.st === 'zukko' || O.st === 'parried' || (O.st === 'tsuk' && O.sf > CM.tsuk.s + CM.tsuk.a) || (O.st === 'atk' && O.mf > O.mv.s + O.mv.a && O.mf < O.mv.s + O.mv.a + O.mv.r - 6);
-  if (opening && actionable(F)){ if (dist < 1.1 || (dist < 1.9 && me === 'tanakappa')) press('b'); else out[fwd] = 1; ai.walk = null; return done(); }
+  if (!opening){ ai.s3No = 0; ai.k2No = 0; }
+  if (opening && actionable(F)){
+    // 相手の大きな隙：ゲージが満タンなら 3本技（ハメ返しのずっこけ 60F には確定）、2本あれば 2本技。人らしく、ときどき見送る（1つの隙につき1回だけ判断）
+    var left = (O.st === 'zukko' || O.st === 'parried') ? O.stun - O.sf : O.st === 'atk' ? O.mv.s + O.mv.a + O.mv.r - O.mf : 0;
+    if (F.gauge >= GA.max && dist < 2.1 && left >= 30 && !ai.s3No){ if (Math.random() < CP.sp3Punish){ s3Press(); ai.walk = null; return done(); } ai.s3No = 1; }
+    var k2 = costOf(2)[0]; if (k2 && F.gauge < GA.max - 40 && left >= 20 && !ai.k2No){ if (Math.random() < CP.sp2Punish){ press('c'); spKey(k2); ai.walk = null; return done(); } ai.k2No = 1; }
+    if (dist < 1.1 || (dist < 1.9 && me === 'tanakappa')) press('b'); else out[fwd] = 1; ai.walk = null; return done(); }
   if (!actionable(F)){ return done(); }
   // 再現待ちにされた側：人は手を出さずに下がるかガードで固まる
   if (F.reproT > 0 && dist < 1.8){ var q0 = Math.random(); if (q0 < .5){ out[back] = 1; } else if (q0 < .9){ out[back] = 1; out.d = q0 < .7 ? 1 : 0; } else if (q0 < .93) press('a'); return done(); }
   // ひへい：再現待ちの相手には 強（ガード不能）か 弱 か 待ってツッコミ
   if (F.def.debugMv && O.reproT > 0 && actionable(F)){ if (dist > 1.15){ out[fwd] = 1; return done(); } var q1 = Math.random(); if (q1 < .05) press('b'); else if (q1 < .08) press('a'); return done(); }
   if (F.def.debugMv && actionable(F) && dist > 1.8 && dist < 2.9 && R < .025){ press('c'); out[fwd] = 1; return done(); }   // コントローラー投げ
+  if (F.gauge >= GA.max && dist > .9 && dist < 2.2 && R > 1 - CP.sp3Raw){ s3Press(); ai.walk = null; return done(); }   // ごくたまに、いきなり 3本技（返されるリスクを負う）
+  if (dist > 2.6 && R > .98 && R <= 1 - CP.sp3Raw && F.gauge < GA.max - 40){ var kf = costOf(2)[0]; if (kf){ press('c'); spKey(kf); ai.walk = null; return done(); } }   // 離れているときに 2本技で場を作る
   // 立ち回り：攻撃は確率、歩きは続ける
   if (F.def.ai !== 'keep'){
     if (dist > 2.5){ if (R < .022){ spPress(); } }
@@ -1627,14 +1865,14 @@ function onMenuKey(e){
   else if (isKey(e, OK)){ menuAct($(m).querySelectorAll('button')[menuSel[m]].dataset.m); }
 }
 /* 技の一覧（ひと休み →「技をみる」）。いま戦っている2人の技を、入力・技名・ひとことで並べる。ボケ（ツッコミで返せる大技）には ！ を付ける */
-var CMD_IN = { a5:'弱', b5:'強', spA:'必殺', spC:'前 ＋ 必殺', spB:'↑ ＋ 必殺', spD:'↓ ＋ 必殺' };
+var CMD_IN = { a5:'弱', b5:'強', spA:'必殺', spC:'前 ＋ 必殺', spB:'↑ ＋ 必殺', spD:'↓ ＋ 必殺', sp3:'弱 ＋ 強' };
 function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 function movesHtml(){
   return fighters.map(function(F, i){
     var rows = (D.cmds && D.cmds[F.id]) || [];
     return '<div class="mvcol"><div class="mvhead p' + (i + 1) + '">' + (G.mode === 'net' && NR ? (i === NR.side ? 'あなた' : 'あいて') : G.mode === 'cpu' ? (i ? 'CPU' : 'あなた') : (i + 1) + 'P') + '　' + esc(F.def.name) + '</div>' + rows.map(function(r){
-      var mv = r[0] && F.def.moves[r[0]], boke = mv && mv.boke;
-      return '<div class="mvrow"><span class="mvin' + (r[0] ? '' : ' tip0') + '">' + (r[0] ? CMD_IN[r[0]] : 'コツ') + '</span><span class="mvtx"><b>' + esc(r[1]) + (boke ? '<i>！</i>' : '') + '</b><small>' + esc(r[2]) + '</small></span></div>';
+      var mv = r[0] && F.def.moves[r[0]], boke = mv && mv.boke, cs = mv && mv.cost | 0;
+      return '<div class="mvrow"><span class="mvin' + (r[0] ? '' : ' tip0') + '">' + (r[0] ? CMD_IN[r[0]] : 'コツ') + '</span><span class="mvtx"><b>' + esc(r[1]) + (boke ? '<i>！</i>' : '') + '</b><small>' + (cs ? '【ゲージ' + cs + '本】' : '') + esc(r[2]) + '</small></span></div>';
     }).join('') + '</div>';
   }).join('');
 }
@@ -1644,9 +1882,10 @@ function keysHtml(){
     '<span>弱</span><span><kbd>J</kbd></span><span><kbd>1</kbd> / <kbd>,</kbd></span>' +
     '<span>強</span><span><kbd>K</kbd></span><span><kbd>2</kbd> / <kbd>.</kbd></span>' +
     '<span>必殺（方向で変わる）</span><span><kbd>L</kbd></span><span><kbd>3</kbd> / <kbd>/</kbd></span>' +
+    '<span>3本技（ゲージ3本）</span><span><kbd>J</kbd>＋<kbd>K</kbd></span><span><kbd>1</kbd>＋<kbd>2</kbd></span>' +
     '<span>ツッコミ</span><span><kbd>Space</kbd></span><span><kbd>0</kbd> / <kbd>右Shift</kbd></span>' +
     '<span>ひと休み</span><span><kbd>Esc</kbd></span><span></span></div>' +
-    '<div style="font-size:13px;margin-top:8px;color:#5b6477">必殺は方向で4種類：そのまま／→／↑／↓（↓↘→・↓↙←・→↓↘ のコマンドでも出る）。後ろでガード。ガードできないありえない技は、ツッコミで返す。<br>パッド：X 弱・Y 強・B 必殺・A か RB ツッコミ<br>スマホ：横画面で、左を指でなぞって移動、右のボタンで攻撃。上の Ⅱ でひと休み。</div>';
+    '<div style="font-size:13px;margin-top:8px;color:#5b6477">必殺は方向で4種類：そのまま／→／↑／↓（↓↘→・↓↙←・→↓↘ のコマンドでも出る）。強い必殺は稟議ゲージを 1〜2 本使う（「技をみる」に本数）。3本たまったら 弱＋強 で決め技。後ろでガード。ガードできないありえない技は、ツッコミで返す。<br>パッド：X 弱・Y 強・B 必殺・A か RB ツッコミ・X＋Y 3本技<br>スマホ：横画面で、左を指でなぞって移動、右のボタンで攻撃。上の Ⅱ でひと休み。</div>';
 }
 /* キャラ選択 */
 var titleM = [];
@@ -1813,7 +2052,7 @@ function oHash(o, salt){
   return h;
 }
 function stateHash(){
-  var h = oHash(G, 1);
+  var h = oHash(G, 1); if (G.cine) h = (h + oHash(G.cine, 61)) >>> 0;
   fighters.forEach(function(F, i){ h = (h + oHash(F, 11 + i)) >>> 0; if (F.gag) h = (h + oHash(F.gag, 21 + i)) >>> 0; if (F.sealed) h = (h + oHash(F.sealed, 31 + i)) >>> 0; });
   h = (h + projs.length*7919) >>> 0; projs.forEach(function(p){ h = (h + oHash(p, 41)) >>> 0; });
   h = (h + ents.length*104729) >>> 0; ents.forEach(function(e){ h = (h + oHash(e, 51)) >>> 0; });
@@ -1940,6 +2179,7 @@ function netTick(){
   // 届いた入力で予想が外れていたら、巻き戻して計算し直す
   if (S.rb){ var to = S.rb; S.rb = 0; if (to <= S.L && !netRollback(to)){ netFail('通信が大きく遅れたので、対戦を終わります'); return; } }
   netCheckHash();
+  netLogFlush();
   var wait = false;
   if (S.L + 1 - S.remLast > maxPred) wait = true;
   // 相手より先に進みすぎているときは、ときどき 1 フレーム待って足並みをそろえる
@@ -1955,6 +2195,11 @@ function netTick(){
   flashTick();
   if (NR && NR.tr && (!P || S.L % 3 === 0 || wait && now - S.lastTx > 50)){ NR.tr.sendU(netPacket()); S.lastTx = now; }
   if (S.over && G.phase === 'end' && !S.done && !S.rb && S.remLast >= G.endF){ S.done = true; netMatchEnd(); }
+}
+function netLogFlush(upto){   // 両方の入力がそろって、もう巻き戻さないフレームだけを記録に入れる（送るのは試合のあと、log.js が 1 回）
+  var S = NT, Lg = window.FIGHT_LOG; if (!S || S.side !== 0 || !Lg || !Lg.cur || S.rb) return;
+  var conf = Math.min(S.remLast, S.L); if (upto) conf = Math.min(conf, upto);
+  for (var f = (S.logged || 0) + 1; f <= conf; f++){ if (S.loc[f] === undefined || S.rem[f] === undefined){ Lg.cur.gap = (Lg.cur.gap || 0) + 1; } Lg.frame(S.loc[f] || 0, S.rem[f] || 0); S.logged = f; }
 }
 function netStatus(){
   var el = $('netst'); if (!el) return;
@@ -1989,6 +2234,7 @@ function netOpen(role){
   }).then(function(tr){ if (NR !== room){ tr.close(); return; } room.tr = tr; }).catch(function(e){ if (NR !== room) return; NR = null; $('onMake').disabled = $('onJoin').disabled = false; netSay('つながりませんでした：' + (e && e.message || e)); });
 }
 function netClose(){
+  if (window.FIGHT_LOG && NT && G.mode === 'net') FIGHT_LOG.end({ quit:1 });
   if (NR && NR.tr){ try { NR.tr.sendR({ t:'bye' }); } catch (e){} var tr = NR.tr; setTimeout(function(){ try { tr.close(); } catch (e){} }, 150); }
   NR = null; NT = null; JRon = false;
   if ($('onMake')) $('onMake').disabled = $('onJoin').disabled = false;
@@ -2016,10 +2262,12 @@ function netBegin(){
   G.mode = 'net'; G.pick = m.pick.slice(); G.paused = false;
   var bot = null; if (Q.get('bot')) bot = { hist:[], plan:null, hold:0, seenMv:null, cool:0 };
   NT = null; startMatch(); netNew(room.side, m.seed, bot); G.seed = m.seed;
+  if (window.FIGHT_LOG && room.side === 0 && !Q.get('auto')) FIGHT_LOG.begin({ mode:'net', pick:G.pick.slice(), seed:m.seed, f0:0 });   // 記録は部屋を作った側だけ（1P＝自分、2P＝相手）
   acc = 0;
 }
 function netMatchEnd(){
   var W = fighters.find(function(F){ return F.wins >= CM.winRounds; });
+  if (window.FIGHT_LOG && NT.side === 0){ netLogFlush(G.endF); FIGHT_LOG.end({ wins:fighters.map(function(F){ return F.wins; }), hp:fighters.map(function(F){ return F.hp; }), f:G.endF, rs:NT.stat.desync }); }
   netLog.push({ win:W ? W.side : -1, hp:fighters.map(function(F){ return F.hp; }), wins:fighters.map(function(F){ return F.wins; }), pick:G.pick.slice(), frames:NT.L, stat:JSON.parse(JSON.stringify(NT.stat)), rtt:Math.round(NT.rtt), kind:NR && NR.tr ? NR.tr.kind : '' });
   result();
   var loop = +Q.get('loop') || 0;
@@ -2115,9 +2363,11 @@ function frame(now){
 C.ready.then(function(){
   resize();
   if (Q.get('gallery')){ var gid = Q.get('gallery'); (C.load ? C.load(gid) : Promise.resolve()).then(function(){ gallery(gid); }); return; }   // 後から読む選手（まほろなど）も GLB で撮る
+  if (Q.get('cine')){ cineTest(Q.get('cine'), Q.get('vs') || (Q.get('cine') === 'kirari' ? 'tanakappa' : 'kirari'), +Q.get('at') || 0, { play:Q.get('play') === '1', short:Q.get('short') === '1', ko:Q.get('ko') === '1', side:Q.get('side') === '1' }); requestAnimationFrame(frame); return; }   // 確認用：3本技の演出だけを見る
   if (Q.get('demo')){ G.mode = 'demo'; G.pick = [Q.get('a') || 'kirari', Q.get('b') || 'tanakappa'];
     var nd = []; G.pick.forEach(function(id){ nd = nd.concat(needIds(id)); });
     Promise.all(nd.map(function(id){ return C.load ? C.load(id) : true; })).then(function(){ startMatch(); camPos.set(0, 1.35, 6.2);
+    if (Q.get('gauge')) fighters.forEach(function(F){ F.gauge = +Q.get('gauge'); });   // 確認用：ゲージを貯めた状態から
     var ns = +Q.get('steps') || 0;
     var fm = (Q.get('mv') || '').split(':');   // ?mv=0:spC … 1P が fight 開始の直後にその技を出す（確認用。CPU は止める）
     if (IS_TOUCH) $('touch').classList.add('on');
@@ -2144,10 +2394,11 @@ window.__fight = {
   G:G, get fighters(){ return fighters; }, D:D,
   start:function(mode, a, b){ G.mode = mode || 'vs'; G.pick = [a || 'kirari', b || 'tanakappa']; startMatch(); },
   step:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } render(DT); },
-  replay:function(lg, upto){ G.mode = lg.mode; G.pick = lg.pick.slice(); startMatch(); G.seed = lg.seed; G.frame = lg.f0 || 0; fighters.forEach(function(F){ F.ai = null; }); var r = lg.r, f = 0;   // 記録した試合をそのまま再現する（調整・分析用）
+  replay:function(lg, upto){ G.mode = lg.mode === 'net' ? 'vs' : lg.mode; G.pick = lg.pick.slice(); startMatch(); G.seed = lg.seed; G.frame = lg.f0 || 0; fighters.forEach(function(F){ F.ai = null; }); var r = lg.r, f = 0;   // 記録した試合をそのまま再現する（調整・分析用）
     for (var i = 0; i < r.length && (!upto || f < upto); i += 2){ for (var k = 0; k < r[i+1]; k++){ step([decIn(r[i] & 255), decIn(r[i] >> 8)]); f++; } } return { f:f, wins:fighters.map(function(F){ return F.wins; }), hp:fighters.map(function(F){ return F.hp; }), phase:G.phase }; },
+  cine:function(id, vs, at, opt){ return cineTest(id, vs || (id === 'kirari' ? 'tanakappa' : 'kirari'), at, opt); },   // 確認用：演出の at フレーム目で止める。opt { play, short, ko, side }
   press:function(p, k){ keys[KEYMAP[p][k][0]] = 1; }, release:function(p, k){ keys[KEYMAP[p][k][0]] = 0; },
-  state:function(){ return fighters.map(function(F){ return { id:F.id, st:F.st, x:+F.x.toFixed(2), y:+F.y.toFixed(2), hp:F.hp, mv:F.mvKey, mf:F.mf, dir:F.dir, wins:F.wins }; }).concat([{ phase:G.phase, round:G.round, timer:G.timer }]); },
+  state:function(){ return fighters.map(function(F){ return { id:F.id, st:F.st, x:+F.x.toFixed(2), y:+F.y.toFixed(2), hp:F.hp, mv:F.mvKey, mf:F.mf, dir:F.dir, wins:F.wins, gauge:Math.round(F.gauge) }; }).concat([{ phase:G.phase, round:G.round, timer:G.timer }]); },
   render:function(){ render(DT); }
 };
 
