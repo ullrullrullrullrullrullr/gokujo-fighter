@@ -29,9 +29,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 /* ロゴ：ハリセンで叩き込まれる */
 .tlogo{position:relative;padding:0 .1em}
 .logo{position:relative;z-index:1;font-family:var(--disp);font-size:min(13vw,104px);line-height:1;color:#fff;letter-spacing:.02em;white-space:nowrap;
-  -webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;transform:rotate(-4deg);
-  filter:drop-shadow(.05em .07em 0 var(--red)) drop-shadow(0 0 18px rgba(255,207,58,.45))}
+  -webkit-text-stroke:.04em var(--ink);paint-order:stroke fill;transform:rotate(-4deg);   /* 縁取りは細く（太いと「極」のすき間が埋まって潰れる）。外側の太さは影で足す */
+  filter:drop-shadow(.025em 0 0 var(--ink)) drop-shadow(-.025em 0 0 var(--ink)) drop-shadow(0 .025em 0 var(--ink)) drop-shadow(0 -.025em 0 var(--ink)) drop-shadow(.05em .07em 0 var(--red)) drop-shadow(0 0 18px rgba(255,207,58,.45))}
 .logo b{font-weight:400;color:var(--gold)}
+.logo .k{font-family:"M PLUS Rounded 1c",var(--body);font-weight:800;font-size:1.08em;letter-spacing:-.02em}   /* 「極」は画数が多く、極太の Dela Gothic だと潰れる。ここだけ丸ゴシック */
 .harisen{position:absolute;z-index:0;left:-.62em;top:-.3em;width:2em;height:1em;font-size:min(13vw,104px);transform-origin:50% 100%;transform:rotate(-34deg)}
 .harisen::before{content:"";position:absolute;inset:0;border-radius:1em 1em 0 0;border:.05em solid var(--ink);border-bottom:0;
   background:repeating-conic-gradient(from -90deg at 50% 100%,#fffaf0 0 8deg,#c9b994 8deg 9.5deg,#efe4c8 9.5deg 18deg)}
@@ -39,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
   background:repeating-linear-gradient(180deg,var(--red) 0 .1em,#fff 0 .14em)}
 .tbang{position:absolute;z-index:2;right:-.28em;top:-.5em;font-family:var(--disp);font-style:normal;font-size:min(7vw,56px);line-height:1;color:var(--red);
   -webkit-text-stroke:.12em var(--ink);paint-order:stroke fill;transform:rotate(14deg)}
-.sub{margin-top:16px;background:var(--ink);color:var(--gold);padding:5px 16px 6px;border-radius:4px;font-family:var(--disp);font-size:18px;letter-spacing:.12em;transform:rotate(-4deg);box-shadow:3px 3px 0 var(--red)}
+.sub{margin-top:16px;background:var(--ink);color:var(--gold);padding:5px 16px 6px;border-radius:4px;font-family:"M PLUS Rounded 1c",var(--body);font-weight:800;font-size:19px;letter-spacing:.12em;transform:rotate(-4deg);box-shadow:3px 3px 0 var(--red)}
 /* 登場（合計0.5秒弱。キー・タップで即終了。メニューは最初から操作できる） */
 #title.on:not(.seen) .tcatch{animation:tCatch .2s .2s cubic-bezier(.2,1.4,.5,1) backwards}
 #title.on:not(.seen) .logo{animation:tSlam .26s cubic-bezier(.3,1.5,.6,1) backwards}
@@ -224,7 +225,7 @@ html,body{touch-action:manipulation}
 <div class="scr" id="title">
   <div class="tbrand">
     <div class="tcatch">ハメて、ハメられても、ハメ返せ！</div>
-    <div class="tlogo"><i class="harisen" aria-hidden="true"></i><div class="logo">極上<b>ファイター</b></div><i class="tbang" aria-hidden="true">！</i></div>
+    <div class="tlogo"><i class="harisen" aria-hidden="true"></i><div class="logo"><span class="k">極上</span><b>ファイター</b></div><i class="tbang" aria-hidden="true">！</i></div>
     <div class="sub">極上ハメハメバトル</div>
   </div>
   <div class="menu" id="tmenu">
