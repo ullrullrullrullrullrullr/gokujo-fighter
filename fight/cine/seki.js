@@ -6,10 +6,10 @@
  * 110〜270  3段のエスカレート …「ナイト〜！」の連呼で 2 → 4 → 8 人。相手を輪で囲む。カメラは呼ぶたびに引いて上がる
  * 270〜300  無音の溜め … 顔のアップ「しらんけど」
  * 300〜396  ピンボール … ナイトが順にタックル。間隔が 20F → 7F へ詰まる。せきは見もせず飲んでいる
- * 396〜426  決めの構え … 最後のナイトが相手を打ち上げ、せきの前へ落ちてくる。バッグを振りかぶる（無音）
- * 426〜446  決め「えいっ」… 20F の止め。受け側を大きく震わせ、縦 → 横の揺れ、明暗のフラッシュ
- * 446〜478  一番飛ぶ … 相手は空の星に。ナイトは拍手
- * 478〜510  「うれち」「姫の乾杯 −400」… ナイトが全員ひざまずく。おまけの「ひっく」
+ * 396〜418  決めの構え … 最後のナイトが相手を打ち上げ、せきの前へ落ちてくる。バッグを振りかぶる（無音）
+ * 418〜438  決め「えいっ」… 20F の止め。受け側を大きく震わせ、縦 → 横の揺れ、明暗のフラッシュ
+ * 438〜470  一番飛ぶ … 相手は空の星に。ナイトは拍手
+ * 470〜510  「うれち」「姫の乾杯 −400」… ナイトが全員ひざまずく。おまけの「ひっく」
  * 短縮版は 0〜40F のカットイン → 396F 以降。
  *
  * 桜井流：構えは瞬時に極端に（各カットの 1F 目でポーズを飛ばす）／やり過ぎてちょうどよい（バッグは 3 倍）／
@@ -23,12 +23,12 @@ var PI = Math.PI, NK = 8;
 /* 【調整値】時間はフレーム、距離は m。u は「せきから相手へ向かう向き」を＋にした横の位置 */
 var P = {
   len:510, finishF:396, cutinEnd:40,
-  sipW:40, sipH:52, hicF:80,
-  land:[94, 128, 164, 170, 202, 207, 212, 217],   // ナイト i が着地するフレーム
-  call:[116, 156, 194],                           //「ナイト〜！」と呼ぶフレーム
-  snapF:238, readyF:252, hushF:270, pinF:300,
+  sipW:40, sipH:48, hicF:76,
+  land:[100, 130, 166, 172, 206, 211, 216, 221],   // ナイト i が着地するフレーム
+  call:[114, 152, 192],                           //「ナイト〜！」と呼ぶフレーム
+  snapF:244, readyF:256, hushF:270, pinF:300, ringF:404,
   hitT:[300, 320, 338, 354, 368, 380, 389, 396],  // ピンボールの当たり（最後が打ち上げ＝finishF）
-  impactF:426, stopLen:20, flyF:446, starF:470, resultF:478, hic2F:500,
+  impactF:418, stopLen:20, flyF:438, starF:462, resultF:470, hic2F:496,   // 決めは finishF＋22F（KO の文字が出る＋20F の直後）
   uA:-2.3, uB:.9, R:1.75, zK:.8,                  // せきの位置、輪の中心（相手）、輪の半径、奥行きのつぶし
   uHit:-.95, yHit:1.2,                          // バッグが当たる位置（相手の体の中心）
   bagBig:3.0, bagUp:2.1, fallH:7
@@ -87,6 +87,10 @@ function build(api){
   var starG = new T.ShapeGeometry(s4);
   st.star = reg(new T.Group()); var sb = new T.Mesh(starG, basic('#1b1030')); sb.scale.setScalar(1.25); sb.position.z = -.02; st.star.add(sb); st.star.add(new T.Mesh(starG, basic('#fff6c8')));
   st.glints = []; for (i = 0; i < 6; i++){ var gl = reg(new T.Mesh(starG, basic(i % 2 ? '#fff6c8' : '#ffb3d9'))); st.glints.push(gl); }
+
+  /* シネスコの黒帯（カメラの目の前に置く板） */
+  st.bars = [0, 1].map(function(){ var m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color:'#000000', depthTest:false, depthWrite:false, transparent:true })); m.renderOrder = 999; m.frustumCulled = false; return reg(m); });
+  st.vf = new T.Vector3(); st.vu = new T.Vector3();
 
   /* グラス（一口飲む） */
   st.glass = reg(new T.Group());
@@ -154,6 +158,10 @@ function backdrop(api, st, f, col, lcol, dist, inner, spin){
 }
 var BASE = { big:54, cue:46, mid:32, line:19 };
 function ui(api, key, text, cls, x, y, o){ o = o || {}; if (o.px) o.scale = o.px/(BASE[cls] || 24); api.ui(key, text, cls, x, y, o); }
+function bars(st, k){
+  if (k <= 0) return; var c = st.dc, H = 2*Math.tan(c.fov*PI/360), hb = H*.105*k, fw = st.vf.set(0, 0, -1).applyQuaternion(c.quaternion), up = st.vu.set(0, 1, 0).applyQuaternion(c.quaternion);
+  for (var i = 0; i < 2; i++){ var m = st.bars[i], s = i ? -1 : 1, oy = s*(H/2 - hb/2); m.visible = true; m.quaternion.copy(c.quaternion); m.position.set(c.position.x + fw.x + up.x*oy, c.position.y + fw.y + up.y*oy, c.position.z + fw.z + up.z*oy); m.scale.set(H*4, hb, 1); }
+}
 function decay(f, f0, len){ var t = (f - f0)/len; return (t < 0 || t >= 1) ? 0 : (1 - t)*(1 - t); }
 function jit(api, f, i){ return api.hash(f, i)*2 - 1; }
 
@@ -171,16 +179,16 @@ function draw(api, st, f, A, B, o){
   function faceB(i){ var c = Math.cos(ANG[i]); return Math.abs(c) < .01 ? (Math.sin(ANG[i]) > 0 ? 1 : -1) : (c < 0 ? 1 : -1); }   // 相手のほうを向く（u の向き）
   function knight(i){
     var p = st.kn[i], L = P.land[i], u = slotU(i), z = slotZ(i), y = 0, du = faceB(i), ps = 'guard', sq = 1, rz = 0;
-    if (f < L - 10) return;
-    if (f < L){ t = seg(f, L - 10, L); y = P.fallH*(1 - t*t); ps = 'air'; sq = 1.18; }
+    var F0 = i === 0 ? 16 : 10; if (f < L - F0) return;
+    if (f < L){ t = seg(f, L - F0, L); y = P.fallH*(1 - t*t); ps = 'air'; sq = 1.18; }
     else if (f < P.snapF){ ps = 'kneel'; sq = 1 - .34*decay(f, L, 9); if (i === 0 && f < P.call[0] + 30) du = -1; }
     else if (f < P.readyF){ ps = 'guard'; y = .16*Math.sin(PI*seg(f, P.snapF, P.snapF + 8)); }
-    else if (f < P.finishF + 1){
+    else if (f < P.ringF){
       ps = 'tackleW';
       var h = SEQ.indexOf(i), Th = P.hitT[h], tw = f - Th, inR = h === 0 ? .3 : .84;
       if (f >= P.pinF - 7 || h > 0){
         if (tw >= -7 && tw < 0){ k = out(seg(tw, -7, 0)); u = lerp(u, P.uB + Math.cos(ANG[i])*P.R*inR, k); z = lerp(z, slotZ(i)*inR, k); ps = 'tackleW'; sq = 1 - .12*k; }
-        else if (tw >= 0 && tw < 9){ u = P.uB + Math.cos(ANG[i])*P.R*inR; z = slotZ(i)*inR; ps = 'tackle'; u += jit(api, f, 40 + i)*.02*decay(f, Th, 6); }
+        else if (tw >= 0 && tw < 9){ u = P.uB + Math.cos(ANG[i])*P.R*inR; z = slotZ(i)*inR; ps = h === 7 ? 'kitaH' : 'tackle'; u += jit(api, f, 40 + i)*.02*decay(f, Th, 6); }
         else if (tw >= 9 && tw < 18){ k = seg(tw, 9, 18); u = lerp(P.uB + Math.cos(ANG[i])*P.R*inR, u, k); z = lerp(slotZ(i)*inR, z, k); ps = 'guard'; }
         else if (tw >= 18) ps = 'guard';
       }
@@ -207,13 +215,14 @@ function draw(api, st, f, A, B, o){
     /* ---- カットイン「えらちぃ」 ---- */
     B.obj.visible = false;
     put(api, st, A, xA, 0, 0, d, 1, 0, 1 + .06*decay(f, 5, 8)); pose(api, A, f < 5 ? 'bijoW' : 'bijoH');
-    t = out(seg(f, 0, 40));
-    cam(api, st, [xA + d*lerp(1.75, 1.5, t), hA*.9, lerp(1.35, 1.1, t)], [xA + d*.05, hA*.84, 0], 30); noBag = 1;
+    if (f < 14){ t = out(seg(f, 0, 14)); cam(api, st, [xA + lerp(1.2, .82, t), hA*.93, lerp(.9, .62, t)], [xA + .04, hA*.9, 0], 24); }
+    else { t = out(seg(f, 14, 40)); cam(api, st, [xA + lerp(1.75, 1.5, t), lerp(.7, .8, t), lerp(1.75, 1.5, t)], [xA + .1, hA*.78, 0], 34); }
+    noBag = 1;
     backdrop(api, st, f, '#8a2f66', '#ffd0e6', 2.4, 1.7, .012);
     for (i = 0; i < 6; i++){ var gm = st.glints[i], gt = ((f + i*7) % 22)/22; gm.visible = f > 4; gm.position.set(xA + d*(-.55 + api.hash(11, i)*1.3), hA*.55 + api.hash(12, i)*.8, -.3 + api.hash(13, i)*.5); bill(st, gm, f*.12 + i); gm.scale.setScalar(.13*Math.sin(gt*PI)); }
-    if (f >= 8){ k = back(seg(f, 8, 16)); ui(api, 's_line', 'えらちぃ', 'big', 27, 44, { color:'#ffe9a8', px:Math.round(74*k), rot:-7*d }); }
+    if (f >= 14){ k = back(seg(f, 14, 21)); ui(api, 's_line', 'えらちぃ', 'big', 27, 42, { color:'#ffe9a8', px:Math.round(74*k), rot:-7*d }); }
     if (api.cross(0)) api.sfx('cutin');
-    if (api.cross(8)){ api.sfx('chime'); api.hit('star'); }
+    if (api.cross(14)){ api.sfx('chime'); api.hit('star'); }
   }
   else if (f < P.hushF){
     /* ---- つかみ → ナイト 2 → 4 → 8 ---- */
@@ -239,18 +248,28 @@ function draw(api, st, f, A, B, o){
     if (f >= P.snapF) bps = 'cblock';
     put(api, st, B, xB + jit(api, f, 3)*.02*(nLand >= 5 ? 1 : 0), by, 0, d*bd, 1); pose(api, B, bps);
     for (i = 0; i < NK; i++){ knight(i); dust(i, P.land[i], X(slotU(i)), slotZ(i), 1 + i*.05); }
-    // カメラ：呼ぶたびに引いて上がる
-    var c1 = { p:[X(-.75), 1.2, 5.5], t:[X(-.75), 1.0, 0], v:28 }, c2 = { p:[X(-.1), 1.9, 7.0], t:[X(.1), .95, 0], v:30 }, c3 = { p:[X(.3), 3.4, 7.0], t:[X(.4), .7, 0], v:30 }, c4 = { p:[X(.7), 4.8, 5.9], t:[X(.7), .5, 0], v:32 };
-    var cs = [c1, c2, c3, c4], ca = cs[nCall], cb = cs[Math.max(0, nCall - 1)], ct = nCall ? out(seg(f, P.call[nCall - 1], P.call[nCall - 1] + 12)) : 1;
     var shy = 0; for (i = 0; i < NK; i++) shy += (.035 + i*.012)*decay(f, P.land[i], 9)*(api.hash(f, 20 + i) > .5 ? 1 : -1);
     shy += .09*decay(f, P.snapF, 10)*jit(api, f, 31);
-    cam(api, st, mix3(cb.p, ca.p, ct), mix3(cb.t, ca.t, ct), lerp(cb.v, ca.v, ct), 0, shy);
+    // カメラ：カットごとに据え方を変える（手元のアップ → 横 → 空を見上げる → 地面すれすれ → あおり → クレーン → 真上 → 回り込み）
+    var cp, cg, cv;
+    if (f < 62){ t = out(seg(f, 40, 62)); cp = [xA + lerp(1.05, .88, t), hA*.98, lerp(1.05, .88, t)]; cg = [xA + .12, hA*.92, .05]; cv = 26; }
+    else if (f < 84){ t = seg(f, 62, 84); cp = [X(lerp(-1.05, -.8, t)), 1.15, 5.3]; cg = [X(lerp(-1.05, -.8, t)), 1.0, 0]; cv = 28; }
+    else if (f < 98){ t = seg(f, 84, 100); cp = [X(-.55), .2, 1.25]; cg = [X(-.85), Math.max(1.3, P.fallH*(1 - t*t) + .8), 0]; cv = 38; B.obj.visible = false; }   // 空を見上げる：降ってくるナイトを追う
+    else if (f < 112){ t = out(seg(f, 98, 112)); cp = [X(lerp(.95, .75, t)), .2, lerp(2.6, 2.3, t)]; cg = [X(-.95), .62, 0]; cv = 34; }
+    else if (f < 124){ t = out(seg(f, 112, 124)); cp = [xA + lerp(1.55, 1.3, t), .55, 1.6]; cg = [xA + .1, hA*.85, 0]; cv = 36; noBag = 1; }
+    else if (f < 150){ t = seg(f, 124, 150); cp = [X(lerp(.7, 1.1, t)), 1.1, 5.5]; cg = [X(lerp(.8, 1.1, t)), 1.0, 0]; cv = 30; }
+    else if (f < 162){ t = out(seg(f, 150, 162)); cp = [xA + lerp(1.25, 1.0, t), .4, 1.3]; cg = [xA + .1, hA*.9, 0]; cv = 40; noBag = 1; }
+    else if (f < 190){ t = api.ease(seg(f, 162, 190)); cp = [X(.9), lerp(1.1, 4.4, t), lerp(5.0, 5.6, t)]; cg = [X(.9), .8, 0]; cv = 32; }
+    else if (f < 202){ t = out(seg(f, 190, 202)); cp = [xA + lerp(.95, .75, t), .2, 1.15]; cg = [xA + .05, hA, 0]; cv = 46; noBag = 1; }
+    else if (f < 232){ t = seg(f, 202, 232); cp = [X(.9), lerp(8.4, 7.4, t), .9]; cg = [X(.9), 0, 0]; cv = 34; }
+    else { t = api.ease(seg(f, 232, P.hushF)); var oa = lerp(-1.0, 1.15, t), orr = lerp(3.9, 3.3, t); cp = [X(.9) + Math.sin(oa)*orr, lerp(1.5, 1.15, t), Math.cos(oa)*orr]; cg = [X(.9), 1.0, 0]; cv = 38; }
+    cam(api, st, cp, cg, cv, 0, shy);
     // 文字
-    if (f >= P.hicF && f < P.hicF + 30){ var q = scr(st, xA + d*.35, hA + .25); ui(api, 's_hic', 'ひっく', 'mid', q[0], q[1], { color:'#ffb3d9', px:Math.round(34*back(seg(f, P.hicF, P.hicF + 7))), rot:8*d }); }
-    if (f >= P.land[0] + 4 && f < P.call[0]){ q = scr(st, xB, hB + .3); ui(api, 's_q', '？', 'cue', q[0], q[1], { color:'#ffffff', px:44 }); }
+    var q; if (f >= P.hicF && f < 84){ q = scr(st, xA + d*.35, hA + .25); ui(api, 's_hic', 'ひっく', 'mid', q[0], Math.max(16, q[1]), { color:'#ffb3d9', px:Math.round(34*back(seg(f, P.hicF, P.hicF + 7))), rot:8*d }); }
+    if (f >= 124 && f < P.land[1]){ q = scr(st, xB, hB + .3); ui(api, 's_q', '？', 'cue', q[0], Math.max(16, q[1]), { color:'#ffffff', px:44 }); }
     if (nCall){ var cf = P.call[nCall - 1], txt = ['ナイト〜！', 'ナイト〜！！', 'ナイト〜〜！！！'][nCall - 1];
-      if (f < cf + 34){ q = scr(st, xA + d*.2, hA + .55 + nCall*.1); ui(api, 's_call', txt, 'big', [30, 33, 40][nCall - 1], Math.max(13, q[1]), { color:'#ffe9a8', px:Math.round((38 + nCall*16)*back(seg(f, cf, cf + 8))), rot:-6*d }); }
-      if (nLand >= 2){ var shown = nLand >= 8 ? 8 : nLand >= 4 ? 4 : 2, sf = P.land[shown - 1]; ui(api, 's_cnt', 'ナイト ×' + shown, 'cue', d > 0 ? 80 : 20, 22, { color:'#9fe3ff', px:Math.round((30 + shown*3)*(1 + .5*decay(f, sf, 8))) }); }
+      if (f < cf + 10){ ui(api, 's_call', txt, 'big', [30, 33, 38][nCall - 1], 24, { color:'#ffe9a8', px:Math.round((38 + nCall*16)*back(seg(f, cf, cf + 8))), rot:-6*d }); }
+      if (nLand >= 2 && f >= 124){ var shown = nLand >= 8 ? 8 : nLand >= 4 ? 4 : 2, sf = P.land[shown - 1]; ui(api, 's_cnt', 'ナイト ×' + shown, 'cue', d > 0 ? 80 : 20, 22, { color:'#9fe3ff', px:Math.round((30 + shown*3)*(1 + .5*decay(f, sf, 8))) }); }
     }
     if (f >= P.snapF && f < P.hushF){ ui(api, 's_zat', 'ザッ', 'big', 50, 30, { color:'#ffffff', px:Math.round(70*(1 + .4*decay(f, P.snapF, 6))) }); }
     // 音
@@ -286,7 +305,13 @@ function draw(api, st, f, A, B, o){
     for (i = 0; i <= h; i++){ var sp = st.sparks[i % 3], age = f - P.hitT[i]; if (age >= 0 && age < 7){ var qq = Q(i); sp.visible = true; sp.position.set(X(qq[0]), qq[1] - .25, qq[2] - .25); bill(st, sp, age*.4 + i); sp.scale.setScalar((.22 + out(age/7)*.38)*(1 + i*.05)); } }
     // カメラ：上から。当たるたびに寄る。小さい揺れは縦だけ
     t = seg(f, P.pinF, P.finishF); var sy = 0; for (i = 0; i <= h; i++) sy += (.03 + i*.012)*decay(f, P.hitT[i], 7)*(api.hash(f, 50 + i) > .5 ? 1 : -1);
-    cam(api, st, [X(.9 + Math.sin(f*.03)*.5), lerp(5.0, 4.6, t), lerp(5.6, 5.3, t)], [X(.9), .75, 0], lerp(33, 29, t), 0, sy);
+    var pp, pg, pv, ins = f >= 372 && f < 380;
+    if (f < 338){ t = seg(f, P.pinF, 338); pp = [X(.9), lerp(7.6, 6.6, t), 1.0]; pg = [X(.9), 0, 0]; pv = 34 - 3*decay(f, T0, 5); }
+    else if (f < 368){ t = seg(f, 338, 368); var pa = lerp(.9, -.3, t); pp = [X(.9) + Math.sin(pa)*3.4, .45, Math.cos(pa)*3.4]; pg = [X(.9), 1.35, 0]; pv = 46; }
+    else if (ins){ t = seg(f, 372, 380); pp = [xA + lerp(1.05, .95, t), hA*.95, 1.0]; pg = [xA + .1, hA*.9, .05]; pv = 26; sy = 0; }
+    else { pp = [X(bu) + .9, byy + .5, bz + 2.7]; pg = [X(bu), byy, bz]; pv = 40; }
+    cam(api, st, pp, pg, pv, 0, sy);
+    if (ins) ui(api, 's_goku', 'ごくごく', 'mid', 30, 40, { color:'#ffffff', px:30, rot:-6 });
     ui(api, 's_hit', (h + 1) + ' HIT', 'cue', d > 0 ? 80 : 20, 26, { color:'#ffe9a8', px:Math.round((34 + h*5)*(1 + .5*decay(f, T0, 6))), rot:-5 });
     for (i = 0; i < NK - 1; i++) if (api.cross(P.hitT[i])){ api.hit(i < 5 ? 'md' : 'hv'); api.sfx('bounce'); }
   }
@@ -300,9 +325,10 @@ function draw(api, st, f, A, B, o){
       var u = lerp(q7u, P.uHit, te), y = lerp(1.65, P.yHit, te) + Math.sin(te*PI)*2.4;
       putC(api, st, B, X(u), y, 0, -d, 1, -d*(P.finishF + (f - P.finishF)*(1 - t*.8))*.45, .8*sB); pose(api, B, 'fall');
       bagScale(1 + (P.bagUp - 1)*back(seg(f, P.finishF + 2, P.finishF + 14)));
-      k = seg(f, IM - 10, IM);
-      put(api, st, A, xA + jit(api, f, 5)*.012*k, 0, 0, d, 1, -d*.1*k, 1 - .06*k); pose(api, A, 'swingW');
-      cam(api, st, [X(lerp(-1.9, -2.0, t)), lerp(.7, .6, t), lerp(3.3, 2.9, t)], [X(-1.55), lerp(1.9, 1.35, t), 0], 44);
+      var kw = seg(f, IM - 10, IM);
+      put(api, st, A, xA + jit(api, f, 5)*.012*kw, 0, 0, d, 1, -d*.1*kw, 1 - .06*kw); pose(api, A, 'swingW');
+      if (f < P.ringF) cam(api, st, [X(2.5), .25, 2.6], [X(lerp(1.9, u, .7)), lerp(1.4, y, .7), 0], 48, 0, .08*decay(f, P.finishF, 6)*jit(api, f, 6));
+      else { k = seg(f, P.ringF, IM); cam(api, st, [X(lerp(-1.9, -2.0, k)), lerp(.7, .6, k), lerp(3.3, 2.9, k)], [X(-1.55), lerp(1.9, 1.35, k), 0], 44); }
       tint = '#12061a'; tintA = .4*seg(f, P.finishF + 8, IM - 2);
       if (api.cross(P.finishF)){ api.hit('hv'); api.sfx('whistle_fall'); }
     }
@@ -313,7 +339,7 @@ function draw(api, st, f, A, B, o){
       bagScale(P.bagBig*(1 + .12*decay(f, IM, 6)));
       put(api, st, A, xA + jit(api, f, 5)*amA, 0, 0, d, 1, d*.06); pose(api, A, 'swingH');
       var hx = X(P.uHit - .25), hy = P.yHit + .05, vy = f < IM + 10 ? .17*decay(f, IM, 10)*(api.hash(f, 8) > .5 ? 1 : -1) : 0, vx = f >= IM + 10 ? .11*decay(f, IM + 10, 10)*(api.hash(f, 9) > .5 ? 1 : -1) : 0;
-      cam(api, st, [X(-2.0), .6, 2.9], [X(-1.55), 1.35, 0], 44, vx, vy);
+      cam(api, st, [X(-2.0), .6, 2.9], [X(-1.55), 1.35, 0], 44 - 10*out(seg(f, IM, IM + 3)) + 5*seg(f, IM + 4, SE), vx, vy);   // 当たった瞬間にズームの一撃
       backdrop(api, st, f, ((f - IM) < 8 && ((f - IM) >> 1) % 2) ? '#fff6e0' : '#1b1030', ((f - IM) < 8 && ((f - IM) >> 1) % 2) ? '#1b1030' : '#ffe27a', 2.2, 1.5, .02);
       st.bd.position.x += (hx - st.ct[0])*.6;
       var bg = st.big; bg.visible = true; bg.position.set(hx, hy, -.35); bill(st, bg, (f - IM)*.05); bg.scale.setScalar(1.75*back(seg(f, IM, IM + 4))*(1 + .05*Math.sin(f*1.7)));
@@ -323,11 +349,12 @@ function draw(api, st, f, A, B, o){
     }
     else if (f < P.resultF){
       /* 一番飛ぶ：1F 目から遠い。せきは振り抜きを保つ */
-      t = seg(f, SE, P.starF); var tf = 1 - Math.pow(1 - t, 3), SX = 3.4, SY = 5.6, SZ = -5, fu = lerp(P.uHit, SX, tf), fy = lerp(P.yHit, SY, tf);
+      t = seg(f, SE, P.starF); var tf = out(t), SX = 3.4, SY = 5.6, SZ = -5, fu = lerp(P.uHit, SX, tf), fy = lerp(P.yHit, SY, tf);
       if (f < P.starF){ putC(api, st, B, X(fu), fy, tf*SZ, d, lerp(1, .25, tf), -d*f*.9, .8*sB); pose(api, B, 'fall'); } else B.obj.visible = false;
       bagScale(lerp(P.bagBig, 1, seg(f, SE + 6, SE + 22)));
       put(api, st, A, xA, 0, 0, d, 1, d*.05); pose(api, A, 'swingF');
-      k = out(seg(f, SE, SE + 14)); cam(api, st, [X(-2.0), .6, 2.9], [X(lerp(-1.55, .2, k)), lerp(1.35, 2.7, k), lerp(0, -1.5, k)], 44, 0, .05*decay(f, SE, 8)*jit(api, f, 4));
+      if (f < SE + 12){ k = seg(f, SE, SE + 12); cam(api, st, [X(lerp(-.7, .9, k)), 1.2, 6.2], [X(lerp(-.3, 1.5, k)), lerp(1.4, 2.7, k), 0], 34, 0, .05*decay(f, SE, 8)*jit(api, f, 4)); }
+      else { k = out(seg(f, SE + 12, P.resultF)); cam(api, st, [X(-.4), .7, 3.2], [X(lerp(2.4, SX*.92, k)), lerp(4.3, SY*.96, k), SZ*.85], 38); }
       if (f >= P.starF){ var sm = st.star; sm.visible = true; sm.position.set(X(SX), SY, SZ); bill(st, sm, (f - P.starF)*.2); sm.scale.setScalar(1.3*Math.sin(PI*seg(f, P.starF, P.resultF))*(1 + .2*Math.sin(f))); }
       for (i = 0; i < 3; i++){ var tr = st.sparks[i], tt2 = tf - i*.07; if (f < P.starF && tt2 > 0){ tr.visible = true; tr.position.set(X(lerp(P.uHit, SX, tt2)), lerp(P.yHit, SY, tt2), tt2*SZ - .1); bill(st, tr, f*.5 + i); tr.scale.setScalar(.34 - i*.08); } }
       if (api.cross(SE)) api.sfx('harisen_swing');
@@ -339,7 +366,8 @@ function draw(api, st, f, A, B, o){
       var hop = .13*Math.sin(PI*seg(f, P.hic2F, P.hic2F + 8));
       put(api, st, A, xA, hop, 0, d, 1, 0, 1 + .07*decay(f, P.resultF + 4, 8)); pose(api, A, f < P.resultF + 4 ? 'toastW' : 'toast'); glass();
       t = out(seg(f, P.resultF, P.len));
-      cam(api, st, [X(lerp(-1.55, -1.7, t)), 1.1, lerp(4.2, 3.9, t)], [X(-1.45), 1.0, 0], 34);
+      t = out(seg(f, P.resultF, P.resultF + 22)); k = seg(f, P.resultF + 22, P.len);
+      cam(api, st, [X(lerp(-.8, -1.6, t) - .1*k), lerp(3.6, 1.1, t), lerp(5.8, 4.1, t) - .25*k], [X(-1.45), 1.0, 0], 34);
       for (i = 0; i < 6; i++){ var g2 = st.glints[i], g3 = ((f + i*6) % 20)/20; g2.visible = true; g2.position.set(xA + d*(-.6 + api.hash(21, i)*1.2), .5 + api.hash(22, i)*1.4, .3); bill(st, g2, f*.1 + i); g2.scale.setScalar(.11*Math.sin(g3*PI)); }
       if (f >= P.resultF + 4){ q = scr(st, xA + d*.1, hA + .32); ui(api, 's_ure', 'うれち', 'mid', q[0], q[1], { color:'#ffb3d9', px:Math.round(40*back(seg(f, P.resultF + 4, P.resultF + 11))), rot:-6*d }); }
       if (f >= P.resultF + 10) ui(api, 's_res', (o && o.name || '姫の乾杯') + ' −' + (o && o.dmg || 400), 'big', 50, 84, { color:'#ffd54a', px:Math.round(58*back(seg(f, P.resultF + 10, P.resultF + 17))) });
@@ -358,6 +386,7 @@ function draw(api, st, f, A, B, o){
     var hand = A.J[d > 0 ? 'rHand' : 'lHand'], bgm = st.bag; A.obj.updateMatrixWorld(true); hand.getWorldPosition(st.v1);
     bgm.visible = true; bgm.position.copy(st.v1); bgm.scale.setScalar(bagK*1.1); bgm.rotation.set(0, 0, f < P.impactF ? d*2.2 : -d*1.2);
   }
+  bars(st, f < P.resultF ? out(seg(f, 0, 8)) : 1 - seg(f, P.len - 16, P.len - 4));
   api.tint(tintA > 0 ? tint : null, tintA);
 }
 

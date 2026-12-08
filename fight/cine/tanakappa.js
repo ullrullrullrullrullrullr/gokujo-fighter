@@ -1,18 +1,13 @@
 /* たなかっぱの3本技「御請求・複利」（SUPER-CONTRACT.md の形で登録する）
  *
- * カット割り（60fps、全 470F = 7.8 秒）
- *   0〜 40  カットイン：真正面・無表情のアップ「たなかはそう思います」（動かない。まばたき 1 回だけ）
- *  40〜 88  つかみ：すーっと滑って名刺を差し出す → 相手はつい受け取る「あ、どうも」   横の2人
- *  88〜108  名刺の寄り：くるっと裏返ると「請求書 ¥1,000」。ふるえて大きくなる
- * 108〜176  1段目：頭の上に請求書。1→2→4→8枚、おじぎのたびに倍                    横の2人
- * 176〜216  2段目：16→32→64…　床からのあおり。相手はだんだん縮む
- * 216〜300  3段目：カメラが大きく引く。塔が雲を抜け、ゆらゆら。金額が暴走して「¥∞」
- * 300〜318  無音：相手がそーっと抜け出す。塔は宙で傾いたまま
- * 318〜336  無音：真顔で親指「…おもろい」
- * 336〜352  決め：塔が相手めがけて倒れてくる（影が伸びる）
- * 352〜372  止め（20F）：塔が頭に触れた形で止まり、相手が大きく震える。明暗のフラッシュ、縦揺れ
- * 372〜400  ぺちゃんこ：地面まで一気に。紙が舞い、横揺れ。塔は紙になって散る
- * 400〜430  ぺらぺらの相手に、最後の1枚がひらり → 朱印ドン
+ * カット割り（60fps、全 470F = 7.8 秒。27 カット。カメラは draw の「カメラ（カットごと）」に番号つきで並ぶ）
+ *   0〜 40  カットイン：目の超アップ（黒帯が閉じる）→ 真正面の真顔「たなかはそう思います」→ 足もとからの見上げ
+ *  40〜108  足もと（すーっと滑る）→ 2人 → 手元の名刺 → 肩ごしに「あ、どうも」→ 名刺の超アップ、裏返すと請求書
+ * 108〜300  複利：2人 → おじぎの寄り → 真上 → 縮む相手の顔 → あおりの回り込み → クレーンで上昇 → 大きく引く → てっぺんから真下 → 「¥∞（税別）」
+ * 300〜336  無音：相手がそーっと抜け出す → 真顔で手を上げる「…おもろい」
+ * 336〜352  決め：相手の目線で見上げる塔 → 横から低く、影が伸びる                ← finishF
+ * 352〜372  止め（20F）：塔が頭に触れた形。ズームの一撃、明暗のフラッシュ、縦揺れ
+ * 372〜430  地面まで一気に（横揺れ、紙が舞う）→ 上からぺらぺらの相手 → 最後の1枚がひらり → 真上から朱印ドン
  * 430〜470  深々とおじぎ「後ほど送付致しました」「御請求・複利 -400」
  *
  * 桜井流：構え（おじぎ・親指）は 1 フレームで切り替える／ヒットの瞬間の形を 20F 見せる（振り抜く途中でなく当たった所）／
@@ -91,19 +86,30 @@ function build(api){
   var bt = ctex(512, 512, function(x){ x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512); x.translate(256, 256);
     for (var q = 0; q < 40; q++){ var a = q/40*PI*2 + hs(q, 3)*.08, w = .015 + hs(q, 7)*.03, r0 = 110 + hs(q, 9)*70; x.fillStyle = q % 2 ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.14)'; x.beginPath(); x.moveTo(Math.cos(a)*r0, Math.sin(a)*r0); x.lineTo(Math.cos(a - w)*420, Math.sin(a - w)*420); x.lineTo(Math.cos(a + w)*420, Math.sin(a + w)*420); x.fill(); } });
   st.bg = reg(new T.Mesh(new T.PlaneGeometry(1, 1), basic('#ffffff', { map:bt })));
-  st.x2 = reg(api.text('×2', .5, '#ffcf3a', '#1b2130'));
+  var bt2 = ctex(512, 512, function(x){ x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512); for (var q = 0; q < 70; q++){ x.fillStyle = q % 3 ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.9)'; var w = 120 + hs(q, 12)*380; x.fillRect(hs(q, 13)*512 - w/2, hs(q, 11)*512, w, 2 + hs(q, 14)*7); } });
+  st.bg2 = reg(new T.Mesh(new T.PlaneGeometry(1, 1), basic('#ffffff', { map:bt2 })));
+  var bars = new T.Group(); [1, -1].forEach(function(sg){ var b = new T.Mesh(new T.PlaneGeometry(1, 1), basic('#0b0d14', { depthTest:false, depthWrite:false, transparent:true })); b.renderOrder = 900; b.userData.sg = sg; bars.add(b); });
+  st.bars = reg(bars);
   st.cp = new T.Vector3(); st.ct = new T.Vector3(); st.v = new T.Vector3();
   return st;
 }
 
-function cam(api, st, px, py, pz, tx, ty, tz, fov, sv, sh){
+function cam(api, st, px, py, pz, tx, ty, tz, fov, sv, sh, roll){
   sv = sv || 0; sh = sh || 0; st.cp.set(px + sh, py + sv, pz); st.ct.set(tx + sh, ty + sv, tz); st.fov = fov;
-  api.cam(px + sh, py + sv, pz, tx + sh, ty + sv, tz, fov);
+  api.cam(px + sh, py + sv, pz, tx + sh, ty + sv, tz, fov, roll || 0);
 }
-function backdrop(st, dist, color, rot){
-  var b = st.bg, v = st.v.copy(st.ct).sub(st.cp), L = v.length(); v.normalize();
+function orbit(api, st, tx, ty, tz, a, r, h, fov, sv, sh, roll){ cam(api, st, tx + Math.sin(a)*r, ty + h, tz + Math.cos(a)*r, tx, ty, tz, fov, sv, sh, roll); }
+function backdrop(st, b, dist, color, rot){
+  var v = st.v.copy(st.ct).sub(st.cp), L = v.length(); v.normalize();
   b.position.copy(st.ct).addScaledVector(v, dist); b.lookAt(st.cp); b.rotateZ(rot || 0);
   var h = 2*Math.tan(st.fov*PI/360)*(L + dist)*3.2; b.scale.set(h, h, 1); b.material.color.set(color); b.visible = true;
+}
+function bars(api, st, amt){
+  if (api.bars){ api.bars(amt); return; }
+  var g = st.bars; if (amt <= 0){ g.visible = false; return; }
+  var v = st.v.copy(st.ct).sub(st.cp).normalize(), D = .5, hh = D*Math.tan(st.fov*PI/360);
+  g.visible = true; g.position.copy(st.cp).addScaledVector(v, D); api.face(g);
+  for (var i = 0; i < 2; i++){ var b = g.children[i], sg = b.userData.sg; b.scale.set(hh*8, hh, 1); b.position.set(0, sg*(hh*(1 - .22*amt) + hh*.5), 0); }
 }
 function face(o, cp){ o.quaternion.identity(); o.lookAt(cp); }
 function put(api, F, x, y, dir, s, z){ api.place(F, x, y, dir, s == null ? 1 : s, z || 0); F.obj.visible = true; F.obj.rotation.z = 0; }
@@ -181,122 +187,160 @@ function draw(api, st, f, A, B, o){
     for (i = 0; i < st.dust.length; i++){ var du = st.dust[i], td = seg(f, F_REL + (i % 3), F_REL + 26 + (i % 3)*3); if (td <= 0 || td >= 1) continue; du.visible = true; du.position.set(bx + .6 + i*.75, .18 + td*.5, .95 + (i % 2)*.3); du.scale.setScalar((.22 + hs(i, 3)*.2)*Math.sin(Math.min(1, td*1.4)*PI*.5)*(1 - inQ(seg(td, .5, 1)))); }
   }
 
-  /* ================= カットごと ================= */
-  var sv = 0, sh = 0;
-  if (f < 40){
-    /* --- カットイン：真正面の真顔。動かない --- */
-    put(api, A, ax, 0, 1); A.obj.rotation.y = 0; api.pose(A, 'sIdle'); B.obj.visible = false;
-    setFace(A, f >= 24 && f < 27 ? 'closed' : 'normal');
-    var z0 = lerp(1.5, 1, outC(seg(f, 0, 3)))*lerp(1, .96, seg(f, 3, 40));
-    cam(api, st, ax + .1, 1.46, 2.25*z0, ax + .1, 1.43, 0, 24);
-    backdrop(st, 1.2, '#4a1024', 0);
-    var line = 'たなかはそう思います', n = cl(Math.floor((f - 4)/1.4), 0, line.length);
-    if (n > 0) api.ui('t_line', line.slice(0, n), 'mid', 50, 82, { color:'#ffffff', scale:1.5 });
-    if (f < 2) api.tint('#ffffff', .6 - f*.3);
-  }
-  else if (f < 88){
-    /* --- つかみ：すーっと滑って名刺を出す。相手はつい受け取る --- */
-    var gl = outC(seg(f, 42, 68)), axx = lerp(ax, -.42, gl);
-    put(api, A, axx, 0, 1); api.pose(A, f < 70 ? 'cardW' : f < 84 ? 'cardH' : 'sIdle');
-    try { if (A.cards && f >= 44 && f < 78){ A.cards[0].visible = true; } } catch(e){}
-    put(api, B, bx, 0, -1); api.pose(B, f < 76 ? 'guard' : 'giftW'); if (f >= 76) setFace(B, 'normal');
-    if (f >= 78){ var cd = st.card; cd.visible = true; cd.position.set(bx - .42, 1.13, .12); cd.rotation.set(-.3, -.5, 0); cd.scale.setScalar(1 + punch(f, 78, 4)*.5); }
-    k = seg(f, 40, 88); cam(api, st, -.1, 1.3, 5.6 - k*.5, 0, 1.1, 0, 28);
-    if (f >= 78) api.ui('t_domo', 'あ、どうも', 'line', 64, 30, { scale:1.3 });
-  }
-  else if (f < 108){
-    /* --- 名刺の寄り：裏返すと請求書 --- */
-    put(api, A, -.42, 0, 1); api.pose(A, 'sIdle'); put(api, B, bx, 0, -1); api.pose(B, 'giftW'); setFace(B, f >= 100 ? 'surprise' : 'normal');
-    var cd2 = st.card, fl = seg(f, 94, 100), gr = seg(f, 100, 108); cd2.visible = true;
-    cd2.position.set(bx - .56, 1.13 + Math.sin(fl*PI)*.06 + gr*.08, .12 + (f >= 100 ? (hs(f, 1) - .5)*.012 : 0));
-    cd2.rotation.set(-.15, -.25 + fl*PI, f >= 100 ? (hs(f, 2) - .5)*.12 : 0); cd2.scale.setScalar((1 + Math.sin(fl*PI)*.25)*(1 + gr*gr*1.2));
-    k = seg(f, 88, 108); cam(api, st, bx - .72, 1.24, 1.6 - k*.12, bx - .52, 1.14, 0, 24, decay(f, 97, 5, .012));
-    if (f >= 100) api.ui('t_e', '！？', 'cue', 76, 22, { scale:1 + punch(f, 100, 5)*.8 });
-  }
-  else if (f < F_SIL){
-    /* --- 複利：1→2→4→8…　3段でエスカレート --- */
-    // たなかっぱ：倍になるたびに、ぺこっとおじぎ（1 フレームで深く、ゆっくり戻る）。最後は下げっぱなし
-    put(api, A, ax + .5, 0, 1); var bw = f >= 252 ? 1 : punch(f, lastB, 9); api.pose(A, 'sIdle', 'bowH', f < 112 ? 0 : outC(bw));
-    // 相手：両手で頭の上に支える。倍のたびに震え、だんだん縮む
-    put(api, B, bx + decay(f, lastB, 7, .03 + nb*.006), 0, -1); api.pose(B, f < 112 ? 'giftW' : 'ctrlW'); setFace(B, 'surprise');
-    var bq = punch(f, lastB, 5)*.12; B.obj.scale.set(1 + (1 - sB)*.7 + bq, sB - bq, 1 + (1 - sB)*.7);
-    if (f < 112){ var cd3 = st.card; cd3.visible = true; t = seg(f, 108, 112); cd3.position.set(bx - .42*(1 - t), lerp(1.2, 1.9, t), .1); cd3.rotation.set(-PI/2*t, 0, 0); cd3.scale.setScalar(2.2 + t*2.5); }
-    sv = decay(f, lastB, 8, .012 + Math.max(0, nb)*.006);
-    if (f < 176){ k = seg(f, 108, 176); cam(api, st, -.2, 1.5 + k*.4, 6.6 + k*1.2, -.1, 1.3 + k*.7, 0, 28, sv); }
-    else if (f < 216){ k = seg(f, 176, 216); cam(api, st, bx - 2.9, .2, 3.6 + k*.5, bx - .3, 1.25 + k*1.5, 0, 54, sv*.6); }
-    else { k = outC(seg(f, 216, 240)); var k2 = seg(f, 240, F_SIL); cam(api, st, -1.5 - k2*1.5, 2 + k*2 + k2*2, lerp(13, 31, k) + k2*9, bx + k*1.0, 2.2 + k*6.5 + k2*3, 0, 38, sv, f >= 262 ? Math.sin(f*1.9)*.03 : 0);
-      for (i = 0; i < st.clouds.length; i++){ var c = st.clouds[i]; c.visible = true; c.position.set(-9 + i*4.3 + Math.sin(i*2.1)*1.5 + f*.006, 19 + (i % 3)*3.2, -3 - (i % 2)*4); c.scale.setScalar(1 + (i % 3)*.25); } }
-    // 金額：倍々 → 暴走 → ∞
-    var amt;
-    if (f < 252) amt = yen(1000*Math.pow(2, Math.max(0, nb)));
+  /* ================= 人の位置とポーズ：カメラに関係なく f だけで決まる ================= */
+  var stop = f >= F_HIT && f < F_REL, kS = seg(f, F_HIT, F_REL), hb = (B.H || 1.6);
+  // たなかっぱ
+  if (f < 40){ put(api, A, ax, 0, 1); api.pose(A, 'sIdle'); setFace(A, f >= 20 && f < 23 ? 'closed' : 'normal'); }
+  else if (f < 108){ var axx = lerp(ax, -.42, outC(seg(f, 42, 68))); put(api, A, axx, 0, 1); api.pose(A, f < 70 ? 'cardW' : f < 84 ? 'cardH' : 'sIdle');
+    try { if (A.cards && f >= 44 && f < 78) A.cards[0].visible = true; } catch(e){} }
+  else if (f < F_SIL){ put(api, A, ax + .5, 0, 1); api.pose(A, 'sIdle', 'bowH', f < 112 ? 0 : f >= 252 ? 1 : outC(punch(f, lastB, 9))); }   // 倍のたびに 1 フレームで深くおじぎ
+  else if (f < F_END){ put(api, A, ax + .5, 0, 1); api.pose(A, f < 320 ? 'bowH' : 'omoH'); if (f >= 320) setFace(A, 'normal'); }
+  else { put(api, A, fx - 1.55, 0, 1); api.pose(A, 'sIdle', 'bowH', outC(seg(f, F_END, F_END + 3))); }
+  // 相手
+  if (f < 108){ put(api, B, bx, 0, -1); api.pose(B, f < 76 ? 'guard' : 'giftW'); if (f < 40) B.obj.visible = false; if (f >= 76) setFace(B, f >= 100 ? 'surprise' : 'normal'); }
+  else if (f < F_SIL){ put(api, B, bx + decay(f, lastB, 7, .03 + nb*.006), 0, -1); api.pose(B, f < 112 ? 'giftW' : 'ctrlW'); setFace(B, 'surprise');
+    var bq = punch(f, lastB, 5)*.12; B.obj.scale.set(1 + (1 - sB)*.7 + bq, sB - bq, 1 + (1 - sB)*.7); }
+  else if (f < F_FIN){ var tw = seg(f, 302, F_FIN), stp = Math.sin(tw*PI*5), bxx = lerp(bx, fx, tw), po = seg(bxx, bx + 1.0, bx + 1.25), boing = lerp(.5, 1, back(po));   // そーっと抜け出す。塔の下を出たらボヨンと戻る
+    put(api, B, bxx, Math.abs(stp)*.06, 1, 1, ZB*tw); api.pose(B, 'guard', 'crouch', .45 + stp*.15); setFace(B, 'sad'); B.obj.scale.set(1.5 - boing*.5, boing, 1.5 - boing*.5); B.obj.rotation.z = stp*.05*po; }
+  else if (f < F_HIT){ put(api, B, fx, 0, 1, 1, ZB); B.obj.rotation.y = -.5; api.pose(B, 'guard', 'hitH', seg(f, F_FIN + 4, F_FIN + 7)); setFace(B, 'surprise'); }
+  else if (stop){ var amp = lerp(.15, .03, kS); put(api, B, fx + ((f % 2) ? 1 : -1)*amp, 0, 1, 1, ZB); B.obj.rotation.y = -.5; api.pose(B, 'ctrlW'); setFace(B, 'surprise'); B.obj.scale.set(1.2, .72, 1.2); }   // 受けた形で大きく震える（大→小）
+  else if (f < F_FLAT){ t = seg(f, F_REL, F_FLAT); put(api, B, fx, 0, 1, 1, ZB); B.obj.rotation.y = -.5*(1 - t); api.pose(B, 'ctrlW', 'splat', t); B.obj.scale.set(1.2 + t*.55, lerp(.72, .06, t), 1.2 + t*.55); }
+  else { var wob = punch(f, F_FLAT, 22); put(api, B, fx, 0, 1, 1, ZB); B.obj.rotation.y = 0; api.pose(B, 'splat'); setFace(B, 'surprise'); B.obj.scale.set(1.75, .06 + Math.sin(wob*PI*3)*.04*wob, 1.75); }
+  // 名刺
+  var cd = st.card;
+  if (f >= 78 && f < 88){ cd.visible = true; cd.position.set(bx - .42, 1.13, .12); cd.rotation.set(-.3, -.5, 0); cd.scale.setScalar(1 + punch(f, 78, 4)*.5); }
+  else if (f >= 88 && f < 108){ var fl = seg(f, 94, 100), gr = seg(f, 100, 108); cd.visible = true;
+    cd.position.set(bx - .56, 1.13 + Math.sin(fl*PI)*.06 + gr*.08, .12 + (f >= 100 ? (hs(f, 1) - .5)*.012 : 0));
+    cd.rotation.set(-.15, -.25 + fl*PI, f >= 100 ? (hs(f, 2) - .5)*.12 : 0); cd.scale.setScalar((1 + Math.sin(fl*PI)*.25)*(1 + gr*gr*1.2)); }
+  else if (f >= 108 && f < 112){ t = seg(f, 108, 112); cd.visible = true; cd.position.set(bx - .42*(1 - t), lerp(1.2, 1.9, t), .1); cd.rotation.set(-PI/2*t, 0, 0); cd.scale.setScalar(2.2 + t*2.5); }
+  // 影・当たりの光・紙・最後の 1 枚・朱印
+  if (f >= F_FIN && f < F_REL){ var shd = st.shadow; shd.visible = true; shd.position.set(fx + .3, .02, ZB*.5); t = seg(f, F_FIN, F_HIT); shd.scale.set(.4 + t*2.6, .3 + t*.9, 1); shd.material.opacity = .15 + t*.35; }
+  if (stop){ var br = st.burst; br.visible = true; br.position.set(fx - .1, 1.3, .6); br.rotation.set(0, 0, f*.1); br.scale.setScalar(lerp(1.2, 2.0, outC(kS)) + (f % 2)*.1); }
+  if (f >= F_REL) papers();
+  if (f >= F_LAST){ var ls = st.last, tl = seg(f, F_LAST, 418), e2 = 1 - tl; ls.visible = true; ls.scale.setScalar(.62); ls.position.set(fx + Math.sin(e2*7)*.5*e2, .14 + e2*e2*2.6, ZB + .15); ls.rotation.set(.35*(1 - tl), 0, Math.sin(e2*7)*.5*e2); }
+  if (f >= F_STAMP){ var se = st.seal, tsl = seg(f, F_STAMP, F_STAMP + 3); se.visible = true; se.position.set(fx + .22, .18, ZB + .32); se.rotation.set(-PI/2, 0, -.25); se.scale.setScalar(lerp(3.2, 1, tsl)); }
+  var clouds = function(){ for (i = 0; i < st.clouds.length; i++){ var c = st.clouds[i]; c.visible = true; c.position.set(-9 + i*4.3 + Math.sin(i*2.1)*1.5 + f*.006, 19 + (i % 3)*3.2, -3 - (i % 2)*4); c.scale.setScalar(1 + (i % 3)*.25); } };
+  // 金額：倍々 → 暴走 → ∞
+  var money = function(y){
+    var amt; if (f < 252) amt = yen(1000*Math.pow(2, Math.max(0, nb)));
     else if (f < 290){ var dg = 8 + Math.floor((f - 252)/3), sN = ''; for (i = 0; i < dg; i++) sN += Math.floor(hs(f, i)*10) + (i < dg - 1 && (dg - 1 - i) % 3 === 0 ? ',' : ''); amt = '¥' + (sN[0] === '0' ? '9' + sN.slice(1) : sN); }
     else amt = '¥∞（税別）';
     var hot = nb >= 9 ? '#ff5a4a' : nb >= 5 ? '#ffd23f' : '#ffffff';
-    if (f >= 112) api.ui('t_amt', amt, 'big', 50, 16, { color:hot, scale:(f >= 252 ? .9 : 1.15) + punch(f, f >= 290 ? 290 : lastB, 5)*.5, rot:f >= 252 && f < 290 ? (hs(f, 9) - .5)*6 : -2 });
-    if (nb >= 1 && f < 252 && f - lastB < 8) api.ui('t_x2', '×2', 'mid', 68 + (nb % 2)*6, 34 - (nb % 3)*4, { color:'#ffcf3a', scale:1.2 + punch(f, lastB, 4)*1.2, rot:nb % 2 ? 10 : -8 });
-    if (f >= 256 && f < 290) api.ui('t_maiz', Math.pow(2, Math.min(13, nb)).toLocaleString() + '枚〜', 'mid', 24, 30, { color:'#ffffff', rot:-6 });
+    if (f >= 112) api.ui('t_amt', amt, 'big', 50, y || 20, { color:hot, scale:(f >= 252 ? .9 : 1.15) + punch(f, f >= 290 ? 290 : lastB, 5)*.5, rot:f >= 252 && f < 290 ? (hs(f, 9) - .5)*6 : -2 });
+    if (nb >= 1 && f < 252 && f - lastB < 8) api.ui('t_x2', '×2', 'mid', 70 + (nb % 2)*6, 38 - (nb % 3)*4, { color:'#ffcf3a', scale:1.3 + punch(f, lastB, 4)*1.2, rot:nb % 2 ? 10 : -8 });
+  };
+  var beat = decay(f, lastB, 8, .012 + Math.max(0, nb)*.006), bar = 1, sv = 0, sh = 0, k2;
+  var hideTower = function(){ for (i = 0; i < NSEG; i++) st.segs[i].visible = false; st.drop.visible = false; };
+
+  /* ================= カメラ（カットごと） ================= */
+  if (f < 8){            /* 1 目の超アップ。真正面、動かない。黒帯が閉じる */
+    A.obj.rotation.y = 0; cam(api, st, ax + .1, 1.5, 1.35, ax + .1, 1.5, 0, 15); backdrop(st, st.bg, 1.2, '#4a1024', 0); bar = seg(f, 0, 6);
+    if (f < 2) api.tint('#ffffff', .6 - f*.3);
   }
-  else if (f < F_OMO){
-    /* --- 無音：相手がそーっと抜け出す。塔は宙で傾いたまま --- */
-    put(api, A, ax + .5, 0, 1); api.pose(A, 'bowH');
-    var tw = seg(f, 302, F_FIN), stp = Math.sin(tw*PI*5), bxx = lerp(bx, fx, tw), po = seg(bxx, bx + 1.0, bx + 1.25), boing = lerp(.5, 1, back(po));   // 塔の下を出るまでは縮んだまま。出たらボヨンと戻る
-    put(api, B, bxx, Math.abs(stp)*.06, 1); api.pose(B, 'guard', 'crouch', .45 + stp*.15); setFace(B, 'sad');
-    B.obj.scale.set(1.5 - boing*.5, boing, 1.5 - boing*.5); B.obj.rotation.z = stp*.05*po;
-    cam(api, st, 1.1, 1.5, 7.6, 1.5, 1.55, 0, 30);
-    api.ui('t_amt', '¥∞（税別）', 'big', 50, 16, { color:'#ff5a4a', scale:.9, rot:-2 });
+  else if (f < 27){      /* 2 真正面の真顔「たなかはそう思います」（左右対称＝コミカル。まばたき 1 回だけ） */
+    A.obj.rotation.y = 0; k = seg(f, 8, 27); cam(api, st, ax + .1, 1.46, 2.25 - k*.08, ax + .1, 1.43, 0, 24); backdrop(st, st.bg, 1.2, '#4a1024', 0);
+  }
+  else if (f < 40){      /* 3 足もとから見上げる。大鎌の刃が上に */
+    A.obj.rotation.y = .15; k = seg(f, 27, 40); cam(api, st, ax + .55, .25, 1.7 - k*.1, ax + .05, 1.45, 0, 44, 0, 0, -.1); backdrop(st, st.bg, 2.5, '#6a1530', 0);
+  }
+  else if (f < 58){      /* 4 足もとを横から追う：歩かずに、すーっと滑ってくる */
+    cam(api, st, A.obj.position.x + .2, .25, 1.6, A.obj.position.x + .1, .3, 0, 34);
+    api.ui('t_su', 'すーっ', 'mid', 36, 60, { color:'#ffffff', alpha:.9, rot:-3 });
+  }
+  else if (f < 72){      /* 5 横の 2 人。名刺を構えて、ピッ */
+    k = seg(f, 58, 72); cam(api, st, -.1, 1.3, 5.4 - k*.4, 0, 1.12, 0, 28);
+  }
+  else if (f < 80){      /* 6 手元：差し出された名刺 */
+    cam(api, st, .0, 1.3, 1.5, .05, 1.2, .1, 26, decay(f, 72, 4, .012), 0, .08);
+  }
+  else if (f < 90){      /* 7 肩ごしに相手「あ、どうも」（つい受け取る） */
+    k = seg(f, 80, 90); cam(api, st, -1.05, 1.62, 1.5, bx - .1, hb*.86, 0, 30 - k*2);
+    api.ui('t_domo', 'あ、どうも', 'line', 66, 26, { scale:1.4 });
+  }
+  else if (f < 108){     /* 8 名刺の超アップ：くるっと裏返すと請求書。ふるえて大きくなる */
+    k = seg(f, 90, 108); cam(api, st, bx - .72, 1.24, 1.6 - k*.12, bx - .52, 1.14, 0, 24, decay(f, 97, 5, .012), 0, -.06);
+    if (f >= 100) api.ui('t_e', '！？', 'cue', 76, 24, { scale:1 + punch(f, 100, 5)*.8 });
+  }
+  else if (f < 132){     /* 9 横の 2 人：最初の 1 枚、おじぎ */
+    k = seg(f, 108, 132); cam(api, st, -.2, 1.5, 6.4 + k*.4, -.1, 1.35, 0, 28, beat); money();
+  }
+  else if (f < 150){     /* 10 おじぎの寄り（横顔）：ぺこっ */
+    cam(api, st, ax + .5 + .9, 1.25, 2.4, ax + .5 + .25, 1.2, 0, 28, beat, 0, .08); money(18);
+  }
+  else if (f < 166){     /* 11 真上から：頭の上に降ってくる請求書 */
+    k = seg(f, 150, 166); cam(api, st, bx - .2, 6.5 - k*.5, 1.6, bx, 0, 0, 34, beat*2, 0, -.12); money(82);
+  }
+  else if (f < 180){     /* 12 相手の顔：支えながら縮んでいく */
+    cam(api, st, bx - 1.3, hb*sB*.8, 2.5, bx, hb*sB*.85 + .2, 0, 30, beat, 0, .06); money(18);
+  }
+  else if (f < 216){     /* 13 床からのあおりで回り込む：16、32、64… */
+    k = seg(f, 180, 216); orbit(api, st, bx - .2, 1.25 + k*1.5, 0, lerp(-.9, -.45, k), 4.2 + k*.6, -1.1 - k*1.4, 54, beat*.6); money(18);
+  }
+  else if (f < 240){     /* 14 塔にそってクレーンで一気に上がる */
+    k = api.ease(seg(f, 216, 240)); cam(api, st, bx - 4 - k*3, 1.5 + k*15, 9 + k*6, bx, 2 + k*13, 0, 40, beat, 0, .1); clouds(); money(18);
+  }
+  else if (f < 270){     /* 15 大きく引く：ビルより高く、雲の上へ。ゆらゆら */
+    k = seg(f, 240, 270); cam(api, st, -2 - k, 4 + k*2, 36 + k*6, bx + 1, 10 + k*2, 0, 38, beat, f >= 262 ? Math.sin(f*1.9)*.03 : 0); clouds(); money(18);
+    if (f >= 256) api.ui('t_maiz', Math.pow(2, Math.min(13, nb)).toLocaleString() + '枚〜', 'mid', 24, 34, { color:'#ffffff', rot:-6 });
+  }
+  else if (f < 290){     /* 16 てっぺんから真下をのぞく：屋上が豆粒 */
+    k = seg(f, 270, 290); var topX = bx + Math.sin(lean + sway*2)*H*.5;
+    cam(api, st, topX + 2.5, H + y0 + 5 + k, 4.5, bx + .3, 0, 0, 52, 0, Math.sin(f*1.9)*.04, .18); clouds(); money(20);
+  }
+  else if (f < F_SIL){   /* 17 おじぎしたままの頭。「¥∞（税別）」 */
+    cam(api, st, ax + .5 + 1.0, 1.0, 2.3, ax + .5 + .3, .95, 0, 28); money(22);
+  }
+  else if (f < F_OMO){   /* 18 無音：相手がそーっと抜け出す。塔は宙で傾いたまま */
+    k = seg(f, F_SIL, F_OMO); cam(api, st, 1.1 + k*.3, 1.5, 7.6, 1.5 + k*.3, 1.55, 0, 30); bar = 1.5; api.tint('#1b2130', .12);
     api.ui('t_soro', 'そろ〜…', 'mid', 72, 62, { color:'#ffffff', alpha:seg(f, 304, 310), scale:.9 });
   }
-  else if (f < F_FIN){
-    /* --- 無音：真顔で親指「…おもろい」 --- */
-    put(api, A, ax + .5, 0, 1); A.obj.rotation.y = -.3; api.pose(A, f < 320 ? 'sIdle' : 'omoH'); setFace(A, 'normal');
-    B.obj.visible = false; for (i = 0; i < NSEG; i++) st.segs[i].visible = false;
-    cam(api, st, ax + .5 - .1, 1.42, 2.3 - seg(f, F_OMO, F_FIN)*.1, ax + .5 + .12, 1.36, 0, 24);
-    backdrop(st, 1.2, '#4a1024', 0);
-    if (f >= 322) api.ui('t_omo', '…おもろい', 'line', 66, 72, { scale:1.1 });
+  else if (f < F_FIN){   /* 19 無音：真顔で手を上げる「…おもろい」 */
+    A.obj.rotation.y = -.3; B.obj.visible = false; hideTower(); k = seg(f, F_OMO, F_FIN);
+    cam(api, st, ax + .4, 1.42, 2.3 - k*.1, ax + .62, 1.36, 0, 24); backdrop(st, st.bg, 1.2, '#4a1024', 0); bar = 1.5;
+    if (f >= 322) api.ui('t_omo', '…おもろい', 'line', 66, 70, { scale:1.2 });
   }
-  else if (f < F_HIGH){
-    /* --- 決め：倒れてくる → 頭に触れた形で止め（20F）→ 地面まで --- */
-    var stop = f >= F_HIT && f < F_REL, kS = seg(f, F_HIT, F_REL);
-    put(api, A, ax + .5, 0, 1); api.pose(A, 'omoH');
-    if (f < F_HIT){ put(api, B, fx, 0, 1, 1, ZB); B.obj.rotation.y = -.5; api.pose(B, 'guard', 'hitH', seg(f, F_FIN + 4, F_FIN + 7)); setFace(B, 'surprise'); }      // 振り返って固まる
-    else if (f < F_REL){ var amp = lerp(.15, .03, kS); put(api, B, fx + ((f % 2) ? 1 : -1)*amp, 0, 1, 1, ZB); B.obj.rotation.y = -.5; api.pose(B, 'ctrlW'); setFace(B, 'surprise'); B.obj.scale.set(1.2, .72, 1.2); }   // 受けた形で大きく震える（大→小）
-    else { t = seg(f, F_REL, F_FLAT); put(api, B, fx, 0, 1, 1, ZB); B.obj.rotation.y = -.5*(1 - t); api.pose(B, 'ctrlW', 'splat', t); B.obj.scale.set(1.2 + t*.55, lerp(.72, .06, t), 1.2 + t*.55); }
-    // 影：倒れてくる間に濃く大きく
-    var shd = st.shadow; shd.visible = f < F_REL; shd.position.set(fx + .3, .02, 0); t = seg(f, F_FIN, F_HIT); shd.scale.set(.4 + t*2.6, .3 + t*.9, 1); shd.material.opacity = .15 + t*.35;
-    if (stop){ var br = st.burst; br.visible = true; br.position.set(fx - .1, 1.3, .6); br.rotation.set(0, 0, f*.1); br.scale.setScalar(lerp(1.2, 2.0, outC(kS)) + (f % 2)*.1); }
-    if (stop && f < F_HIT + 8) api.tint(['#ffffff', '#1b2130', '#ffffff', '#ffcf3a'][((f - F_HIT) >> 1) % 4], .55);
-    if (f >= F_REL) api.tint((f - F_REL) < 2 ? '#ffffff' : '#1b2130', .5);
-    sv = stop ? decay(f, F_HIT, 20, .16) : 0; sh = f >= F_REL ? decay(f, F_REL, 24, .2) : 0;
-    if (f >= F_REL){ papers(); if (f >= F_FLAT) api.ui('t_pecha', 'ぺちゃんこ', 'big', 62, 30, { color:'#ffffff', scale:1 + punch(f, F_FLAT, 5)*.8, rot:-4 }); }
-    k = seg(f, F_FIN, F_HIT);
-    cam(api, st, 1.4 + k*.5, .7, 9.2 - k*1.4, 2.0 + k*.5, 2.3 - k*.7, 0, 34, sv, sh);
-    if (f < F_HIT && f >= F_FIN + 5) api.ui('t_bikk', '！', 'cue', 68, 44, { scale:1.3 + punch(f, F_FIN + 5, 4) });
-    if (stop) api.ui('t_don', 'ズドン', 'big', 30, 26, { color:'#ffffff', rot:-8 + ((f % 2) ? 2 : -2), scale:1.2 });
+  else if (f < 345){     /* 20 相手の目線で見上げる：塔が倒れてくる */
+    k = seg(f, F_FIN, 345); cam(api, st, fx + .9, .5, ZB + 1.6, bx + 1.2, 4.2 - k*1.2, 0, 58, 0, 0, -.14); bar = 1.5;
   }
-  else {
-    /* --- ぺちゃんこ → 最後の 1 枚 → 朱印 → おじぎ --- */
-    var end = f >= F_END, wob = punch(f, F_FLAT, 22), flatY = .06 + Math.sin(wob*PI*3)*.04*wob;
-    put(api, B, fx, 0, 1, 1, ZB); B.obj.rotation.y = 0; api.pose(B, 'splat'); setFace(B, 'surprise'); B.obj.scale.set(1.75, flatY, 1.75);
-    if (end){ put(api, A, fx - 1.55, 0, 1); api.pose(A, 'sIdle', 'bowH', outC(seg(f, F_END, F_END + 3))); }
-    else { put(api, A, ax + .5, 0, 1); api.pose(A, 'omoH'); }
-    papers();
-    // 最後の 1 枚がひらり → 朱印
-    if (f >= F_LAST){ var ls = st.last, tl = seg(f, F_LAST, 418), e2 = 1 - tl; ls.visible = true; ls.scale.setScalar(.62);
-      ls.position.set(fx + Math.sin(e2*7)*.5*e2, .14 + e2*e2*2.6, ZB + .15); ls.rotation.set(.35*(1 - tl) + (end ? 0 : 0), 0, Math.sin(e2*7)*.5*e2); }
-    if (f >= F_STAMP){ var se = st.seal, tsl = seg(f, F_STAMP, F_STAMP + 3); se.visible = true; se.position.set(fx + .22, .18, ZB + .32); se.rotation.set(-PI/2, 0, -.25); se.scale.setScalar(lerp(3.2, 1, tsl)); }
-    sh = decay(f, F_REL, 24, .2); sv = decay(f, F_STAMP, 8, .05);   // 朱印は小さく縦に
-    if (!end){ k = seg(f, F_HIGH, F_END); cam(api, st, fx - .3, 3.3 - k*.5, ZB + 4.6 - k*.5, fx, .15, ZB, 32, sv, sh); }
-    else { k = seg(f, F_END, LEN); cam(api, st, fx - .8, 1.3, 6.8 - k*.3, fx - .75, .7, 0, 28); }
+  else if (f < F_HIT){   /* 21 横から低く：影が伸びる */
+    k = seg(f, 345, F_HIT); cam(api, st, 1.7 + k*.2, .7, 8.2 - k*.4, 2.3 + k*.2, 1.9 - k*.3, 0, 34);
+    api.ui('t_bikk', '！', 'cue', 70, 46, { scale:1.3 });
+  }
+  else if (f < F_REL){   /* 22 止め（20F）：ズームの一撃、明暗のフラッシュ、縦揺れ */
+    sv = decay(f, F_HIT, 20, .16); cam(api, st, 1.9, .7, 7.8, 2.5, 1.6, 0, lerp(24, 34, outC(seg(f, F_HIT, F_HIT + 5))), sv, 0, .06);
+    if (f < F_HIT + 8) api.tint(['#ffffff', '#1b2130', '#ffffff', '#ffcf3a'][((f - F_HIT) >> 1) % 4], .55);
+    api.ui('t_don', 'ズドン', 'big', 28, 28, { color:'#ffffff', rot:-8 + ((f % 2) ? 2 : -2), scale:1.3 });
+  }
+  else if (f < F_HIGH){  /* 23 地面まで一気に：横揺れ、紙が舞う */
+    sh = decay(f, F_REL, 24, .2); k = outC(seg(f, F_REL, F_HIGH)); cam(api, st, 1.9, .7 + k*.3, 7.8 + k*1.2, 2.5, 1.6 - k*.5, 0, 34, 0, sh);
+    api.tint((f - F_REL) < 2 ? '#ffffff' : (f - F_REL) < 4 ? '#1b2130' : null, .5);
+    if (f >= F_FLAT) api.ui('t_pecha', 'ぺちゃんこ', 'big', 62, 30, { color:'#ffffff', scale:1 + punch(f, F_FLAT, 5)*.8, rot:-4 });
+  }
+  else if (f < F_LAST + 6){ /* 24 上から：紙が舞う中に、ぺらぺらの相手 */
+    k = seg(f, F_HIGH, F_LAST + 6); sh = decay(f, F_REL, 24, .2); orbit(api, st, fx, .15, ZB, lerp(-.4, -.1, k), 5.2 - k*.4, 3.4 - k*.3, 32, 0, sh);
     if (f < F_HIGH + 8) api.ui('t_pecha', 'ぺちゃんこ', 'big', 62, 30, { color:'#ffffff', rot:-4 });
-    if (end){ api.ui('t_okuri', '後ほど送付致しました', 'line', 64, 22, { scale:1.3 });
-      api.ui('t_name', (o && o.name) || '御請求・複利', 'mid', 50, 80, { color:'#ffffff', scale:1.5, rot:-2 });
-      if (f >= F_END + 3) api.ui('t_dmg', '-' + ((o && o.dmg) || 400), 'big', 50, 93, { color:'#ff5a4a', rot:-4, scale:1.2 + punch(f, F_END + 3, 6)*1.2 }); }
   }
+  else if (f < F_STAMP - 2){ /* 25 床の高さ：最後の 1 枚がひらり */
+    k = seg(f, F_LAST + 6, F_STAMP - 2); cam(api, st, fx - 1.6, .28, ZB + 2.2, fx, .55 - k*.3, ZB, 34, 0, 0, .08);
+  }
+  else if (f < F_END){   /* 26 真上から：朱印ドン */
+    sv = decay(f, F_STAMP, 6, .06); cam(api, st, fx + .15, 2.6 - punch(f, F_STAMP, 4)*.5, ZB + .9, fx + .12, 0, ZB + .2, 30, sv);
+    if (f >= F_STAMP && f < F_STAMP + 2) api.tint('#e8434f', .3);
+  }
+  else {                 /* 27 深々とおじぎ。ゆっくり上がりながら引く。技名 */
+    k = seg(f, F_END, LEN); cam(api, st, fx - .8 - k*.2, 1.2 + k*.5, 6.6 + k*.5, fx - .75, .75, 0, 28);
+    api.ui('t_okuri', '後ほど送付致しました', 'line', 62, 20, { scale:1.3 });
+    api.ui('t_name', (o && o.name) || '御請求・複利', 'mid', 50, 74, { color:'#ffffff', scale:1.5, rot:-2 });
+    if (f >= F_END + 3) api.ui('t_dmg', '-' + ((o && o.dmg) || 400), 'big', 50, 88, { color:'#ff5a4a', rot:-4, scale:1.2 + punch(f, F_END + 3, 6)*1.2 });
+  }
+  if (f < 27 && f >= 8){ var line = 'たなかはそう思います', n = cl(Math.floor((f - 8)/1.2), 0, line.length); if (n > 0) api.ui('t_line', line.slice(0, n), 'mid', 50, 80, { color:'#ffffff', scale:1.5 }); }
+  else if (f >= 27 && f < 40) api.ui('t_line', 'たなかはそう思います', 'mid', 50, 80, { color:'#ffffff', scale:1.5 });
+  bars(api, st, bar);
 }
 
 function clear(api, st){
   for (var i = 0; i < st.objs.length; i++) st.objs[i].visible = false;
-  api.tint(null, 0);
+  api.tint(null, 0); if (api.bars) api.bars(0);
 }
 
 (window.FIGHT_CINE = window.FIGHT_CINE || {}).tanakappa = {

@@ -119,8 +119,8 @@ if (IS_TOUCH){ PR = Math.min(PR, 1.25); renderer.setPixelRatio(PR); sun.shadow.m
   function up(e){ if (e.pointerId !== id) return; id = null; st.classList.remove('act'); set(0, 0); }
   zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
   document.querySelectorAll('#tbtns button').forEach(function(b){ var k = b.dataset.k;
-    b.addEventListener('pointerdown', function(e){ TS[k] = 1; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch(_){} audioInit(); e.preventDefault(); });
-    var off = function(){ TS[k] = 0; b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); });
+    b.addEventListener('pointerdown', function(e){ k.split('').forEach(function(c){ TS[c] = 1; }); b.classList.add('on');   /* 「超」は data-k="ab"：弱と強を同時に押す */ try { b.setPointerCapture(e.pointerId); } catch(_){} audioInit(); e.preventDefault(); });
+    var off = function(){ k.split('').forEach(function(c){ TS[c] = 0; }); b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); });
   $('tpause').addEventListener('pointerdown', function(e){ e.preventDefault(); onMenuKey({ code:'Escape' }); });
   document.addEventListener('contextmenu', function(e){ if (IS_TOUCH) e.preventDefault(); });
 })();
@@ -569,7 +569,7 @@ function special(F, force){
   // 場に残る効果は重ねられない：同じ技の物が残っている間は出せない（モテ期の連打などで相手が何もできなくなるのを防ぐ）
   if (ents.some(function(e){ return e.own === F && e.ownKey === k; }) || (F.def.moves[k] && F.def.moves[k].conveyor && G.conv) || (F.def.moves[k] && F.def.moves[k].proj && !F.def.moves[k].proj.multi && projs.some(function(p){ return p.owner === F; }))){ popAt(F, '稟議中', 'line', 1.3, 40); sfx('buzz'); return; }
   var cost = (F.def.moves[k] && F.def.moves[k].cost) | 0;
-  if (cost && F.gauge < cost*GA.unit){ denied(F); return; }   // ゲージ不足：「却下」
+  if (cost && F.gauge < cost*GA.unit){ denied(F, F.st === 'atk'); return; }   // ゲージ不足：「却下」
   if (cost){ F.gauge -= cost*GA.unit; hud('cutin', F.side, mvName(F, k), cost); if (cost >= 2) hud('edge', F.side, 40); }   // 出した時点で消費（空振り・ガードでも戻らない）
   F.lastSp = k;
   startMove(F, k);
@@ -580,8 +580,8 @@ function gmv(A, mv, proj){ return !!(mv.gm || mv.cost > 0 || (proj && proj.cost 
 function heal(F, n){ n = Math.max(0, Math.min(n, GA.healCap - (F.healed || 0), CM.hp - F.hp)); F.hp += n; F.healed = (F.healed || 0) + n; return n; }   // 回復は 1 ラウンド合計 healCap まで
 function hud(fn, a, b, c){ var H = window.FIGHT_HUD; if (H && typeof H[fn] === 'function' && once('hud' + fn + a)) try { H[fn](a, b, c); } catch (e){} }
 function mvName(F, k){ var mv = F.def.moves[k]; if (mv && mv.name) return mv.name; var rows = (D.cmds && D.cmds[F.id]) || []; for (var i = 0; i < rows.length; i++) if (rows[i][0] === k) return rows[i][1]; return ''; }
-function denied(F){   // 押して何も起きないボタンを作らない：首を振って「却下」
-  F.st = 'deny'; F.sf = 0; F.mv = null; if (onGround(F)) F.vx = 0;
+function denied(F, keep){   // 押して何も起きないボタンを作らない：首を振って「却下」。keep：技の途中（キャンセル）なら文字と音だけで、技は続ける
+  if (!keep){ F.st = 'deny'; F.sf = 0; F.mv = null; if (onGround(F)) F.vx = 0; }
   popAt(F, '却下', 'mid', 1.3, 36); sfx('buzz'); hud('denied', F.side); ev('denied');
 }
 function sp3Want(F){   // 弱＋強の同時押し（数フレームのずれは許す）
@@ -834,7 +834,7 @@ function koTick(){
 /* ---------- 飛び道具 ---------- */
 var starGeo = (function(){ var s = new T.Shape(); for (var i = 0; i < 10; i++){ var r = i % 2 ? .45 : 1, a = PI/2 + i*PI/5; if (i) s.lineTo(Math.cos(a)*r, Math.sin(a)*r); else s.moveTo(Math.cos(a)*r, Math.sin(a)*r); } s.closePath(); return new T.ExtrudeGeometry(s, { depth:.25, bevelEnabled:false }); })();
 function spawnProj(F, mv){
-  if (!mv.proj.multi && projs.some(function(p){ return p.owner === F; })){ popAt(F, '（品切れ）', 'line', 1.3, 40); return; }
+  if (!mv.proj.multi && projs.some(function(p){ return p.owner === F; })){ popAt(F, '稟議中', 'line', 1.3, 40); return; }
   var pr = mv.proj, g = new T.Group();
   if (pr.kind === 'boomerang'){
     var ct = makeTool('controller'); ct.scale.setScalar(1.8); g.add(ct);
@@ -1685,8 +1685,9 @@ function cineStep(h0, h1){   // 演出中の 1 フレーム：入力は「飛ば
   var c = G.cine, I = cineInfo(c.id);
   if (c.hold) return;
   if (c.f >= 0){
-    [h0, h1].forEach(function(h, i){ var F = fighters[i], p = F.inp.prev || {}; if (!F.ai && ((h.a && !p.a) || (h.b && !p.b) || (h.c && !p.c) || (h.t && !p.t))) c.skip |= 1 << i; });
-    fighters.forEach(function(F, i){ if (F.ai && (c.skip & (1 << (1 - i)))) c.skip |= 1 << i; });   // CPU は人に合わせる
+    var am = G.aiMask | 0;   // CPU の側（試合の始めに決まる。記録の再現でも同じ値になる）
+    [h0, h1].forEach(function(h, i){ var p = fighters[i].inp.prev || {}; if (!(am & (1 << i)) && ((h.a && !p.a) || (h.b && !p.b) || (h.c && !p.c) || (h.t && !p.t))) c.skip |= 1 << i; });
+    [0, 1].forEach(function(i){ if ((am & (1 << i)) && (c.skip & (1 << (1 - i)))) c.skip |= 1 << i; });   // CPU は人に合わせる
   }
   c.f++;
   if (c.f < 0) return;
@@ -2262,7 +2263,7 @@ function netBegin(){
   G.mode = 'net'; G.pick = m.pick.slice(); G.paused = false;
   var bot = null; if (Q.get('bot')) bot = { hist:[], plan:null, hold:0, seenMv:null, cool:0 };
   NT = null; startMatch(); netNew(room.side, m.seed, bot); G.seed = m.seed;
-  if (window.FIGHT_LOG && room.side === 0 && !Q.get('auto')) FIGHT_LOG.begin({ mode:'net', pick:G.pick.slice(), seed:m.seed, f0:0 });   // 記録は部屋を作った側だけ（1P＝自分、2P＝相手）
+  if (window.FIGHT_LOG && room.side === 0 && (!Q.get('auto') || Q.get('logtest'))) FIGHT_LOG.begin({ mode:'net', pick:G.pick.slice(), seed:m.seed, f0:0 });   // 記録は部屋を作った側だけ（1P＝自分、2P＝相手）
   acc = 0;
 }
 function netMatchEnd(){
