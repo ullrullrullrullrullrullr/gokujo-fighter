@@ -184,7 +184,7 @@ function draw(api, st, f, A, B, o){
     for (i = 0; i < st.sheets.length; i++){ var shq = st.sheets[i], x0 = bx + 1 + hs(i, 1)*7.5, vy = 3.5 + hs(i, 2)*5, vx = (hs(i, 3) - .5)*3, yy = .2 + vy*ts - 5.2*ts*ts;
       if (yy < .03){ yy = .03; shq.rotation.set(-PI/2, 0, hs(i, 6)*6); } else shq.rotation.set(ts*(3 + hs(i, 4)*5), ts*(2 + hs(i, 5)*4), Math.sin(ts*6 + i)*.8);
       shq.visible = true; shq.position.set(x0 + vx*ts + Math.sin(ts*5 + i)*.25, yy, (hs(i, 7) - .5)*2.6 - .2); }
-    for (i = 0; i < st.dust.length; i++){ var du = st.dust[i], td = seg(f, F_REL + (i % 3), F_REL + 26 + (i % 3)*3); if (td <= 0 || td >= 1) continue; du.visible = true; du.position.set(bx + .6 + i*.75, .18 + td*.5, .95 + (i % 2)*.3); du.scale.setScalar((.22 + hs(i, 3)*.2)*Math.sin(Math.min(1, td*1.4)*PI*.5)*(1 - inQ(seg(td, .5, 1)))); }
+    for (i = 0; i < st.dust.length; i++){ var du = st.dust[i], td = seg(f, F_REL + (i % 3), F_REL + 26 + (i % 3)*3); if (td <= 0 || td >= 1) continue; du.visible = true; du.position.set(bx + .6 + i*.75, .18 + td*.5, .95 + (i % 2)*.3); du.scale.setScalar((.12 + hs(i, 3)*.12)*Math.sin(Math.min(1, td*1.4)*PI*.5)*(1 - inQ(seg(td, .5, 1)))); }
   }
 
   /* ================= 人の位置とポーズ：カメラに関係なく f だけで決まる ================= */

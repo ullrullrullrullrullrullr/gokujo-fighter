@@ -271,8 +271,8 @@ function draw(api, st, f, A, B, o){
   /* ===== ⑨ 156〜196：8 倍（クレーンで引き上げる）===== */
   else if (f < FACE){
     naa(f < G3 + 3 ? 'wwwH' : 'winB'); opp(f < G3 + 22 ? 'hitH' : 'cblock', .05);
-    k = eio(sg(f, G3 + 2, G3 + 26)); t = sg(f, G3 + 26, FACE);
-    C(lerp(2.4, 4.6, k) + t*.3, lerp(.35, 3.2, k) + t*.3, lerp(5.2, 26, k) + t*.8, lerp(ax, -1.6, k), lerp(2.6, 6.7, k), 0, lerp(42, 34, k));
+    k = eio(sg(f, G3 + 2, G3 + 22)); t = sg(f, G3 + 22, FACE);
+    C(lerp(2.4, 4.6, k) + t*.3, lerp(.35, 3.2, k) + t*.3, lerp(5.2, 30, k) + t*.8, lerp(ax, -1.6, k), lerp(2.6, 7.2, k), 0, lerp(42, 36, k));
     quake(G3, 20, .1, 'v', 1 + k*3); quake(G3 + 12, 14, .05, 'h', 1 + k*3);
     moonScr(.66, .62, .15, .55*sg(f, G3 + 14, G3 + 26));
     lines((1 - sg(f, G3, G3 + 12))*.8, '#ffffff'); slider(0, -.68, .5); bars(.1);
@@ -289,8 +289,8 @@ function draw(api, st, f, A, B, o){
   }
   /* ===== ⑪ 218〜238：見おろし。豆粒の相手 ===== */
   else if (f < FING){
-    naa(f < POV + 8 ? 'wwwH' : 'throwW'); opp('cblock', .06);
-    k = sg(f, POV, FING); C(ax + 2.2, 13.6, 4.2, bx - .5, .3, 0, lerp(26, 19, eo(k)));
+    naa('bijoH'); opp('cblock', .06);
+    k = sg(f, POV, FING); C(bx - 1.6, 10, 6.5, bx - .3, .3, 0, lerp(22, 16, eo(k)));
     api.ui('n_b', 'ちっさ…', 'line', 34, 30, { scale:1.3 });
     if (f >= POV + 6) api.ui('n_hii', 'ひぃ', 'cue', 66, 44, { scale:.7, rot:10 });
     bars(.1);

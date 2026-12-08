@@ -173,7 +173,7 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
       if (last < 6){ shx += (rnd(f, 5) - .5)*.05*n; shy += (rnd(f, 6) - .5)*.05*n; }
       // 文字：走った距離と、押されたスタンプ
       api.ui('km', '✈ ' + comma(cl(Math.round(p*40075), 0, 40075)) + ' km', 'mid', 80, 17, { rot: -3, color: p >= 1 ? '#ffe14d' : '' });
-      for (j = 0; j < n; j++){ var sa = f - HITF[j]; api.ui('st' + j, WORDS[j][0], 'mid', 17 + j*19, 82, { color: WORDS[j][1], rot: [-9, 6, -5, 10][j], scale: sa < 6 ? 2.6 - sa*.23 : 1.2 + j*.1 }); }
+      for (j = 0; j < n; j++){ var sa = f - HITF[j]; api.ui('st' + j, WORDS[j][0], 'mid', 17 + j*19, 82, { color: WORDS[j][1], rot: [-9, 6, -5, 10][j], scale: sa < 6 ? 2.6 - sa*.23 : 1.2 + j*.1, size: j === 3 ? 'clamp(30px,5vw,56px)' : '' }); }
       orb(p, OR, st.v3);
       return { n: n, last: last };
     }
@@ -260,8 +260,8 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
     /* ============ ⑨ 172〜206：Ciao!　進む先の地表すれすれから見上げる ============ */
     else if (f < F_BONJ){
       var p9 = prog(f), r9 = earthScene(p9, 1), pu9 = r9.last < 8 ? (1 - r9.last/8) : 0, bx9 = st.v3.x, by9 = st.v3.y, bz9 = st.v3.z;
-      orb(.54 - k(f, F_CIAO, F_BONJ)*.02, ER + 1.6 - pu9*.35, v);
-      cam(v.x*1.05, v.y + .5, v.z + 1.2, lp(bx9, 0, .25), lp(by9, EY, .25), lp(bz9, 0, .25), 46 - pu9*6);
+      var ps9 = PSI0 + 2*PI*(p9 + .1), D9 = 6.0 - pu9*.9 - k(f, F_CIAO, F_BONJ)*.4;          // 相手の少し前から、こちらへ飛んでくるのを迎える
+      cam(D9*Math.sin(ps9), EY + .5 - Math.cos(ps9)*.9, D9*Math.cos(ps9), bx9*.6, EY + (by9 - EY)*.6, bz9*.6, 40);
     }
     /* ============ ⑩ 206〜236：Bonjour!　真上から ============ */
     else if (f < F_INS){
@@ -384,7 +384,7 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
         cam(lp(BX + .05, -.5, pb), lp(hby + .2, 2.9, pb), lp(.8, 7.4, pb) + r*.02, lp(BX, -.1, pb), lp(.3, .5, pb), 0, lp(24, 30, pb));
         quake(BOOM, 10, .24, 'y'); quake(BOOM + 10, 12, .17, 'x');
         bars = .1; if (r < 8) radA = .8*(1 - r/8);
-        api.ui('don', 'ズドン！！', 'big', 72, 74, { rot: 6, scale: 2.6 - back(k(r, 0, 6))*1.2, color: '#ffe14d', size: 'clamp(44px,8vw,92px)' });
+        api.ui('don', 'ズドン！！', 'big', 76, 70, { rot: 6, scale: 1.9 - back(k(r, 0, 6))*1.1, color: '#ffe14d', size: 'clamp(44px,8vw,92px)' });
       }
       /* ㉓ 470〜490：宇宙から見た地球。出発点がピカッ */
       else if (f < F_END){
@@ -406,7 +406,7 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
         else { var z24 = back(k(f, F_NAME, F_NAME + 7)), d25 = k(f, F_NAME, LEN); cam(-.25, 1.05 + d25*.1, 6.6 - z24*1.0 - d25*.4, -.25, .85, 0, 28); bars = .1*(1 - eo(k(f, F_NAME + 12, F_NAME + 24))); }
         if (f >= F_NAME + 6 && f < F_NAME + 36) api.ui('bye2', 'またね👋', 'line', 62, 46, { scale: 1.9 - back(k(f, F_NAME + 6, F_NAME + 12))*.5, rot: -3 });
         if (f >= F_NAME){ var dmT = st.dm[dmg]; if (!dmT){ dmT = st.dm[dmg] = api.text('出張おつかれ  -' + dmg, .46, '#ffcf3a', '#1b2130'); dmT.renderOrder = 13; st.root.add(dmT); st.all.push(dmT); }
-          on(dmT, -.25, 2.05, .6).scale.setScalar(2 - back(k(f, F_NAME, F_NAME + 8))); late.push(dmT); st.dmOn = dmT; }
+          on(dmT, -.25, 1.72, .6).scale.setScalar(2 - back(k(f, F_NAME, F_NAME + 8))); late.push(dmT); st.dmOn = dmT; }
         if (f >= F_NAME && f < F_NAME + 2) api.tint('#ffffff', .35);
       }
 

@@ -133,7 +133,7 @@ function build(api){
   st.halo = reg(new T.Mesh(new T.CircleGeometry(1, 48), basic('#ffd9a0', { transparent:true, opacity:.55, depthWrite:false })));
   st.floor = reg(new T.Mesh(new T.CircleGeometry(60, 40), basic('#1a0d18'))); st.floor.rotation.x = -PI/2; st.floor.position.y = .02;
   st.pool = reg(new T.Mesh(new T.CircleGeometry(1, 36), basic('#6b5572'))); st.pool.rotation.x = -PI/2; st.pool.position.y = .03;
-  st.cone = reg(new T.Mesh(new T.ConeGeometry(1, 1, 28, 1, true), basic('#fff0c8', { transparent:true, opacity:.13, depthWrite:false })));
+  st.cone = reg(new T.Mesh(new T.ConeGeometry(1, 1, 28, 1, true), basic('#fff0c8', { transparent:true, opacity:.07, depthWrite:false })));
   st.shadow = []; for (i = 0; i < 2; i++){ var sm = reg(new T.Mesh(new T.CircleGeometry(.4, 20), basic('#000000', { transparent:true, opacity:.35, depthWrite:false }))); sm.rotation.x = -PI/2; sm.position.y = .04; st.shadow.push(sm); }
 
   /* --- 全社員（まほろ以外の 9 人。相手と同じ人は出さない） --- */
@@ -263,7 +263,7 @@ function draw(api, st, f, A, B, o){
   /* 相手を埋めるハートの山：m 個まで。jit は震え、fly は踏まれて飛び散ってからのフレーム数 */
   function pile(m, jit, fly){
     for (var r = 0; r < Math.min(m, NPILE); r++){
-      var u = r/NPILE, a = r*2.4, rad = .78*Math.sqrt(1 - u*.85)*(.55 + hs(r, 6)*.5), x = BX + Math.cos(a)*rad, y = .12 + u*HB*.74, z = Math.sin(a)*rad*.7 + .12, s = .3 + hs(r, 7)*.14;
+      var u = r/NPILE, a = r*2.4, rad = .78*Math.sqrt(1 - u*.85)*(.55 + hs(r, 6)*.5), x = BX + Math.cos(a)*rad, y = .12 + u*HB*.6, z = Math.sin(a)*rad*.7 + .12, s = .24 + hs(r, 7)*.1;
       if (jit){ x += (hs(f, r) - .5)*jit; y += (hs(f, r + 50) - .5)*jit; }
       if (fly > 0){ var tt = fly/60, vx = (hs(r, 8) - .35)*9, vy = 3 + hs(r, 9)*6; x += vx*tt; y = Math.max(.1, y + vy*tt - 14*tt*tt); z += (hs(r, 10) - .5)*5*tt; if (fly > 26) continue; }
       heartAt(st.pile[r], x, y, z, s, (hs(r, 11) - .5)*1.2 + (fly > 0 ? fly*.3*(r % 2 ? 1 : -1) : 0));
@@ -431,7 +431,7 @@ function draw(api, st, f, A, B, o){
     for (j = 0; j < NC; j++){ var xj = cx0 + 3.2 + j*.82 - (f - C_LOW)*.4, sd2 = j % 2 ? 1 : -1, zj = .25 + sd2*(.42 + (j % 3)*.3), leap = j % 4 === 2, yj = 0, ph2 = f*.7 + j*2.1;
       if (leap){ zj = .25; yj = Math.max(0, 1.05 - Math.pow((xj - cx0)/1.5, 2)*1.05); }
       runner(cw[j], xj, yj, zj, -1, ph2, -PI/2 + sd2*.12);
-      if (j < st.dust.length && !leap){ var dm2 = st.dust[j], du2 = ((f + j*3) % 8)/8; dm2.visible = true; dm2.position.set(xj + .5 + du2*.5, .1 + du2*.2, zj); dm2.scale.setScalar(.1 + du2*.16); } }
+      if (false){ var dm2 = st.dust[j], du2 = ((f + j*3) % 8)/8; dm2.visible = true; dm2.position.set(xj + .5 + du2*.5, .1 + du2*.2, zj); dm2.scale.setScalar(.1 + du2*.16); } }
     rain(10, cx0 + 2.5, 6, 3, 6, .3);
     api.ui('m_dodo', 'ドドドドドドド', 'big', 50, 80, { color:'#ffffff', rot:-4 + ((f % 2) ? 1.5 : -1.5), scale:1.15 + k*.4 });
     roll = 8;
@@ -535,7 +535,7 @@ function draw(api, st, f, A, B, o){
       var fl = st.flash, tf = seg(f, F_REL, F_REL + 5); if (tf < 1){ fl.visible = true; fl.position.set(EX, EY + .2, .3); fl.scale.setScalar(lerp(.9, 2.8, outC(tf))*(1 - tf*tf*.6)); }
       for (i = 0; i < st.fire.length; i++){ var fi = st.fire[i], t3 = seg(f, F_REL + 1 + (i % 3), F_REL + 26 + (i % 3)*2); if (t3 <= 0 || t3 >= 1) continue;
         var hp3 = heartPt(i/st.fire.length*PI*2 + .2), R3 = outC(t3)*2.9; fi.visible = true; fi.position.set(EX + hp3[0]*R3, EY + .4 + hp3[1]*R3 + t3*.3, -.3 + (i % 3)*.25);
-        fi.scale.setScalar((.42 + hs(i, 2)*.4)*Math.sin(Math.min(1, t3*1.3)*PI*.5)*(1 - inQ(seg(t3, .55, 1)))); }
+        fi.scale.setScalar((.26 + hs(i, 2)*.24)*Math.sin(Math.min(1, t3*1.3)*PI*.5)*(1 - inQ(seg(t3, .55, 1)))); }
     }
     if (f >= F_HIT && f < F_HIT + 8) api.tint(['#ffffff', '#2a0a1c', '#ffffff', '#ff2f7e'][((f - F_HIT) >> 1) % 4], .5);
     else if (f >= F_REL && f < F_REL + 4) api.tint((f - F_REL) < 2 ? '#ffffff' : '#2a0a1c', .5);

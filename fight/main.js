@@ -1698,6 +1698,7 @@ function cineStep(h0, h1){   // 演出中の 1 フレーム：入力は「飛ば
 }
 function cineEnd(){
   var c = G.cine, A = fighters[c.a], B = fighters[1 - c.a]; G.cine = null;
+  gain(B, c.d*GA.hurt);   // 殴られた側は溜まる（撃った側はゲージ技なので溜まらない）
   B.hp = Math.max(0, B.hp - c.d); B.trailT = 40; B.combo = 0; B.hameDmg = 0; B.hameN = 0; B.hameT = 0; A.combo = 0;
   if (B.def.revive && !B.revived && B.hp > 0 && B.hp < B.def.revive.under){ B.revived = 1; B.hp += B.def.revive.heal; line(B, B.def.revive.line); sfx('chime'); }
   // 位置：撃った側はその場、受けた側は少し離れてダウン
@@ -2395,6 +2396,7 @@ window.__fight = {
   G:G, get fighters(){ return fighters; }, D:D,
   start:function(mode, a, b){ G.mode = mode || 'vs'; G.pick = [a || 'kirari', b || 'tanakappa']; startMatch(); },
   step:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } render(DT); },
+  sim:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } },   // 描画なしで進める（確認用）
   replay:function(lg, upto){ G.mode = lg.mode === 'net' ? 'vs' : lg.mode; G.pick = lg.pick.slice(); startMatch(); G.seed = lg.seed; G.frame = lg.f0 || 0; fighters.forEach(function(F){ F.ai = null; }); var r = lg.r, f = 0;   // 記録した試合をそのまま再現する（調整・分析用）
     for (var i = 0; i < r.length && (!upto || f < upto); i += 2){ for (var k = 0; k < r[i+1]; k++){ step([decIn(r[i] & 255), decIn(r[i] >> 8)]); f++; } } return { f:f, wins:fighters.map(function(F){ return F.wins; }), hp:fighters.map(function(F){ return F.hp; }), phase:G.phase }; },
   cine:function(id, vs, at, opt){ return cineTest(id, vs || (id === 'kirari' ? 'tanakappa' : 'kirari'), at, opt); },   // 確認用：演出の at フレーム目で止める。opt { play, short, ko, side }

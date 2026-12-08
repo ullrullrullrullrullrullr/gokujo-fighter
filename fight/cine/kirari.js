@@ -374,7 +374,7 @@ function draw(api, st, f, A, B, o){
     k = api.ease(seg(f, 272, 290)); cam(api, st, PX - 1.7, .8 + k*3.4, 4.4, PX, 1.0 + k*4.2, 0, 32, 0, 0, -.05); bar = 1.5; api.tint('#1b2130', .14);
   }
   else if (f < F_KUN){   /* 20 逆光の中、社長が正座のまま降りてくる（真下から） */
-    k = seg(f, 290, F_KUN); cam(api, st, PX - .5, SEAT + .2, 1.9, PX, lerp(SEAT + 2.4, SEAT + .9, k), 0, 40);
+    k = seg(f, 290, F_KUN); cam(api, st, PX - .5, SEAT + .2, 2.4, PX, (W.ky == null ? SEAT : W.ky) + .7, 0, 40);
     backdrop(st, st.bg, 6, '#fff1d6', f*.01); bar = 1.5;
   }
   else if (f < 322){     /* 21 着地。てっぺんのあおり「イェイ🤟」 */
@@ -390,7 +390,7 @@ function draw(api, st, f, A, B, o){
     A.obj.rotation.y = .3; k = seg(f, F_FIN, F_HIT);
     cam(api, st, AX + .32, 1.5, 1.55 - k*.25, AX + .04, 1.46, 0, 20, 0, 0, .16);
     backdrop(st, st.bg, 1.1, '#1b2130', f*.05); bar = 1.5;
-    if (f >= F_FIN + 3) glintAt(st, st.glint, AX + .1, 1.5, .3, .05 + back(seg(f, F_FIN + 3, F_HIT))*.12, f*.4);
+    if (f >= F_FIN + 3) glintAt(st, st.glint, AX + .1, 1.5, .3, .02 + back(seg(f, F_FIN + 3, F_HIT))*.045, f*.4);
     api.ui('k_kira2', 'キラーン✨', 'big', 50, 78, { color:'#ffe45c', rot:-4 });
   }
   else if (f < F_REL){   /* 24 止め（20F）：画面ズームの一撃、明暗のフラッシュ、縦揺れ */
@@ -407,7 +407,7 @@ function draw(api, st, f, A, B, o){
   }
   else if (f < F_SKY){   /* 26 真上へ飛ぶ相手を下から追う。空が夕方から夜へ */
     k = seg(f, F_UP, F_SKY); A.obj.visible = false;
-    cam(api, st, W.bxx - .7, W.by - 2.6, 3.0 + k*2.5, W.bxx, W.by + k*1.2, .5, 34, 0, 0, .2);
+    cam(api, st, W.bxx - .7, W.by - 1.4, 4.4 + k*2.0, W.bxx, W.by, .5, 46, 0, 0, .2);   // 回っているので、足もと（回転の中心）を画面の真ん中に
     backdrop(st, st.bg2, 9, k < .5 ? '#f0a98a' : '#4a3f7a', PI/2); explosion(api, st, f, W);
     api.tint('#141a3c', k*.3);
   }
