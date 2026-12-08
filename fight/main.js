@@ -307,7 +307,7 @@ function startMove(F, key){
   if (mv.petals) petals(F);
   F.st = 'atk'; F.sf = 0; F.mv = mv; F.mvKey = key; F.mf = 0; F.hitN = 0; F.lastHit = -99; F.hitAny = 0; F.armorUsed = 0; F.spawned = 0;
   if (!mv.air && onGround(F)) F.vx = 0;
-  if (mv.boke) cue(F);
+  if (mv.boke) cue(F); else if (F.reproT > 0) cue(F, 1);
   F.mvId = (F.mvId || 0) + 1;
   if (mv.name) popAt(F, mv.name, 'mid', 1.15);
   hitSnd('whiff');
@@ -384,7 +384,7 @@ function startRound(){
     F.obj.visible = true; F.obj.rotation.z = 0; F.gag = null; F.boing = 0; F.shk.scale.set(1, 1, 1);
     if (F.afro){ F.afro.parent && F.afro.parent.remove(F.afro); F.afro = null; }
     F.harisenN = HAME.per; F.hameT = 0; F.hameDmg = 0; F.hameN = 0;
-    F.revived = 0; F.bigT = 0; F.bigVis = 1; F.drunkT = 0; F.smallT = 0; F.clearT = 0; F.autoT = 0; F.noriDmg = 0; F.sealed = {}; F.lastSp = null; $('nm' + i).textContent = F.def.name;
+    F.revived = 0; F.bigT = 0; F.bigVis = 1; F.drunkT = 0; F.smallT = 0; F.clearT = 0; F.autoT = 0; F.reproT = 0; F.noriDmg = 0; F.sealed = {}; F.lastSp = null; $('nm' + i).textContent = F.def.name;
     F.paper = F.def.paper || 0; F.scyN = 0; F.scyBroken = false; if (F.scyHold) F.scyHold.visible = true;
     F.x = i ? 1.35 : -1.35; F.y = 0; F.vx = F.vy = 0; F.dir = i ? -1 : 1; F.hp = CM.hp; F.st = 'idle'; F.sf = 0; F.mv = null; F.stun = 0; F.combo = 0; F.comboT = 0; F.jug = 0; F.faceCam = 0; F.trail = CM.hp; F.trailT = 0;
     F.inp.at = {}; F.inp.hist = [];
@@ -401,6 +401,7 @@ function statusTick(F){   // 巨大化・縮小・酔いの残り時間（描画
   if (G.phase !== 'fight') return;
   if (F.bigT > 0){ F.bigT--; if (F.bigT === 0){ popAt(F, '加工がとれた', 'mid', 1.3, 60); if (!fighters.some(function(o){ return o.bigT > 0; })) $('kako').classList.remove('on'); } }
   if (F.smallT > 0 && !(G.ts && G.ts.o !== F)){ F.smallT--; if (F.smallT === 0) popAt(F, 'もとに戻った', 'mid', 1.3, 40); }
+  if (F.reproT > 0) F.reproT--;
   if (F.drunkT > 0){ F.drunkT--; if (F.drunkT % 70 === 0) popAt(F, 'ひっく', 'mid', 1.2, 40); if (F.drunkT === 0) popAt(F, '酔いがさめた', 'mid', 1.3, 50); }
 }
 function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶんの入力
@@ -597,11 +598,11 @@ function atkTick(F){
     setSt(F, mv.crouch && inp.held.d ? 'crouch' : 'idle');
   }
 }
-function startTsuk(F){ ev('tsuk'); F.st = 'tsuk'; F.sf = 0; F.mv = null; F.tsukHit = 0; if (onGround(F)) F.vx = 0; sfx('harisen_swing'); }
+function startTsuk(F){ ev('tsuk'); F.st = 'tsuk'; F.sf = 0; F.tsukAuto = 0; F.tsukR = 0; F.mv = null; F.tsukHit = 0; if (onGround(F)) F.vx = 0; sfx('harisen_swing'); }
 function tsukTick(F){
   var ts = CM.tsuk;
-  if (F.sf === ts.s + tsA(F)){ hitSnd('whiff'); sfx('harisen_whiff'); F.counterable = ts.r; }
-  if (F.sf >= ts.s + tsA(F) + ts.r) setSt(F, onGround(F) ? 'idle' : 'air');
+  if (F.sf === ts.s + tsA(F)){ hitSnd('whiff'); sfx('harisen_whiff'); F.tsukR = F.def.reproWhiffR && F.oppo.reproT > 0 ? F.def.reproWhiffR : ts.r; F.counterable = F.tsukR; }   // 再現待ちの相手に空振ると隙が大きい
+  if (F.sf >= ts.s + tsA(F) + (F.tsukR || ts.r)) setSt(F, onGround(F) ? 'idle' : 'air');
 }
 function tsA(F){ return F.def.tsukA || CM.tsuk.a; }
 function tsukActive(F){ return F.st === 'tsuk' && F.sf >= CM.tsuk.s && F.sf < CM.tsuk.s + tsA(F); }
@@ -657,12 +658,12 @@ window.__ev = {};
 function ev(k){ window.__ev[k] = (window.__ev[k] || 0) + 1; }
 function contact(A, B, mv, hb, hu, proj){
   if (!mv) return;
-  if (proj && proj.kind === 'boomerang' && mv.ret && Math.sign(proj.vx) !== proj.dir0) mv = Object.assign({}, mv, mv.ret);   // 戻りのコントローラー：持ち主のほうへ引き寄せる
+  if (proj && proj.kind === 'boomerang' && mv.ret && Math.sign(proj.vx) !== proj.dir0){ mv = Object.assign({}, mv, mv.ret); if (mv.pullTo != null) mv.kb = Math.max(0, Math.abs(B.x - A.x) - mv.pullTo)*5.06; }   // pullTo：のけぞりの滑りで、持ち主の前 pullTo m に止まる（減速 .82/F から逆算）   // 戻りのコントローラー：持ち主のほうへ引き寄せる
   // 当てた側の記録
   if (!proj){ A.hitN++; A.lastHit = A.mf; A.hitAny = 1; }
   var px = (Math.max(hb[0], hu[0]) + Math.min(hb[1], hu[1]))/2, py = (Math.max(hb[2], hu[2]) + Math.min(hb[3], hu[3]))/2;
   // オートツッコミ（ひへい）
-  if (B.autoT > 0 && mv.boke && (actionable(B) || B.st === 'block' || B.st === 'cblock' || B.st === 'guard')){ B.st = 'tsuk'; B.sf = CM.tsuk.s; popAt(B, 'オート', 'mid', 1.6, 30); }
+  if (B.autoT > 0 && mv.boke && (actionable(B) || B.st === 'block' || B.st === 'cblock' || B.st === 'guard')){ B.st = 'tsuk'; B.sf = CM.tsuk.s; B.tsukAuto = 1; B.tsukR = 0; popAt(B, 'オート', 'mid', 1.6, 30); }
   // ノリツッコミの構え：殴られても耐える（あとで倍返し）
   if (B.st === 'atk' && B.mv.nori && B.mf >= B.mv.s && B.mf < B.mv.s + B.mv.a){
     var nd = Math.round(mv.d*(A.smallT > 0 ? .6 : 1)/(B.def.hpMul || 1)); B.hp = Math.max(0, B.hp - nd); B.noriDmg = (B.noriDmg || 0) + nd; B.combo = 0;
@@ -686,7 +687,7 @@ function contact(A, B, mv, hb, hu, proj){
   }
   var dirAB = A.x <= B.x ? 1 : -1; if (proj) dirAB = proj.vx > 0 ? 1 : -1;
   var held = B.inp.held, back = dirAB > 0 ? held.r : held.l;
-  var canBlock = !mv.unblock && onGround(B) && (actionable(B) || B.st === 'block' || B.st === 'cblock' || B.st === 'guard') && back;
+  var canBlock = !mv.unblock && !(mv.reproUnblock && B.reproT > 0) && onGround(B) && (actionable(B) || B.st === 'block' || B.st === 'cblock' || B.st === 'guard') && back;
   if (!proj && mv.blade && !A.paperUsed){ A.paperUsed = 1; paperHit(A); }   // 大鎌の耐久は1技につき1だけ減る（連打でも1）
   var low = !!mv.low, over = !!mv.over;
   if (canBlock && !(low && !held.d) && !(over && held.d)){
@@ -698,6 +699,8 @@ function contact(A, B, mv, hb, hu, proj){
   }
   // 食らい（ギャグの最中に殴られたら、見た目を戻してから次のハメへ）
   if (B.st === 'gag'){ B.obj.visible = true; B.faceCam = 0; B.obj.rotation.z = 0; B.gag = null; if (B.y > .05) B.vy = 0; }
+  if (B.def.debugMv && A.reproT > 0){ A.reproT = 0; }   // ひへいが殴られたら、相手の再現待ちは解ける
+  if (mv.repro && proj && B.hp > 0){ B.reproT = mv.repro; ev('repro'); var rp = popAt(B, '再現お願いします', 'mid', 1.55, mv.repro); if (rp.el) rp.el.style.color = '#6fd3ff'; }
   var counter = (B.st === 'atk' && B.mf < B.mv.s) || B.counterable > 0;
   var n = B.combo, sc = CM.scale[Math.min(n, CM.scale.length-1)];
   if (mv.shrink || mv.gag === 'pulled') sc = 1;
@@ -734,6 +737,9 @@ function parry(A, B, mv, proj, px, py){
     proj.owner = B; proj.vx = -proj.vx*ts.reflect; proj.reflected = 1; proj.d = Math.round(proj.d*1.3);
     B.stun = ts.normRec + 4; G.stop = 12; spark(px, py, 'parry', 1.4); sfx('harisen'); hitSnd('parry'); popAt(B, '打ち返し！', 'big', 1.7); shakeCam(.05, 10); flash(1);
     return;
+  }
+  if (A.reproT > 0 && B.def.debugMv && !B.tsukAuto){   // 再現待ちの相手に自分でツッコんだ（ひへい）
+    A.reproT = 0; B.stun = ts.myRec; var hd = hurtBoxes(A); line(B, 'デバック完了です'); if (hd.length) contact(B, A, B.def.debugMv, hd[0], hd[0], null); ev('debugDone'); return;
   }
   if (mv.boke){
     A.st = 'zukko'; A.sf = 0; A.stun = ts.zukko; A.mv = null; A.vx = -B.dir*1.2; A.hp = Math.max(1, A.hp - ts.d); A.combo = 1; A.comboT = 90;
@@ -1279,9 +1285,10 @@ function streak(x, y, c, s){
   addFx(m, 10, function(f, L){ var t = f/L; m.position.x = x + Math.cos(a)*v*s*t*2; m.position.y = y + Math.sin(a)*v*s*t*2; m.scale.set(s*(1-t)*1.4, 1, 1); m.material.opacity = 1-t; });
 }
 function trailDot(x, y, c){ var m = new T.Mesh(burstGeo, bmat(c)); m.position.set(x, y, .1); m.scale.setScalar(.08); addFx(m, 14, function(f, L){ m.scale.setScalar(.08*(1-f/L)); m.material.opacity = 1-f/L; m.quaternion.copy(cam.quaternion); }); }
-function cue(F){
+function cue(F, repro){
   var p = popAt(F, '！', 'cue', 1.25);
   sfx('cursor');
+  if (repro){ if (p.el) p.el.style.color = '#6fd3ff'; return; }   // 再現待ち（ひへい）の「！」は水色
   if (G.mode === 'cpu' && F.ai && !G.parryDone && G.tsukTips < 3 && G.phase === 'fight'){ G.tsukTips++; tip('<kbd>！</kbd> はボケの合図。' + (IS_TOUCH ? '<kbd>ツッコミ</kbd> ボタン！' : '<kbd>Space</kbd> でツッコミ！'), 80); }
 }
 function clearFx(){ fx.forEach(function(e){ scene.remove(e.m); disposeTmp(e.m); }); fx = []; }
@@ -1499,14 +1506,25 @@ function cpuThink(F, O){
   if (hamed(F) && F.harisenN > 0 && F.hameT > 18 && (F.st === 'gag' || F.combo >= 3 || F.hameDmg > 150)){
     var want = hameGlow(F) ? .12 : .025; if (Math.random() < want && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }
   }
-  var seen = ai.hist[Math.max(0, ai.hist.length - 1 - CP.react)], dist = Math.abs(O.x - F.x), fwd = O.x > F.x ? 'r' : 'l', back = fwd === 'r' ? 'l' : 'r';
+  // 人らしさ①：反応の遅れは毎回ばらつく（20F ごとに引き直す）
+  if (!(ai.rT > 0)){ ai.react = CP.react + Math.floor(Math.random()*((CP.reactVar || 0) + 1)); ai.rT = 20; } ai.rT--;
+  // 人らしさ②：自分の技が返されたか・通ったかを覚えて、返された技は出しにくくする
+  var mem = ai.mem || (ai.mem = {});
+  if (F.st === 'zukko' && F.mvKey && ai.zkId !== F.mvId){ ai.zkId = F.mvId; (mem[F.mvKey] = mem[F.mvKey] || { ok:0, bad:0 }).bad++; }
+  if (F.st === 'atk' && F.mv && F.hitAny && ai.okId !== F.mvId){ ai.okId = F.mvId; (mem[F.mvKey] = mem[F.mvKey] || { ok:0, bad:0 }).ok++; }
+  var seen = ai.hist[Math.max(0, ai.hist.length - 1 - (ai.react || CP.react))], dist = Math.abs(O.x - F.x), fwd = O.x > F.x ? 'r' : 'l', back = fwd === 'r' ? 'l' : 'r';
   var R = Math.random(), me = F.id;
   var press = function(k){ if (!ai.last || !ai.last[k]) out[k] = 1; };
-  var done = function(){ ai.last = out; return out; };
+  var done = function(){ if (CP.miss && (out.a || out.b || out.c || out.t) && Math.random() < CP.miss){ out.a = out.b = out.c = out.t = 0; } ai.last = out; return out; };   // ときどき押し損じる
+  // 大技（ボケ）を出す前に、ツッコまれそうかを見る。返された回数が多い技ほど控える
+  var risky = function(){ var k = out.u ? 'spB' : out[fwd] ? 'spC' : out.d ? 'spD' : 'spA', m = F.def.moves[k]; if (!m || !(m.boke || F.reproT > 0)) return false;
+    var near = dist < 2.6 && (actionable(O) || O.st === 'tsuk'), r = mem[k] || { ok:0, bad:0 }, trust = (r.ok + 1)/(r.ok + r.bad + 2);
+    return near && Math.random() > trust*(CP.bokeDare || 1); };
+  var spPress = function(){ press('c'); spDir(out, fwd); if (risky()){ out.c = 0; out.u = 0; out.d = 0; out[fwd] = 0; } };
   // 歩き・ジャンプは決めたらしばらく続ける（毎フレーム選び直すと前後に震える）
   var walkFor = function(way, n, jump){ ai.walk = { way:way, n:n, jump:!!jump }; };
   // 相手のボケを見てツッコミ（1つの技につき1回だけ判断）
-  if (seen.st === 'atk' && seen.mv && seen.mv.boke && seen.mf < seen.mv.s && ai.seenMv !== seen.id){
+  if (seen.st === 'atk' && seen.mv && (seen.mv.boke || (O.reproT > 0 && F.def.debugMv)) && seen.mf < seen.mv.s && ai.seenMv !== seen.id){
     ai.seenMv = seen.id;
     if (dist < (seen.mv.hb ? seen.mv.hb[1] + .6 : 3) && R < CP.tsukChance){ press('t'); ai.walk = null; return done(); }
   }
@@ -1528,14 +1546,19 @@ function cpuThink(F, O){
   var opening = O.st === 'zukko' || O.st === 'parried' || (O.st === 'tsuk' && O.sf > CM.tsuk.s + CM.tsuk.a) || (O.st === 'atk' && O.mf > O.mv.s + O.mv.a && O.mf < O.mv.s + O.mv.a + O.mv.r - 6);
   if (opening && actionable(F)){ if (dist < 1.1 || (dist < 1.9 && me === 'tanakappa')) press('b'); else out[fwd] = 1; ai.walk = null; return done(); }
   if (!actionable(F)){ return done(); }
+  // 再現待ちにされた側：人は手を出さずに下がるかガードで固まる
+  if (F.reproT > 0 && dist < 1.8){ var q0 = Math.random(); if (q0 < .5){ out[back] = 1; } else if (q0 < .9){ out[back] = 1; out.d = q0 < .7 ? 1 : 0; } else if (q0 < .93) press('a'); return done(); }
+  // ひへい：再現待ちの相手には 強（ガード不能）か 弱 か 待ってツッコミ
+  if (F.def.debugMv && O.reproT > 0 && actionable(F)){ if (dist > 1.15){ out[fwd] = 1; return done(); } var q1 = Math.random(); if (q1 < .05) press('b'); else if (q1 < .08) press('a'); return done(); }
+  if (F.def.debugMv && actionable(F) && dist > 1.8 && dist < 2.9 && R < .025){ press('c'); out[fwd] = 1; return done(); }   // コントローラー投げ
   // 立ち回り：攻撃は確率、歩きは続ける
   if (F.def.ai !== 'keep'){
-    if (dist > 2.5){ if (R < .022){ press('c'); spDir(out, fwd); } }
-    else if (dist > 1.1){ if (R < .02){ press('c'); spDir(out, fwd); } }
+    if (dist > 2.5){ if (R < .022){ spPress(); } }
+    else if (dist > 1.1){ if (R < .02){ spPress(); } }
     else { if (R < .04) press('a'); else if (R < .065){ press('a'); out.d = 1; } else if (R < .085) press('b'); else if (R < .1){ out.d = 1; press('b'); } else if (R < .106) press('t'); }
   } else {
-    if (dist > 2.2){ if (R < .014){ press('c'); spDir(out, fwd); } }
-    else if (dist > 1.6){ if (R < .018){ press('c'); spDir(out, fwd); } }
+    if (dist > 2.2){ if (R < .014){ spPress(); } }
+    else if (dist > 1.6){ if (R < .018){ spPress(); } }
     else if (dist > 1.05){ if (R < .025) press('b'); else if (R < .04){ out.d = 1; press('b'); } }
     else { if (R < .05) press('a'); else if (R < .07){ out.d = 1; press('a'); } else if (R < .085) press('t'); }
   }
@@ -1627,10 +1650,10 @@ function clearMenuModels(){ titleM.forEach(function(F){ scene.remove(F.obj); });
 function toSelect(){
   clearMenuModels(); clearEnts();
   fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearProj(); clearFx(); clearPops();
-  sel.cur = [0, 1]; sel.lock = [false, G.mode === 'cpu']; sel.cpuOff = Math.floor(Math.random()*(IDL.length - 1));
+  sel.cur = [0, G.mode === 'cpu' ? 1 + Math.floor(Math.random()*(IDL.length - 1)) : 1]; sel.lock = [false, false];   // ひとりで遊ぶ：自分 → 相手 の順に選ぶ（相手のカーソルは適当な人から）
   var box = $('cards'); box.innerHTML = '';
   IDL.forEach(function(id, i){ var d = D.chars[id], c = document.createElement('div'); c.className = 'card';
-    c.addEventListener('click', function(){ audioInit(); if (G.mode === 'net'){ var np = NR ? NR.side : 0; if (sel.lock[np]) return; if (sel.cur[np] !== i){ sel.cur[np] = i; sfx('cursor'); drawSel(); netSendSel(); } else netSelKey({ code:'KeyJ' }); return; } if (sel.lock[0]) return; if (sel.cur[0] !== i){ sel.cur[0] = i; sfx('cursor'); drawSel(); } else selKey({ code:'KeyJ' }); }); c.innerHTML = '<span class="tag p1">' + (G.mode === 'net' && NR ? (NR.side === 0 ? 'あなた' : 'あいて') : '1P') + '</span><span class="tag p2">' + (G.mode === 'net' && NR ? (NR.side === 1 ? 'あなた' : 'あいて') : G.mode === 'cpu' ? 'CPU' : '2P') + '</span><div class="nm">' + d.name + '</div><div class="rl">' + d.role + '</div><div class="one">' + d.one + '</div>'; box.appendChild(c); });
+    c.addEventListener('click', function(){ audioInit(); if (G.mode === 'net'){ var np = NR ? NR.side : 0; if (sel.lock[np]) return; if (sel.cur[np] !== i){ sel.cur[np] = i; sfx('cursor'); drawSel(); netSendSel(); } else netSelKey({ code:'KeyJ' }); return; } var sp = G.mode === 'cpu' && sel.lock[0] ? 1 : 0; if (sel.lock[sp]) return; if (sel.cur[sp] !== i){ sel.cur[sp] = i; sfx('cursor'); drawSel(); } else selKey({ code:'KeyJ' }); }); c.innerHTML = '<span class="tag p1">' + (G.mode === 'net' && NR ? (NR.side === 0 ? 'あなた' : 'あいて') : '1P') + '</span><span class="tag p2">' + (G.mode === 'net' && NR ? (NR.side === 1 ? 'あなた' : 'あいて') : G.mode === 'cpu' ? 'CPU' : '2P') + '</span><div class="nm">' + d.name + '</div><div class="rl">' + d.role + '</div><div class="one">' + d.one + '</div>'; box.appendChild(c); });
   $('selHint').textContent = IS_TOUCH ? 'タップで選んで、もう一度タップで決定' : G.mode === 'cpu' ? '← → で選ぶ　J で決定　K で戻る（相手はもう1人）' : '1P：A D と J　2P：← → と 1 か ,　K / 2 で戻る';
   if (G.mode === 'net'){ if (NR){ NR.autoSel = 0; NR.going = false; } $('selHint').textContent = IS_TOUCH ? 'タップで選んで、もう一度タップで決定（相手も選んでいます）' : '← → で選ぶ　J で決定　K で選びなおす　Esc で部屋を出る'; }
   show('select'); drawSel(); bgm('title');
@@ -1643,30 +1666,33 @@ function selModel(side, id){   // 選択画面に立たせる人（カーソル�
   var F = c[id]; F.x = side ? 1.1 : -1.1; F.dir = side ? -1 : 1; F.obj.visible = true; if (!F.obj.parent) scene.add(F.obj); return F;
 }
 function drawSel(){
-  var want = [IDL[sel.cur[0]], G.mode === 'cpu' ? IDL[(sel.cur[0] + 1 + (sel.cpuOff || 0)) % IDL.length] : IDL[sel.cur[1]]];
+  var want = [IDL[sel.cur[0]], IDL[sel.cur[1]]];
   [0, 1].forEach(function(sd){ Object.keys(selCache[sd]).forEach(function(k){ if (k !== want[sd]) selCache[sd][k].obj.visible = false; }); });
   selModels = [selModel(0, want[0]), selModel(1, want[1])].filter(Boolean); if (selModels.length < 2) selModels = [];
   var cards = $('cards').children;
   for (var i = 0; i < cards.length; i++){
     cards[i].querySelector('.p1').classList.toggle('on', sel.cur[0] === i);
-    cards[i].querySelector('.p2').classList.toggle('on', G.mode !== 'cpu' && sel.cur[1] === i);
+    cards[i].querySelector('.p2').classList.toggle('on', (G.mode !== 'cpu' || sel.lock[0]) && sel.cur[1] === i);
     cards[i].classList.toggle('lock1', sel.lock[0] && sel.cur[0] === i);
-    cards[i].classList.toggle('lock2', G.mode !== 'cpu' && sel.lock[1] && sel.cur[1] === i);
+    cards[i].classList.toggle('lock2', sel.lock[1] && sel.cur[1] === i);
   }
+  var h2s = document.querySelector('#select h2'), two = G.mode === 'cpu' && sel.lock[0];
+  if (h2s) h2s.textContent = G.mode !== 'cpu' ? '選手をえらぶ' : two ? '相手をえらぶ' : '自分をえらぶ';
+  if (G.mode === 'cpu' && !(sel.lock[0] && sel.lock[1])) $('selHint').textContent = IS_TOUCH ? (two ? '相手をタップで選んで、もう一度タップで決定' : '自分をタップで選んで、もう一度タップで決定') : two ? '← → で相手を選ぶ　J で決定　K で自分をえらびなおす' : '← → で自分を選ぶ　J で決定　K で戻る';
 }
 function selKey(e){
   if (G.mode === 'net'){ netSelKey(e); return; }
   var P1L = ['KeyA'], P1R = ['KeyD'], P2L = ['ArrowLeft'], P2R = ['ArrowRight'];
   if (G.mode === 'cpu'){ P1L = P1L.concat(P2L); P1R = P1R.concat(P2R); }
   var mv = function(p, d){ if (sel.lock[p]) return; sel.cur[p] = (sel.cur[p] + d + IDL.length) % IDL.length; sfx('cursor'); drawSel(); };
-  if (isKey(e, P1L)) mv(0, -1); else if (isKey(e, P1R)) mv(0, 1);
+  var p1 = G.mode === 'cpu' && sel.lock[0] ? 1 : 0; if (isKey(e, P1L)) mv(p1, -1); else if (isKey(e, P1R)) mv(p1, 1);
   else if (G.mode !== 'cpu' && isKey(e, P2L)) mv(1, -1); else if (G.mode !== 'cpu' && isKey(e, P2R)) mv(1, 1);
-  else if (isKey(e, ['KeyJ','Space','KeyI']) || (G.mode === 'cpu' && isKey(e, ['Enter']))){ if (!sel.lock[0]){ sel.lock[0] = true; sfx('confirm'); } drawSel(); }
+  else if (isKey(e, ['KeyJ','Space','KeyI']) || (G.mode === 'cpu' && isKey(e, ['Enter']))){ if (!sel.lock[0]){ sel.lock[0] = true; sfx('confirm'); } else if (G.mode === 'cpu' && !sel.lock[1]){ sel.lock[1] = true; sfx('confirm'); } drawSel(); }
   else if (G.mode !== 'cpu' && isKey(e, ['Numpad1','Comma','Enter','Numpad0'])){ if (!sel.lock[1]){ sel.lock[1] = true; sfx('confirm'); } drawSel(); }
   else if (isKey(e, ['KeyK','Escape'])){ if (sel.lock[0]) sel.lock[0] = false; else { toTitle(); return; } sfx('cancel'); drawSel(); }
   else if (G.mode !== 'cpu' && isKey(e, ['Numpad2','Period'])){ sel.lock[1] = false; sfx('cancel'); drawSel(); }
   if (sel.lock[0] && sel.lock[1]){
-    G.pick = [IDL[sel.cur[0]], G.mode === 'cpu' ? IDL[(sel.cur[0] + 1 + (sel.cpuOff || 0)) % IDL.length] : IDL[sel.cur[1]]];
+    G.pick = [IDL[sel.cur[0]], IDL[sel.cur[1]]];
     selModels = []; [0, 1].forEach(function(sd){ Object.keys(selCache[sd]).forEach(function(k){ scene.remove(selCache[sd][k].obj); }); });
     var need = []; G.pick.forEach(function(id){ need = need.concat(needIds(id)); });
     var wait = need.filter(function(id){ return !loaded(id); });
