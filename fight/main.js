@@ -369,6 +369,7 @@ function startMatch(){
   fighters = [makeFighter(G.pick[0], 0), makeFighter(G.pick[1], 1)];
   fighters[0].inp = INP[0]; fighters[1].inp = INP[1];
   G.seed = (Math.random()*2147483647) | 0;
+  if (window.FIGHT_LOG){ FIGHT_LOG.end({ quit:1 }); if (G.mode === 'cpu' || G.mode === 'vs') FIGHT_LOG.begin({ mode:G.mode, pick:G.pick.slice(), seed:G.seed, f0:G.frame }); }   // プレイの記録（ボタン入力だけ。あとで試合を再現して CPU の調整に使う）
   fighters[1].ai = (G.mode === 'cpu' || G.mode === 'demo') ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].ai = G.mode === 'demo' ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].oppo = fighters[1]; fighters[1].oppo = fighters[0];
@@ -420,6 +421,7 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   var h1 = F1.ai ? cpuThink(F1, F0) : hum1;
   if (F0.ai) hum0 = cpuThink(F0, F1);
   if (G.phase !== 'fight'){ hum0 = {}; h1 = {}; }
+  if (window.FIGHT_LOG && !ext) FIGHT_LOG.frame(encIn(hum0 || {}), encIn(h1 || {}));
   feed(F0.inp, hum0, F0.dir); feed(F1.inp, h1, F1.dir);
   fighters.forEach(function(F){ F.px = F.x; F.py = F.y; });
   if (G.stop > 0){ G.stop--; fighters.forEach(shakeTick); return; }
@@ -557,11 +559,13 @@ function special(F){
   else k = 'spA';
   if (F.sealed && F.sealed[k]){ popAt(F, '差し押さえ中', 'big', 1.4, 50); sfx('buzz'); setSt(F, 'hit', 14); F.hitPose = 'hitL'; return; }
   if (F.def.moves[k] && F.def.moves[k].bodyguard){ var bgE = ents.find(function(e){ return e.guardOf === F; }); if (bgE){ bgE.charge = true; popAt(F, 'いけっ', 'mid', 1.4); return; } }
+  // 場に残る効果は重ねられない：同じ技の物が残っている間は出せない（モテ期の連打などで相手が何もできなくなるのを防ぐ）
+  if (ents.some(function(e){ return e.own === F && e.ownKey === k; }) || (F.def.moves[k] && F.def.moves[k].conveyor && G.conv)){ popAt(F, '（品切れ）', 'line', 1.3, 40); sfx('buzz'); return; }
   F.lastSp = k;
   startMove(F, k);
 }
 function atkTick(F){
-  var mv = F.mv, inp = F.inp;
+  var mv = F.mv, inp = F.inp, en0 = ents.length;
   if (mv.go){ if (F.mf >= mv.go[0] && F.mf < mv.go[1]) F.vx = F.dir*mv.go[2]; else if (onGround(F)) F.vx *= .7; }
   else if (onGround(F) && !mv.air) F.vx *= .7;
   if (mv.lift && F.mf === mv.lift[0]){ F.vy = Math.sqrt(2*CM.gUp*mv.lift[2]); }
@@ -580,6 +584,7 @@ function atkTick(F){
     if (mv.gacha) gacha(F);
     if (mv.bodyguard) bodyguard(F, mv);
     if (mv.hearts) hearts(F, mv);
+    for (var ei = en0; ei < ents.length; ei++){ ents[ei].own = F; ents[ei].ownKey = F.mvKey; }   // 場に残る物に持ち主と技を記す（重ねがけの禁止に使う）
   }
   if (mv.catchStance && F.mf >= mv.s && F.mf < mv.s + mv.a){ var O3 = F.oppo; if (Math.abs(O3.x - F.x) < .95 && onGround(O3) && O3.st !== 'gag'){ var hc = hurtBoxes(O3); if (hc.length){ popAt(F, 'つかまえた', 'mid', 1.5); contact(F, O3, F.def.catchMv, hc[0], hc[0], null); F.mf = mv.s + mv.a; } } }
   if (mv.nori && F.noriDmg > 0){ F.noriT = (F.noriT || 22) - 1; if (F.noriT <= 0 || F.mf >= mv.s + mv.a){ noriBack(F); } }
@@ -781,7 +786,7 @@ function koTick(){
   if (f >= 290){
     G.timeup = 0;
     var done = fighters.some(function(F){ return F.wins >= CM.winRounds; });
-    if (done){ G.phase = 'end'; G.endF = G.frame; if (NT) NT.over = true; else result(); }
+    if (done){ G.phase = 'end'; G.endF = G.frame; if (window.FIGHT_LOG) FIGHT_LOG.end({ wins:fighters.map(function(F){ return F.wins; }), hp:fighters.map(function(F){ return F.hp; }), f:G.frame }); if (NT) NT.over = true; else result(); }
     else { G.round++; startRound(); }
   }
 }
@@ -1648,6 +1653,7 @@ var titleM = [];
 var sel = { cur:[0, 1], lock:[false, false] }, IDL = ['kirari', 'tanakappa', 'kunchi', 'naa', 'marokichi', 'hihei', 'pekochi', 'shiwasu', 'seki', 'mahoro'], selModels = [], selCache = [{}, {}];
 function clearMenuModels(){ titleM.forEach(function(F){ scene.remove(F.obj); }); titleM = []; [0, 1].forEach(function(sd){ Object.keys(selCache[sd]).forEach(function(k){ scene.remove(selCache[sd][k].obj); }); }); selModels = []; }
 function toSelect(){
+  if (window.FIGHT_LOG) FIGHT_LOG.end({ quit:1 });
   clearMenuModels(); clearEnts();
   fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearProj(); clearFx(); clearPops();
   sel.cur = [0, G.mode === 'cpu' ? 1 + Math.floor(Math.random()*(IDL.length - 1)) : 1]; sel.lock = [false, false];   // ひとりで遊ぶ：自分 → 相手 の順に選ぶ（相手のカーソルは適当な人から）
@@ -1700,7 +1706,7 @@ function selKey(e){
     else setTimeout(startMatch, 120);
   }
 }
-function toTitle(){ clearEnts(); fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearMenuModels(); clearProj(); clearFx(); clearPops(); G.phase = 'boot'; show('title'); menuSel.tmenu = 0; drawMenu(); bgm('title'); titleModels(); }
+function toTitle(){ if (window.FIGHT_LOG) FIGHT_LOG.end({ quit:1 }); clearEnts(); fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearMenuModels(); clearProj(); clearFx(); clearPops(); G.phase = 'boot'; show('title'); menuSel.tmenu = 0; drawMenu(); bgm('title'); titleModels(); }
 function titleModels(){ titleM.forEach(function(F){ scene.remove(F.obj); }); titleM = [makeFighter('kirari', 0), makeFighter('tanakappa', 1)]; titleM[0].x = -1.0; titleM[1].x = 1.0; titleM[0].dir = 1; titleM[1].dir = -1; }
 function result(){
   var W = fighters.find(function(F){ return F.wins >= CM.winRounds; });
@@ -2138,6 +2144,8 @@ window.__fight = {
   G:G, get fighters(){ return fighters; }, D:D,
   start:function(mode, a, b){ G.mode = mode || 'vs'; G.pick = [a || 'kirari', b || 'tanakappa']; startMatch(); },
   step:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } render(DT); },
+  replay:function(lg, upto){ G.mode = lg.mode; G.pick = lg.pick.slice(); startMatch(); G.seed = lg.seed; G.frame = lg.f0 || 0; fighters.forEach(function(F){ F.ai = null; }); var r = lg.r, f = 0;   // 記録した試合をそのまま再現する（調整・分析用）
+    for (var i = 0; i < r.length && (!upto || f < upto); i += 2){ for (var k = 0; k < r[i+1]; k++){ step([decIn(r[i] & 255), decIn(r[i] >> 8)]); f++; } } return { f:f, wins:fighters.map(function(F){ return F.wins; }), hp:fighters.map(function(F){ return F.hp; }), phase:G.phase }; },
   press:function(p, k){ keys[KEYMAP[p][k][0]] = 1; }, release:function(p, k){ keys[KEYMAP[p][k][0]] = 0; },
   state:function(){ return fighters.map(function(F){ return { id:F.id, st:F.st, x:+F.x.toFixed(2), y:+F.y.toFixed(2), hp:F.hp, mv:F.mvKey, mf:F.mf, dir:F.dir, wins:F.wins }; }).concat([{ phase:G.phase, round:G.round, timer:G.timer }]); },
   render:function(){ render(DT); }
