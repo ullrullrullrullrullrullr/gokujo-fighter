@@ -848,6 +848,7 @@ function koTick(){
     else big('ひきわけ', 'sm');
   }
   if (f === 150 && W) W.wins++;
+  if (f === 150 && L && W && W.wins < CM.winRounds && !G.keiko) koWhy(L);   // 試合が決まったラウンドは、結果の画面に出す
   if (f === 150) updWins();
   if (f >= 290){
     G.timeup = 0;
@@ -1860,7 +1861,7 @@ function cpuThink(F, O){
 
 /* ================= 画面の流れ（メニュー） ================= */
 var screen = 'load';
-function show(id){ ['load','title','select','pause','help','result','moves','online'].forEach(function(s){ $(s).classList.toggle('on', s === id); }); $('hud').classList.toggle('on', id === 'hud' || id === 'pause'); $('touch').classList.toggle('on', IS_TOUCH && id === 'hud'); screen = id;
+function show(id){ ['load','title','select','pause','help','result','moves','online'].forEach(function(s){ $(s).classList.toggle('on', s === id); }); $('hud').classList.toggle('on', id === 'hud' || id === 'pause'); $('touch').classList.toggle('on', IS_TOUCH && id === 'hud'); if (id !== 'hud' && $('koWhy')) $('koWhy').className = ''; screen = id;
   if (id !== 'hud') for (var k in TS) TS[k] = 0; }
 var menuSel = { tmenu:0, pmenu:0, rmenu:0 };
 function menuEl(){ return { title:'tmenu', pause:'pmenu', result:'rmenu' }[screen]; }
@@ -1993,18 +1994,33 @@ function result(){
   menuSel.rmenu = 0; show('result'); drawMenu(); bgm('result');
 }
 /* 結果の画面の「決まり手」：負けた側が最後に続けて受けた攻撃（コンボごと）と、その前に大きかったもの */
-function whyHtml(W){
-  if (!W || !G.dlog) return ''; var Lz = W.oppo, strs = [], cur = null;
-  G.dlog.filter(function(e){ return e.v === Lz.side; }).forEach(function(e){
+function whyStrs(side){   // その選手が受けた攻撃を、途切れずに続いたまとまり（コンボ）ごとに分ける
+  var strs = [], cur = null;
+  (G.dlog || []).filter(function(e){ return e.v === side; }).forEach(function(e){
     if (!cur || cur.r !== e.r || e.f - cur.f1 > 100){ cur = { r:e.r, t:e.t, f0:e.f, f1:e.f, d:0, h0:e.h + e.d, h1:e.h, items:[], fl:0, n:0 }; strs.push(cur); }
     cur.f1 = e.f; cur.d += e.d; cur.h1 = e.h; cur.fl |= e.fl; cur.n++; var la = cur.items[cur.items.length - 1]; if (la && la.n === e.n) la.c++; else cur.items.push({ n:e.n, c:1 }); });
-  if (!strs.length) return '';
-  var fin = strs[strs.length - 1], rest = strs.slice(0, -1).filter(function(s){ return s.d >= 120 && s.r === strs[strs.length - 1].r; }).sort(function(a, b){ return b.d - a.d; }).slice(0, 2).sort(function(a, b){ return a.f0 - b.f0; });
-  var row = function(s, cls){ return '<div class="wy ' + cls + '"><span class="wt">' + s.r + 'R 残り' + s.t + '秒</span><span class="wc">' + s.items.map(function(it){ return esc(it.n) + (it.c > 1 ? ' ×' + it.c : ''); }).join(' → ') + '</span><b>-' + s.d + '</b></div>'; };
-  var tip = fin.fl & 4 ? '相手のハンコが3つ揃うと3本技が来る。特大の「！！！」が出たら、ツッコミで却下できる。' : fin.fl & 8 ? 'ハメている最中にハメ返された。相手のハリセンが光る前に、手を止めるか離れる。' : fin.f1 - fin.f0 > 90 && fin.n >= 3 ? '続けて殴られている間は、ツッコミで抜けられる（ハリセンは1ラウンド3枚）。' : fin.fl & 1 ? '「！」が出る大技が入っている。出る前にツッコめば、相手がずっこける。' : fin.fl & 2 ? '飛び道具は、当たる直前のツッコミで打ち返せる。' : '';
-  var mine = G.mode === 'net' && NR ? Lz.side === NR.side : G.mode === 'cpu' ? Lz.side === 0 : false;
-  return '<div class="wyh">' + (mine ? 'なぜ負けた？' : '決まり手') + '<small>' + esc(Lz.def.name) + ' が受けた攻撃</small></div>' + (rest.length ? rest.map(function(s){ return row(s, ''); }).join('') : '') + row(fin, 'fin') + '<div class="wyn">最後は体力 ' + fin.h0 + ' → ' + fin.h1 + '。' + (mine && tip ? tip : '') + '</div>';
+  return strs;
 }
+function whyRow(s, cls){ return '<div class="wy ' + cls + '"><span class="wt">' + s.r + 'R 残り' + s.t + '秒</span><span class="wc">' + s.items.map(function(it){ return esc(it.n) + (it.c > 1 ? ' ×' + it.c : ''); }).join(' → ') + '</span><b>-' + s.d + '</b></div>'; }
+function whyTip(fin){ return fin.fl & 4 ? '相手のハンコが3つ揃うと3本技が来る。特大の「！！！」が出たら、ツッコミで却下できる。' : fin.fl & 8 ? 'ハメている最中にハメ返された。相手のハリセンが光る前に、手を止めるか離れる。' : fin.f1 - fin.f0 > 90 && fin.n >= 3 ? '続けて殴られている間は、ツッコミで抜けられる（ハリセンは1ラウンド3枚）。' : fin.fl & 1 ? '「！」が出る大技が入っている。出る前にツッコめば、相手がずっこける。' : fin.fl & 2 ? '飛び道具は、当たる直前のツッコミで打ち返せる。' : ''; }
+function whyMine(Lz){ return G.mode === 'net' && NR ? Lz.side === NR.side : G.mode === 'cpu' ? Lz.side === 0 : false; }
+function whyHtml(W){
+  if (!W || !G.dlog) return ''; var Lz = W.oppo, strs = whyStrs(Lz.side);
+  if (!strs.length) return '';
+  var fin = strs[strs.length - 1], rest = strs.slice(0, -1).filter(function(s){ return s.d >= 120 && s.r === fin.r; }).sort(function(a, b){ return b.d - a.d; }).slice(0, 2).sort(function(a, b){ return a.f0 - b.f0; });
+  var old = []; for (var r = 1; r < fin.r; r++){ var rs = strs.filter(function(s){ return s.r === r; }), lr = rs[rs.length - 1]; if (lr && lr.h1 <= 0) old.push(lr); }   // 前に落としたラウンドの決まり手
+  var mine = whyMine(Lz), tip = whyTip(fin);
+  return '<div class="wyh">' + (mine ? 'なぜ負けた？' : '決まり手') + '<small>' + esc(Lz.def.name) + ' が受けた攻撃</small></div>' + old.map(function(s){ return whyRow(s, 'fin old'); }).join('') + rest.map(function(s){ return whyRow(s, ''); }).join('') + whyRow(fin, 'fin') + '<div class="wyn">最後は体力 ' + fin.h0 + ' → ' + fin.h1 + '。' + (mine && tip ? tip : '') + '</div>';
+}
+/* ラウンドを落としたとき：次のラウンドが始まるまで、画面の下に決まり手を出す */
+function koWhy(Lz){
+  var el = $('koWhy'); if (!el) return; var strs = whyStrs(Lz.side).filter(function(s){ return s.r === G.round; }), fin = strs[strs.length - 1];
+  if (!fin){ el.className = ''; return; } var tip = whyMine(Lz) ? whyTip(fin) : '';
+  var big1 = strs.slice(0, -1).filter(function(s){ return s.d >= 120; }).sort(function(a, b){ return b.d - a.d; })[0];   // 最後の一発が小さいときも、その前の大きなコンボが分かるように
+  el.innerHTML = '<div class="wyh">決まり手<small>' + esc(Lz.def.name) + ' が受けた攻撃</small></div>' + (big1 ? whyRow(big1, '') : '') + whyRow(fin, 'fin') + (tip ? '<div class="wyn">' + tip + '</div>' : '');
+  el.className = ''; void el.offsetWidth; el.className = 'on';
+}
+
 /* パッドでもメニューを動かす */
 var padPrev = {};
 function padMenu(){
