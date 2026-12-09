@@ -432,6 +432,8 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   if (G.stop > 0){ G.stop--; fighters.forEach(shakeTick); return; }
   if (G.slow > 0){ G.slow--; if ((G.slow % Math.round(1/CM.koSlow)) !== 0){ fighters.forEach(shakeTick); return; } }
   if (G.ts){ if (--G.ts.t <= 0){ G.ts = null; $('tstop').classList.remove('on'); sfx('chime'); } }
+  if (G.conv && G.conv.d && G.phase === 'fight' && G.conv.t % G.conv.e === 0){ var cA = fighters[G.conv.s], cB = cA.oppo;   // 回転寿司：流れてくる皿が、床にいる相手に当たる
+    if (cB.y <= 0 && !invuln(cB)){ var chu = hurtBoxes(cB); if (chu.length) contact(cA, cB, { d:G.conv.d, hs:8, bs:0, stop:3, kb:.1, unblock:1, gm:1, sfx:'star' }, chu[0], chu[0], { vx:G.conv.v > 0 ? 1 : -1 }); } }
   if (G.conv && --G.conv.t <= 0) G.conv = null;
   fighters.forEach(statusTick);
   fighters.forEach(tryEscape);
@@ -754,7 +756,8 @@ function contact(A, B, mv, hb, hu, proj){
   var counter = (B.st === 'atk' && B.mf < B.mv.s) || B.counterable > 0;
   var n = B.combo, sc = CM.scale[Math.min(n, CM.scale.length-1)];
   if (mv.shrink || mv.gag === 'pulled') sc = 1;
-  var dmg = Math.round(mv.d*sc*(counter ? CM.counterMul : 1)*(A.bigT > 0 && !proj ? A.def.bigDmg : 1)*(A.drunkT > 0 ? A.def.drunkDmg : 1)*(A.smallT > 0 ? .6 : 1)/(B.def.hpMul || 1));
+  var dmg = Math.round(mv.d*sc*(counter ? CM.counterMul : 1)*(A.bigT > 0 && !proj ? A.def.bigDmg : 1)*(A.drunkT > 0 ? A.def.drunkDmg : 1)*(A.smallT > 0 ? .6 : 1)*(B.smallT > 0 ? (CM.smallTaken || 1) : 1)*(A.clearT > 0 && !proj && A.def.clearDmg ? A.def.clearDmg : 1)/(B.def.hpMul || 1));
+  if (A.clearT > 0 && !proj && A.def.clearDmg){ A.clearT = 0; popAt(A, '不意打ち！', 'mid', 1.5, 40); }   // 透明からの一撃は強い。当てたら姿が見える
   B.hp = Math.max(0, B.hp - dmg); B.combo++; B.hameDmg = (B.hameDmg || 0) + dmg; if (mv.gag || mv.mosaic || mv.shrink) B.hameN = (B.hameN || 0) + 1; B.comboT = 70; B.trailT = 40;
   if (!G.ts){ if (!gmv(A, mv, proj)) gain(A, dmg*GA.hit); gain(B, dmg*GA.hurt); }
   ev('hit'); if (counter){ ev('counter'); popAt(B, 'カウンター', 'mid', 1.9); }
@@ -1252,7 +1255,7 @@ function noriBack(F){
   if (F.mv) F.mf = F.mv.s + F.mv.a;
 }
 function conveyorOn(F, mv){
-  G.conv = { t:mv.conveyor, v:F.dir*1.8 }; big('回転寿司', 'sm'); sfx('elevator_ding');
+  G.conv = { t:mv.conveyor, v:F.dir*1.8, s:F.side, d:mv.convD || 0, e:mv.convEvery || 36 }; big('回転寿司', 'sm'); sfx('elevator_ding');
   var g = new T.Group(), belt = new T.Mesh(new T.BoxGeometry(20, .04, .9), toon('#5b6477')); belt.position.y = .02; g.add(belt);
   var plates = [];
   for (var i = 0; i < 16; i++){ var pl = new T.Group(), dish = new T.Mesh(new T.CylinderGeometry(.18, .14, .03, 16), toon(i % 3 ? '#ffffff' : '#ffd23f')); pl.add(dish); var su = textPlane('🍣', .26, '#fff'); su.position.set(0, .14, 0); pl.add(su); pl.position.set(-10 + i*1.3, .06, .3); g.add(pl); plates.push(pl); }
@@ -1292,11 +1295,11 @@ function hearts(F, mv){
   var O = F.oppo;
   ents.push({ t:0, life:mv.hearts, list:[], g:null, tick:function(e){
     if (F.st === 'zukko'){ popAt(F, 'モテ期おわり', 'mid', 1.4, 50); return false; }   // ツッコまれたら即終了
-    if (e.t < e.life && e.t % 9 === 0){ var h = textPlane('♥', .4, pick(['#ff6f9c','#ff9ccf','#e8434f']), '#1b2130'); var cx = (F.x + O.x)/2 + (hrand()-.5)*7; h.position.set(cx, 4.4, .3); scene.add(h); e.list.push({ m:h, x:cx, y:4.4, ph:hrand()*6 }); }
+    if (e.t < e.life && e.t % (mv.heartEvery || 9) === 0){ var h = textPlane('♥', .4, pick(['#ff6f9c','#ff9ccf','#e8434f']), '#1b2130'); var cx = (mv.heartW ? O.x : (F.x + O.x)/2) + (hrand()-.5)*(mv.heartW || 7);   /* heartW：相手を中心にこの幅で降る */ h.position.set(cx, 4.4, .3); scene.add(h); e.list.push({ m:h, x:cx, y:4.4, ph:hrand()*6 }); }
     for (var i = e.list.length-1; i >= 0; i--){ var it = e.list[i]; it.y -= 2.6*DT; it.m.position.set(it.x + Math.sin(e.t*.08 + it.ph)*.25, it.y, .3); it.m.quaternion.copy(cam.quaternion);
       var hitO = Math.abs(it.x - O.x) < .4 && it.y < O.y + O.H && it.y > O.y, hitF = Math.abs(it.x - F.x) < .4 && it.y < F.y + F.H && it.y > F.y, gone = it.y < .1;
-      if (hitO && !invuln(O)){ var hu = hurtBoxes(O); if (hu.length){ contact(F, O, { d:16, hs:8, bs:0, stop:3, kb:.2, unblock:1, gm:1, sfx:'star' }, hu[0], hu[0], { vx:F.x <= O.x ? 1 : -1 }); } }
-      if (hitF){ if (heal(F, 10) > 0) popAt(F, '♥', 'mid', 1.1, 25); }
+      if (hitO && !invuln(O)){ var hu = hurtBoxes(O); if (hu.length){ contact(F, O, { d:mv.heartD || 16, hs:8, bs:0, stop:3, kb:.2, unblock:1, gm:1, sfx:'star' }, hu[0], hu[0], { vx:F.x <= O.x ? 1 : -1 }); } }
+      if (hitF){ if (heal(F, mv.heartHeal || 10) > 0) popAt(F, '♥', 'mid', 1.1, 25); }
       if (hitO || hitF || gone){ scene.remove(it.m); disposeTmp(it.m); e.list.splice(i, 1); } }
     if (e.t >= e.life && !e.list.length) return false;
   }, kill:function(){ this.list && this.list.forEach(function(it){ scene.remove(it.m); }); } });
@@ -1604,6 +1607,7 @@ var capi = {
     s.color = o.color || ''; s.fontSize = o.size ? (typeof o.size === 'number' ? o.size + 'px' : o.size) : ''; s.opacity = o.alpha != null ? o.alpha : 1; cineUsed[key] = 1;
   },
   sfx:function(n, o){ sfx(n, o); },
+  blip:function(freq, dur, type, vol){ if (!actx || !audioOK) return; try { var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime, du = dur || .08; o.type = type || 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol == null ? .2 : vol, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + du); o.connect(g); g.connect(aOut || actx.destination); o.start(t0); o.stop(t0 + du + .02); } catch (e){} },   // 音程を変えられる短い音（レジ音が上がっていく、など）
   hit:function(kind){ hitSnd(kind || 'md'); },
   flash:function(n){ flash(n || 1); },
   shake:function(a, f){ shakeCam(a, f || 12); },
