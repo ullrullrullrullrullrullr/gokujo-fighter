@@ -1,34 +1,23 @@
 /* まろきちの3本技「特別監査」（SUPER-CONTRACT.md の形で登録する）
  *
- * カット割り（60fps、全 496F ＝ 約 8.3 秒、24 カット）
+ * カット割り（60fps、全 600F ＝ 10 秒、10 カット。切り替えを減らし、1 カットの中でカメラをゆっくり動かす）
  *  [カットイン]
- *   C1    0〜 40  ステッキを引いて（構え）→ 8F で画面へ突き出す「監査に入ります」。片眼鏡がキラッ、カメラは一気に寄ってからじわっと
+ *   C1    0〜 48  ステッキを引いて（構え）→ 8F で画面へ突き出す「監査に入ります」。片眼鏡がキラッ、一気に寄ってからじわっと
  *  [つかみ：寒いダジャレ]
- *   C2a  40〜 52  あおり：大きく反って息を吸う
- *   C2b  52〜 70  2 人の引き：ダジャレの文字が口から出て、ゆっくり相手へ
- *   C2c  70〜 90  相手の顔の寄り：きょとん → 84F、その顔のまま凍る「カチーン」
- *   C2d  90〜120  ドンと引く：氷のトゲが足もとから波のように広がり、文字も凍って床に落ちる。室温が下がる
+ *   C2   48〜 96  2 人の引き（ゆっくり寄る）：息を吸って言い放つ。ダジャレの文字が口から出て相手へ。相手きょとん
+ *   C3   96〜164  相手の顔の寄り：きょとん → 108F、その顔のまま凍る「カチーン」→ そのままカメラが引いて、氷のトゲが波のように広がる。文字も凍って落ちる
  *  [3段：差押の赤札]
- *   C3a 120〜170  1 枚ずつ、貼るたびにカメラを変える（おでこの寄り → 胸の真横 → ひざをあおる）「ペタ」
- *   C3b 170〜243  下からあおって回り込む。間隔が 14F → 7F に詰まる
- *   C3c 243〜288  正面の引き。3名体制（分身が反対側と氷の上）で 3F ごとに連打、揺れが増す
- *   C3d 288〜300  特大の 1 枚が手前から飛んできて氷ごと覆う「一括差押」
+ *   C4  164〜248  ①1 枚ずつ（おでこ・胸・ひざ）→ ②間隔が詰まる。カメラは胸の高さから足もとへ、ゆっくり回り込んで下りる
+ *   C5  248〜306  ③正面の引き。3名体制（分身が反対側と氷の上）で 3F ごとに連打 → 特大の 1 枚が手前から飛んできて氷ごと覆う「一括差押」
  *  [無音の溜め]
- *   C4a 300〜316  暗く静かな横の絵。特大の札がはがれてパタンと倒れる
- *   C4b 316〜334  ステッキの先の寄り：コツン「…失礼」、ひびが走る
- *   C4c 334〜350  氷ごしに奥を見る：黒船の影と汽笛
- *  [決め]（finishF = 350）
- *   C5a 350〜358  正面のあおり：赤い日輪を背に黒船。まろきちが横へ飛びのく「幕末の志士、参る」
- *   C5b 358〜365  凍った相手ごしに、船がぐんぐん大きくなる
- *   C5c 365〜377  真横：船首が画面に入ってくる。368F からスローモーション（青く沈めて無音）
- *   C5d 377〜388  スローモーションの寄り：船首の先が、おでこの札に届くまで
- *   C5e 388〜395  真横で激突。ここから 20F の止め（明暗のフラッシュ、縦→横の揺れ、カメラが変わるたびに寄りの一撃）
- *   C5f 395〜402  止めの 2 つ目：正面のあおり
- *   C5g 402〜408  止めの 3 つ目：氷の中の相手、ひびだらけ
- *   C5h 408〜420  粉砕：氷と札が手前へ飛び散り、船体が画面を横切って場面転換
- *   C5i 420〜496  残骸にモザイク「監査上、お見せできません」。まろきちが一礼 → 黒帯が開いて「特別監査 -400」
+ *   C6  306〜368  暗く静かな横の絵。特大の札がはがれて倒れ、ステッキの先へゆっくり寄る。コツン「…失礼」、ひびが走る
+ *  [決め]（finishF = 412）
+ *   C7  368〜456  足もとから見上げる：赤い日輪を背に黒船の影と汽笛 →（412）まろきちが飛びのく「幕末の志士、参る」。船がぐんぐん大きくなる
+ *   C8  456〜502  真横：スローモーション（青く沈めて無音）で船首が氷に届く → 482 激突、20F の止め（明暗のフラッシュ、縦→横の揺れ）
+ *   C9  502〜520  粉砕（衝撃の差し込み）：氷と札が手前へ飛び散り、船体が画面を横切って場面転換
+ *   C10 520〜600  残骸にモザイク「監査上、お見せできません」。まろきちが一礼 → 黒帯が開いて「特別監査 -400」
  * 全編：シネマスコープの黒帯（始まりに入り、結果の文字の前に開く）。
- * 短縮版は C1 のあと C5 へ（finishF = 350）。
+ * 短縮版は 0〜39 のあと finishF（412）へ。
  *
  * 桜井流：構えは瞬時に極端に（ポーズは補間せず切り替える）／ヒットの瞬間のポーズと止めを一番長く見せる／受け側を大きく震わせ大→小へ／
  * フラッシュは明暗を交互に／揺れは縦→横でパターンを変え、最初強く収束／ヒットマークは止めの間も動かす・暗い色も混ぜる／
@@ -42,20 +31,21 @@ function seg(f, a, b){ return cl((f - a)/(b - a)); }
 function lerp(a, b, t){ return a + (b - a)*t; }
 function eo(t){ t = cl(t); return 1 - (1 - t)*(1 - t)*(1 - t); }     // 速く出て止まる
 function ei(t){ t = cl(t); return t*t*t; }                            // ゆっくり出て加速
+function eio(t){ t = cl(t); return t*t*(3 - 2*t); }                   // ゆっくり出てゆっくり止まる（カメラの移動）
 function back(t){ t = cl(t); var c = 2.4; return 1 + (c + 1)*Math.pow(t - 1, 3) + c*Math.pow(t - 1, 2); }   // 行き過ぎて戻る
 
 /* 調整用の数値（【】は仕様の呼び名） */
-var FIN = 350;
-var F_FREEZE = 84;            // 【凍る瞬間】
-var F_TAP = 318;              // 【ステッキでコツン】
-var F_SLOW = 368, F_HIT = 388, STOP = 20;   // 【スローモーションの始まり】【黒船の激突】【止めの長さ】
-var F_WIPE = F_HIT + 26, F_AFTER = F_HIT + 32, LEN = F_AFTER + 76;   // 【船体で場面転換】【残骸の絵】【全体の長さ】
+var C2 = 48, C3 = 96, C4 = 164, C5 = 248, C6 = 306, C7 = 368;   // 【各カットの頭】
+var FIN = 412;                // 【決めの頭】
+var F_SAY = 56, F_FREEZE = 108;   // 【ダジャレを言う】【凍る瞬間】
+var F_TAP = 326;              // 【ステッキでコツン】
+var F_SLOW = 456, F_HIT = 482, STOP = 20;   // 【スローモーションの始まり】【黒船の激突】【止めの長さ】
+var F_FLY = F_HIT + STOP, F_WIPE = F_FLY + 9, F_AFTER = F_FLY + 18, LEN = F_AFTER + 80;   // 【粉砕】【船体で場面転換】【残骸の絵】【全体の長さ】
 var AX = -1.25, BX = 1.25;    // 【立ち位置】
 var ZHIT = -8.4, SHIP = 2.4;  // 【激突のときの船の位置（船首が氷に届く）】【船の大きさ】
-// 【札を貼るフレーム】①3枚 ②7枚 ③10枚（間隔を 18F → 3F へ詰める）
-var TG = [132,150,166, 180,192,203,213,222,230,237, 243,248,253,257,261,265,268,271,274,277];
-var F_BIG = 288;              // 【特大の札】
-
+// 【札を貼るフレーム】①3枚 ②7枚 ③10枚（間隔を 16F → 3F へ詰める）
+var TG = [176,192,206, 218,225,231,236,240,243,246, 250,253,256,259,262,265,268,271,274,277];
+var F_BIG = 282;              // 【特大の札】
 function build(api){
   var T = api.T, K = window.GOKUJO_CHARS_GLB || window.GOKUJO_CHARS || {};
   var st = { all:[] };
@@ -186,11 +176,11 @@ function draw(api, st, f, A, B, o){
   var lastTag = nTag ? f - TG[nTag - 1] : 99;
 
   /* ---- 氷と札（C2 の凍った瞬間から、激突の止めが終わるまで共通） ---- */
-  function iceAt(x, y, jx, crackK, big){
+  function iceAt(x, y, jx, crackK, big, side){   // side：ひびを真横のカメラ（+x 側）へ向ける
     st.ice.visible = true; var g = back(seg(f, F_FREEZE, F_FREEZE + 7));
     st.ice.position.set(x + jx, y, 0); st.iceBox.scale.set(.98*g, H*1.04*g, .84); st.iceEdge.scale.copy(st.iceBox.scale); st.iceBox.position.y = st.iceEdge.position.y = H*.52*g;
     st.iceHi.visible = g > .9; st.iceHi.position.y = H*.75; st.ice.rotation.z = 0;
-    st.crack.visible = crackK > 0; st.crack.scale.setScalar(big ? 1.9 : 1); st.crack.position.set(big ? -.1 : 0, big ? -.45 : 0, big ? -.085 : -.085);
+    st.crack.visible = crackK > 0; st.crack.scale.setScalar(big ? 1.9 : 1); st.crack.position.set(side ? -.015 : big ? -.1 : 0, big ? -.45 : 0, side ? 0 : -.085); st.crack.rotation.y = side ? PI/2 : 0;
     for (var q = 0; q < st.crackSeg.length; q++) st.crackSeg[q].visible = q < crackK*st.crackSeg.length;
   }
   function tagSpot(n){   // 札の貼り場所（氷の正面。最初の 3 枚はおでこ・胸・ひざ）
@@ -202,11 +192,11 @@ function draw(api, st, f, A, B, o){
       g.visible = true; g.position.set(x + jx + p[0], y + p[1], .43 + n*.004); g.rotation.set(0, 0, p[2]); g.scale.setScalar(sc*(n < 3 ? 1.25 : 1)); }
   }
 
-  if (f < 40){
+  if (f < C2){
     /* ===== C1 カットイン：構え（引く）→ 8F で突き出す ===== */
     api.place(A, AX, 0, 1); A.obj.rotation.y = .62; B.obj.visible = false;
     if (f < 8) pose(A, 'caneSW', { face:'normal' }); else pose(A, 'caneH', { face:'wink', hd:[-.05, -.35, -.12] });
-    k = lerp(1.6, 1, eo(seg(f, 0, 7)))*lerp(1, .93, seg(f, 7, 40));   // 一気に寄ってから、じわっと寄り続ける
+    k = lerp(1.6, 1, eo(seg(f, 0, 7)))*lerp(1, .92, seg(f, 7, C2));   // 一気に寄ってから、じわっと寄り続ける
     t = f >= 8 ? shk(8, 8, .03) : 0;
     cam(AX + .18 + .95*k, 1.34 - .2*k, 2.5*k, AX + .2, 1.5, 0, 24, 0, t);
     backdrop(4.2, '#0f2a17');
@@ -218,44 +208,45 @@ function draw(api, st, f, A, B, o){
     if (f === 8){ tint = '#ffffff'; ta = .55; } else if (f === 9){ tint = '#0b1020'; ta = .4; } else if (f === 10){ tint = '#ffffff'; ta = .2; }
     hit(1, null, 'cutin'); hit(8, 'parry', 'camera_shutter');
   }
-  else if (f < 120){
-    /* ===== C2 つかみ：ダジャレ → 画面ごと凍る ===== */
+  else if (f < C4){
+    /* ===== C2・C3 つかみ：ダジャレ → 画面ごと凍る ===== */
     var fz = f >= F_FREEZE;
     api.place(A, AX, 0, 1);
-    if (f < 52) pose(A, 'laughW', { sp:[-.42, -.2, 0], hd:[-.5, 0, 0] });        // 息を吸う（大きく反る）
-    else if (f < 104) pose(A, 'guard', { sp:[-.18, .35, 0], hd:[-.15, -.2, 0], nA:[-2.5, 0, .95, -.35], fA:[-1.0, 0, 1.0, -.7], nL:[.4, .14, .1], fL:[-.45, .12, .4], sc:-.5, face:'laugh' });                          // 言い放つ
+    if (f < F_SAY) pose(A, 'laughW', { sp:[-.42, -.2, 0], hd:[-.5, 0, 0] });        // 息を吸う（大きく反る）
+    else if (f < 142) pose(A, 'guard', { sp:[-.18, .35, 0], hd:[-.15, -.2, 0], nA:[-2.5, 0, .95, -.35], fA:[-1.0, 0, 1.0, -.7], nL:[.4, .14, .1], fL:[-.45, .12, .4], sc:-.5, face:'laugh' });                          // 言い放つ
     else pose(A, 'laughH');                                                         // 自分で笑う
     t = fz ? shk(F_FREEZE, 20, .16) : 0;
     api.place(B, BX + t, 0, -1);
-    if (!fz) pose(B, 'guard', { face: f > 70 ? 'surprise' : 'normal', hd: f > 70 ? [-.1, .1, .22] : [.04, .12, 0] });   // 70F〜きょとん（首をかしげる）
+    if (!fz) pose(B, 'guard', { face: f > 68 ? 'surprise' : 'normal', hd: f > 68 ? [-.1, .1, .22] : [.04, .12, 0] });   // きょとん（首をかしげる）
     else pose(B, 'hitH');
     // ダジャレの文字：口から出てふくらみ、相手へゆっくり寄る。凍ったら白くなって床へ落ちる
-    if (f >= 52){
-      st.joke.visible = true; var jx = lerp(AX + .55, .15, eo(seg(f, 52, 66))) + seg(f, 66, F_FREEZE)*.45, jy = 1.78 + Math.sin(f*.2)*.03*(fz ? 0 : 1), jr = 0, jsc = lerp(.15, 1, back(seg(f, 52, 62)));
-      if (fz){ t = seg(f, 92, 103); jy = lerp(1.78, .18, ei(t)); jr = -.28*t; if (f >= 103) jy += Math.abs(Math.sin((f - 103)*.5))*.12*(1 - seg(f, 103, 113)); }
+    if (f >= F_SAY){
+      st.joke.visible = true; var jx = lerp(AX + .55, .15, eo(seg(f, F_SAY, F_SAY + 14))) + seg(f, F_SAY + 14, F_FREEZE)*.45, jy = 1.78 + Math.sin(f*.2)*.03*(fz ? 0 : 1), jr = 0, jsc = lerp(.15, 1, back(seg(f, F_SAY, F_SAY + 10)));
+      if (fz){ t = seg(f, F_FREEZE + 16, F_FREEZE + 30); jy = lerp(1.78, .18, ei(t)); jr = -.28*t; if (f >= F_FREEZE + 30) jy += Math.abs(Math.sin((f - F_FREEZE - 30)*.5))*.12*(1 - seg(f, F_FREEZE + 30, F_FREEZE + 40)); }
       st.joke.position.set(jx + (fz ? shk(F_FREEZE, 8, .05, 2) : 0), jy, .5); st.joke.rotation.set(0, 0, jr); st.joke.scale.setScalar(jsc); st.joke.material.color.set(fz ? '#9fd4ff' : '#ffffff');
     }
     if (fz){ iceAt(BX, 0, t, 0);
-      for (i = 0; i < st.spikes.length; i++){ var sp = st.spikes[i], ud = sp.userData, d0 = F_FREEZE + 5 + Math.abs(sp.position.x - AX)*2.2, g = back(seg(f, d0, d0 + 6));   // まろきちの足もとから波のように生える
+      for (i = 0; i < st.spikes.length; i++){ var sp = st.spikes[i], ud = sp.userData, d0 = F_FREEZE + 13 + Math.abs(sp.position.x - AX)*2.6, g = back(seg(f, d0, d0 + 7));   // カメラが引くのに合わせて、まろきちの足もとから波のように生える
         sp.visible = g > 0; sp.scale.set(ud.w, ud.h*g, ud.w); sp.rotation.z = ud.tilt; } }
-    if (f < 52) cam(AX + .95, .7, lerp(2.9, 2.6, seg(f, 40, 52)), AX + .05, 1.42, 0, 30);                                   // あおり：大きく息を吸う
-    else if (f < 70) cam(0, 1.2, lerp(6.5, 6.0, seg(f, 52, 70)), 0, 1.15, 0, 28);                                          // 2 人の引き：文字が飛ぶ
-    else if (f < F_FREEZE + 6){ k = fz ? shk(F_FREEZE, 6, .05, 1) : 0; cam(BX - 1.0, H*.9, lerp(2.9, 2.5, seg(f, 70, F_FREEZE)), BX - .12, H*.84, 0, 24 - (fz ? 2 : 0), 0, k); }   // 相手の顔：きょとん → その顔のまま凍る
-    else { k = lerp(1.0, 0, eo(seg(f, F_FREEZE + 6, F_FREEZE + 16))); cam(0, 1.2, 6.2 + k, 0, 1.08, 0, 28, 0, shk(F_FREEZE + 6, 14, .09, 1)); }   // ドンと引いて、氷が波のように広がる
-    if (f >= 72 && !fz) ui('q', '……？', 'mid', 70, 20, {});
-    if (fz && f < 112) ui('kc', 'カチーン', 'big', 50, 52, { color:'#9fe3ff', rot:-4, scale:lerp(2.2, 1, back(seg(f, F_FREEZE, F_FREEZE + 7))) });
-    if (f >= 88) ui('tp', '室温 ' + Math.round(lerp(24, -40, eo(seg(f, 88, 108)))) + '℃', 'mid', 15, 17, { color:'#9fe3ff' });
+    if (f < C3) cam(0, 1.2, lerp(6.6, 5.9, seg(f, C2, C3)), 0, 1.15, 0, 28);                                   // C2 2 人の引き：ゆっくり寄る
+    else {                                                                                                     // C3 相手の胸から上（頭の上のダジャレの文字まで入れる）→ 凍ったら、そのままゆっくり引く
+      k = eio(seg(f, F_FREEZE + 12, F_FREEZE + 40)); var zc = lerp(3.9, 3.6, seg(f, C3, F_FREEZE + 12)), zw = lerp(6.3, 6.7, seg(f, F_FREEZE + 40, C4));
+      cam(lerp(BX - 1.0, 0, k), lerp(H*.9 + .1, 1.2, k), lerp(zc, zw, k), lerp(BX - .35, 0, k), lerp(H*.84 + .12, 1.08, k), 0, lerp(fz ? 24.5 : 26, 28, k), 0, fz ? shk(F_FREEZE, 8, .05, 1) : 0);
+    }
+    if (f >= 68 && !fz) ui('q', '……？', 'mid', 70, 20, {});
+    if (fz && f < F_FREEZE + 42) ui('kc', 'カチーン', 'big', 50, 52, { color:'#9fe3ff', rot:-4, scale:lerp(2.2, 1, back(seg(f, F_FREEZE, F_FREEZE + 7))), alpha:1 - seg(f, F_FREEZE + 34, F_FREEZE + 42) });
+    if (f >= F_FREEZE + 8) ui('tp', '室温 ' + Math.round(lerp(24, -40, eo(seg(f, F_FREEZE + 8, F_FREEZE + 40)))) + '℃', 'mid', 15, 17, { color:'#9fe3ff' });
     if (f === F_FREEZE){ tint = '#ffffff'; ta = .9; } else if (f === F_FREEZE + 1){ tint = '#0b1a33'; ta = .6; } else if (f === F_FREEZE + 2){ tint = '#ffffff'; ta = .45; } else if (fz){ tint = '#8fd0ff'; ta = .2; }
-    hit(41, null, 'gasp'); hit(52, 'whiff', null); hit(F_FREEZE, 'hv', 'blackout'); hit(103, 'lt', null);
+    hit(C2 + 1, null, 'gasp'); hit(F_SAY, 'whiff', null); hit(F_FREEZE, 'hv', 'blackout'); hit(F_FREEZE + 30, 'lt', null);
   }
-  else if (f < 300){
-    /* ===== C3 差押の赤札：①1枚ずつ ②加速 ③3名体制で連打 → 特大の1枚 ===== */
-    var stg = f < 176 ? 1 : f < 243 ? 2 : 3, jolt = lastTag < 5 ? .06*(1 - lastTag/5)*(nTag % 2 ? 1 : -1) : 0, bigT = f - F_BIG;
+  else if (f < C6){
+    /* ===== C4・C5 差押の赤札：①1枚ずつ ②加速 ③3名体制で連打 → 特大の1枚 ===== */
+    var stg = f < 212 ? 1 : f < C5 ? 2 : 3, jolt = lastTag < 5 ? .06*(1 - lastTag/5)*(nTag % 2 ? 1 : -1) : 0, bigT = f - F_BIG;
     if (bigT >= 4) jolt = shk(F_BIG + 4, 10, .1);
     api.place(B, BX + jolt, 0, -1); pose(B, 'hitH');
     iceAt(BX, 0, jolt, 0); tagsOn(BX, 0, jolt);
     for (i = 0; i < st.spikes.length; i++){ var s2 = st.spikes[i], u2 = s2.userData; s2.visible = true; s2.scale.set(u2.w, u2.h, u2.w); s2.rotation.z = u2.tilt; }
-    // 貼る人：次の札の 4F 前から構え（腕を引く）、貼った瞬間に突き出して 4F 止める
+    // 貼る人：次の札の少し前から構え（腕を引く）、貼った瞬間に突き出して止める
     var nx = nTag < TG.length ? TG[nTag] - f : 99, wind = nx <= (stg === 1 ? 6 : 3), hitP = lastTag < (stg === 1 ? 6 : 3);
     var ax = stg === 3 ? BX - .95 : BX - .9 + (stg === 2 && hitP ? .08 : 0);
     api.place(A, ax, 0, 1);
@@ -264,63 +255,58 @@ function draw(api, st, f, A, B, o){
     else if (wind) pose(A, 'jabW');
     else pose(A, stg === 1 ? 'guard' : 'jabW', { face:'laugh' });
     if (stg === 3 && bigT < 0){   // 3名体制：反対側と、氷の上（しゃがんで上から）
-      for (i = 0; i < st.pup.length; i++){ var p = st.pup[i]; if (!p || !p.obj) continue; var ph = ((f + i*2) % 4) < 2, pg = back(seg(f, 243 + i*5, 249 + i*5)); if (pg <= 0) continue;
+      for (i = 0; i < st.pup.length; i++){ var p = st.pup[i]; if (!p || !p.obj) continue; var ph = ((f + i*2) % 4) < 2, pg = back(seg(f, C5 + i*5, C5 + 6 + i*5)); if (pg <= 0) continue;
         if (i === 0){ api.place(p, BX + .95, 0, -1, pg); api.pose(p, ph ? 'jabH' : 'jabW'); }
         else { api.place(p, BX - .1, H*1.04, 1, pg*.92); api.pose(p, ph ? 'lowJabH' : 'lowJabW'); p.obj.rotation.y = .5; } }
     }
     // 特大の札：カメラの手前から飛んできて、氷ごと覆ってバン
     if (bigT >= 0){ st.bigTag.visible = true; t = eo(seg(bigT, 0, 4)); st.bigTag.position.set(BX - .1 + (bigT >= 4 ? jolt : 0), lerp(1.6, 1.0, t), lerp(4.2, .62, t)); st.bigTag.rotation.set(0, 0, lerp(.6, -.09, t)); st.bigTag.scale.setScalar(lerp(2.2, 1, t)); }
-    // カメラ：①寄り（貼るたびにグッと寄る）②下からあおる ③正面で引きながら揺れが増す
-    var punch = lastTag < 6 ? (1 - lastTag/6) : 0;
-    if (stg === 1){ var sh1 = shk(TG[Math.max(0, nTag - 1)], 5, .02);
-      if (f < 141) cam(BX - .75, H*.98, 2.7 - punch*.2, BX - .1, H*.9, 0, 26 - punch*2, 0, sh1);            // おでこ：顔の寄り
-      else if (f < 158) cam(BX - 1.5, H*.66, 2.5 - punch*.2, BX - .15, H*.62, 0, 28 - punch*2, sh1, 0);     // 胸：真横ぎみ
-      else cam(BX - .8, .16, 2.3, BX - .05, H*.45, 0, 34 - punch*2, 0, sh1); }                              // ひざ：足もとからあおる
-    else if (stg === 2){ k = seg(f, 176, 243); cam(BX - 2.5 + k*.7, .5, 3.1 - k*.3, BX - .1, 1.12, 0, 31 - punch*2, shk(TG[Math.max(0, nTag - 1)], 4, .025), 0); }
-    else { k = seg(f, 243, 288); cam(BX - .15, 1.6, 6.9 + k*1.2 - (bigT >= 4 ? eo(seg(bigT, 4, 9))*.9 : 0), BX - .15, 1.42, 0, 28, bigT >= 4 ? shk(F_BIG + 4, 14, .13, 1) : shk(TG[Math.max(0, nTag - 1)], 3, .02 + k*.04, 1), bigT >= 4 ? shk(F_BIG + 4, 10, .16) : shk(TG[Math.max(0, nTag - 1)], 3, .02 + k*.05)); }
-    if (nTag > 0 && bigT < 4) ui('ct', '差押 ×' + nTag, 'big', stg === 1 ? 24 : 50, stg === 1 ? 20 : 15, { color:'#ff5a66', rot:(hs(nTag, 9) - .5)*10, scale:1 + punch*(.5 + nTag*.03) });
-    if (lastTag < 7 && stg === 1) ui('pt', 'ペタ', 'mid', 66 + hs(nTag, 5)*8, 30 + hs(nTag, 6)*30, { alpha:1 - lastTag/7, rot:(hs(nTag, 7) - .5)*30 });
-    if (stg === 3 && bigT < 0 && f >= 247) ui('s3', '（監査は3名体制で行います）', 'line', 50, 90, {});
+    // カメラ：C4 は胸の高さから足もとへ、ゆっくり回り込んで下りる（貼るたびに少しだけ寄る）。C5 は正面で引きながら揺れが増す
+    var punch = lastTag < 6 ? (1 - lastTag/6) : 0, lastF = TG[Math.max(0, nTag - 1)];
+    if (stg < 3){ k = eio(seg(f, C4, C5));
+      cam(lerp(BX - 1.3, BX - 1.8, k), lerp(1.3, .5, k), lerp(4.3, 2.8, k) - punch*.12, lerp(BX - .4, BX - .1, k), lerp(1.15, 1.12, k), 0, lerp(28, 31, k) - punch*1.5, shk(lastF, 4, .02), 0); }
+    else { k = seg(f, C5, F_BIG + 4); cam(BX - .15, 1.6, 6.9 + k*1.2 - (bigT >= 4 ? eo(seg(bigT, 4, 9))*.9 : 0), BX - .15, 1.42, 0, 28, bigT >= 4 ? shk(F_BIG + 4, 14, .13, 1) : shk(lastF, 3, .02 + k*.04, 1), bigT >= 4 ? shk(F_BIG + 4, 10, .16) : shk(lastF, 3, .02 + k*.05)); }
+    if (nTag > 0 && bigT < 4) ui('ct', '差押 ×' + nTag, 'big', stg < 3 ? 22 : 50, stg < 3 ? 18 : 15, { color:'#ff5a66', rot:(hs(nTag, 9) - .5)*6, scale:1 + punch*(.3 + nTag*.02) });
+    if (stg === 1 && nTag > 0 && f < TG[0] + 40) ui('pt', 'ペタ', 'mid', 80, 30, { rot:-8, scale:1 + punch*.5, alpha:1 - seg(f, TG[0] + 32, TG[0] + 40) });
+    if (stg === 3 && f >= C5 + 2 && f < C5 + 42) ui('s3', '（監査は3名体制で行います）', 'line', 50, 90, {});
     if (bigT >= 4) ui('bg', '一括差押', 'big', 50, 17, { color:'#ff5a66', rot:-4, scale:lerp(2.4, 1.2, back(seg(bigT, 4, 10))) });
     tint = '#8fd0ff'; ta = .16; if (bigT === 4){ tint = '#ffffff'; ta = .8; } else if (bigT === 5){ tint = '#3a0a10'; ta = .55; } else if (bigT === 6){ tint = '#ffffff'; ta = .35; }
     for (i = 0; i < TG.length; i++) if (api.cross(TG[i])){ api.hit(i < 3 ? 'md' : 'lt'); if (i < 10 || i % 3 === 0) api.sfx('camera_shutter'); }
     hit(F_BIG, null, 'harisen_swing'); hit(F_BIG + 4, 'hv', 'tarai');
   }
-  else if (f < FIN){
-    /* ===== C4 無音の溜め：静かな横の絵。コツン「…失礼」→ ひび → 奥に黒船 ===== */
+  else if (f < C7){
+    /* ===== C6 無音の溜め：静かな横の絵。札がはがれて倒れ、ステッキの先へゆっくり寄る。コツン「…失礼」→ ひび ===== */
     api.place(B, BX, 0, -1); pose(B, 'hitH');
     t = shk(F_TAP, 6, .012);
-    iceAt(BX, 0, t, seg(f, F_TAP + 1, F_TAP + 20)); nTag = 20; tagsOn(BX, 0, t);
+    iceAt(BX, 0, t, seg(f, F_TAP + 1, F_TAP + 24)); nTag = 20; tagsOn(BX, 0, t);
     for (i = 0; i < st.spikes.length; i++){ var s3 = st.spikes[i], u3 = s3.userData; s3.visible = true; s3.scale.set(u3.w, u3.h, u3.w); s3.rotation.z = u3.tilt; }
     // 特大の札は、はがれて手前へパタンと倒れる
-    st.bigTag.visible = true; k = ei(seg(f, 302, 316)); st.bigTag.position.set(BX - .1, lerp(1.0, .03, k), lerp(.62, 1.5, k)); st.bigTag.rotation.set(-PI/2*k, 0, -.09); st.bigTag.scale.setScalar(1);
+    st.bigTag.visible = true; k = ei(seg(f, C6 + 2, C6 + 18)); st.bigTag.position.set(BX - .1, lerp(1.0, .03, k), lerp(.62, 1.5, k)); st.bigTag.rotation.set(-PI/2*k, 0, -.09); st.bigTag.scale.setScalar(1);
     api.place(A, BX - 1.42, 0, 1);
-    if (f < 310) pose(A, 'guard', { face:'normal', sp:[0, -.2, 0] }); else if (f < F_TAP) pose(A, 'caneW'); else pose(A, 'caneH', { sp:[.08, .3, 0], face:'closed', bz:.04 });
-    if (f < F_TAP - 2) cam(BX - .75, 1.15, lerp(5.6, 5.4, seg(f, 300, F_TAP)), BX - .65, 1.02, 0, 24);          // 静かな横の絵
-    else if (f < 334) cam(BX - .95, 1.3, lerp(2.3, 2.1, seg(f, F_TAP - 2, 334)), BX - .5, 1.24, .25, 22, 0, shk(F_TAP, 4, .01));   // ステッキの先の寄り：コツン、ひびが走る
-    else cam(BX + .2, 1.05, lerp(7.6, 7.2, seg(f, 334, FIN)), BX + 1.1, 1.7, -20, 20);                           // 氷ごしに奥を見る：黒船の影
+    if (f < F_TAP - 8) pose(A, 'guard', { face:'normal', sp:[0, -.2, 0] }); else if (f < F_TAP) pose(A, 'caneW'); else pose(A, 'caneH', { sp:[.08, .3, 0], face:'closed', bz:.04 });
+    k = eio(seg(f, C6, C7 - 12));   // 引いた横の絵から、ステッキの先へ
+    cam(lerp(BX - .75, BX - .95, k), lerp(1.15, 1.3, k), lerp(5.6, 2.5, k), lerp(BX - .65, BX - .5, k), lerp(1.02, 1.24, k), .25*k, lerp(24, 22, k), 0, shk(F_TAP, 4, .01));
     tint = '#060a18'; ta = .42;
-    if (f >= F_TAP && f < F_TAP + 10) ui('kt', 'コツン', 'mid', 60, 30, { alpha:1 - (f - F_TAP)/10 });
-    if (f >= F_TAP + 2 && f < 334) ui('sr', '…失礼', 'line', 30, 24, {});
-    if (f >= 334) sunOn();
-    if (f >= 336){ shipAt(seg(f, 336, FIN)*8 - 50, 0, 2.2); ui('bo', 'ボォ〜〜', 'mid', 66 + hs(f, 3)*.6, 20 + hs(f, 4)*.6, { color:'#c8d2e6', scale:.9 + seg(f, 336, FIN)*.4 }); }
-    hit(302, null, 'slip'); hit(F_TAP, 'lt', null); hit(F_TAP + 8, null, 'cursor'); hit(338, null, 'alarm');
+    if (f < F_BIG + 44) ui('bg', '一括差押', 'big', 50, 17, { color:'#ff5a66', rot:-4, scale:1.2, alpha:1 - seg(f, F_BIG + 34, F_BIG + 44) });
+    if (f >= F_TAP && f < F_TAP + 40) ui('kt', 'コツン', 'mid', 62, 30, { alpha:1 - seg(f, F_TAP + 30, F_TAP + 40) });
+    if (f >= F_TAP + 2) ui('sr', '…失礼', 'line', 30, 24, {});
+    hit(C6 + 1, null, 'slip'); hit(F_TAP, 'lt', null); hit(F_TAP + 8, null, 'cursor');
   }
   else {
-    /* ===== C5 決め：黒船が奥から突っこむ → 激突の止め → 粉砕 → 船体で場面転換 → 残骸にモザイク ===== */
-    var h = f - F_HIT, rel = f - (F_HIT + STOP);
+    /* ===== C7〜C10 決め：奥に黒船の影 → 突っこむ → 激突の止め → 粉砕 → 船体で場面転換 → 残骸にモザイク ===== */
+    var h = f - F_HIT, rel = f - F_FLY;
     if (f < F_AFTER){
       sunOn(); var slow = f >= F_SLOW && h < 0;
       for (i = 0; i < st.spikes.length; i++){ var s4 = st.spikes[i], u4 = s4.userData; s4.visible = s4.position.z < 0 ? Math.abs(s4.position.x - BX) > 1.7 : true; s4.scale.set(u4.w, u4.h, u4.w); s4.rotation.z = u4.tilt; }   // 船の通り道のトゲはどける
-      // まろきち：横へ飛びのいて、指さす「参る」
-      t = seg(f, FIN, FIN + 10); api.place(A, lerp(BX - 1.42, BX - 2.75, eo(t)), Math.sin(t*PI)*.5, 1);
-      if (t < 1) pose(A, 'air'); else pose(A, 'orderH', { face:'laugh' });
-      var sz = f < F_SLOW ? lerp(-46, ZHIT - 1.5, Math.pow(seg(f, FIN, F_SLOW), .62)) : f < F_HIT - 2 ? lerp(ZHIT - 1.5, ZHIT - .5, seg(f, F_SLOW, F_HIT - 2)) : h < 0 ? lerp(ZHIT - .5, ZHIT, (f - (F_HIT - 2))/2) : rel < 0 ? ZHIT + shk(F_HIT, STOP, .05, 3) : ZHIT + rel*2.3;
-      shipAt(sz, h < 0 && !slow ? Math.sin(f*.9)*.04 : 0, h < 0 ? 2.2*(1 - eo(seg(f, FIN, F_SLOW - 2))) : 0);
+      // まろきち：汽笛に振り向いて待つ → 横へ飛びのいて、指さす「参る」
+      t = seg(f, FIN, FIN + 12); api.place(A, lerp(BX - 1.42, BX - 2.75, eo(t)), Math.sin(t*PI)*.5, 1);
+      if (f < FIN) pose(A, 'guard', { face:'normal', sp:[0, -.2, 0] }); else if (t < 1) pose(A, 'air'); else pose(A, 'orderH', { face:'laugh' });
+      var sz = f < FIN ? lerp(-31, -28, seg(f, C7, FIN)) : f < F_SLOW ? lerp(-28, ZHIT - 1.5, Math.pow(seg(f, FIN, F_SLOW), .7)) : f < F_HIT - 2 ? lerp(ZHIT - 1.5, ZHIT - .5, seg(f, F_SLOW, F_HIT - 2)) : h < 0 ? lerp(ZHIT - .5, ZHIT, (f - (F_HIT - 2))/2) : rel < 0 ? ZHIT + shk(F_HIT, STOP, .05, 3) : ZHIT + rel*rel*.07;
+      shipAt(sz, h < 0 && !slow ? Math.sin(f*.35)*.04 : 0, h < 0 ? 2.2*(1 - eo(seg(f, FIN, F_SLOW - 2))) : 0);
       if (rel < 0){   // 激突の前と、止めの間：氷の中の相手。止めでは受け側を大きく震わせる（大→小）
         var bx = h >= 0 ? shk(F_HIT, STOP, .2, 1) : 0, by = h >= 0 ? shk(F_HIT, STOP, .1, 2) : 0;
         api.place(B, BX + bx, Math.max(0, by), -1); pose(B, 'hitH', h >= 0 ? { sp:[-.75, .5, .25], hd:[-.6, .4, .2], nA:[.9, 0, 1.2, -.3], fA:[.6, 0, 1.4, -.4] } : null);
-        nTag = 20; iceAt(BX, 0, bx, 1, h >= 0); tagsOn(BX, 0, bx);
+        nTag = 20; iceAt(BX, 0, bx, 1, 0, f >= F_SLOW); tagsOn(BX, 0, bx);
         if (h >= 0){ st.ice.rotation.z = -.05; }
       } else {       // 粉砕：氷のかけらと札が飛び散り、相手は手前へ吹っ飛ぶ
         B.obj.visible = rel < 10; var bt = rel/60; api.place(B, BX + rel*.05, 1.0 + rel*.16, -1, 1, rel*.42); B.obj.rotation.z = -rel*.9; pose(B, 'fall');
@@ -329,29 +315,25 @@ function draw(api, st, f, A, B, o){
         for (i = 0; i < 20; i++){ var tg = st.tags[i], a2 = hs(i, 31)*PI*2, p2 = tagSpot(i); tg.visible = true; tg.scale.setScalar(1.2);
           tg.position.set(BX + p2[0] + Math.cos(a2)*(2 + hs(i, 32)*3)*bt, p2[1] + (3 + hs(i, 33)*5)*bt - 9*bt*bt, .43 + (1 + hs(i, 34)*7)*bt); tg.rotation.set(rel*(.2 + hs(i, 35)*.5), rel*.3, p2[2] + rel*.2); }
       }
-      // ヒットマーク：止めの間も回して広げる
-      if (h >= 0 && rel < 6){ st.burst.visible = true; st.burst.position.set(BX + (h < 7 ? .5 : .12), h < 7 ? 1.2 : h < 14 ? 1.72 : H + .35, h < 7 ? -.75 : .5); bill(st.burst); st.burst.rotateZ(h*.33); st.burst.scale.setScalar((h < 3 ? lerp(.2, .52, h/3) : .52 + h*.006)*(h >= 14 && rel < 0 ? .55 : 1)*(rel > 0 ? 1 - rel/6 : 1)); }
+      // ヒットマーク：止めの間も回して広げる（真横から見て、船首と氷のあいだ）
+      if (h >= 0 && rel < 6){ st.burst.visible = true; st.burst.position.set(BX + .5, 1.2, rel < 0 ? -.75 : .5); bill(st.burst); st.burst.rotateZ(h*.33); st.burst.scale.setScalar((h < 3 ? lerp(.2, .52, h/3) : .52 + h*.006)*(rel > 0 ? 1 - rel/6 : 1)); }
       // 煙突の煙
       for (i = 0; i < st.smoke.length; i++){ var sm = st.smoke[i], age = ((f*.9 + i*5) % 30)/30; sm.visible = h < 0 || rel >= 0; sm.position.set(st.ship.position.x + Math.sin(i*2.1)*.2, 2.6*SHIP + age*1.6, sz - .35*SHIP - age*lerp(3, 1, cl(h))); sm.scale.setScalar(.7 + age*2.2); }
-      // カメラ：低い位置から見上げる。船が大きくなるほど揺れる。激突は縦→横
-      var rum = slow ? 0 : h < 0 ? seg(f, FIN, F_SLOW) : 0, tipZ = sz + 3.4*SHIP, cy = h < 0 ? (hs(f, 1) - .5)*.07*rum : shk(F_HIT, 11, .2) + (rel >= 0 ? shk(F_HIT + STOP, 10, .12) : 0), cx = h < 0 ? (hs(f, 2) - .5)*.03*rum : (h >= 9 ? shk(F_HIT + 9, 16, .17, 1) : 0);
-      k = h >= 0 ? eo(seg(h, 0, 4)) : 0;
-      var zp = h >= 0 ? 1 - eo(seg((h % 7), 0, 5))*1 : 0;   // 止めの間、カメラが変わるたびにグッと寄る
-      if (f < FIN + 8 || rel >= 0) cam(BX - .95 + k*.1, .55, 5.9 - rum*.6 + k*.8, BX - .3, lerp(1.3, 1.75, rum), -1.5, 34 - k*3, cx, cy);   // 正面のあおり（飛びのく／粉砕）
-      else if (f < FIN + 15) cam(BX - .35, H*.86, lerp(2.9, 2.6, seg(f, FIN + 8, FIN + 15)), BX - .02, H*.9, 0, 30, cx, cy);                // 凍った相手ごしに、船がぐんぐん大きくなる
-      else if (f >= F_SLOW + 9 && h < 0) cam(BX + 2.3 - seg(f, F_SLOW + 9, F_HIT)*.3, 1.5, (tipZ - .42)/2 + .7, BX - .05, 1.22, (tipZ - .42)/2, 19);   // スローモーション：船首の先が、おでこの札に届くまで
-      else if (h < 7) cam(BX + 7.5 - k*.6, 1.25, -1.2 + cx*2, BX, 1.35, -1.6 + cx*2, 30 - (h >= 0 ? 3 - zp*3 : 0), 0, cy);                  // 真横：船首が氷に届く → 激突の瞬間（横から見たシルエット）
-      else if (h < 14) cam(BX - .9, .5, 5.2, BX - .2, 1.5, -1.2, 30 + zp*3, cx, cy);                                                        // 正面のあおり
-      else cam(BX - .55 + cx, H*.8 + cy, 2.9, BX - .05, H*.72, 0, 27 + zp*3);                                                               // 氷の中の相手：ひびだらけ
-      if (h < 0 && f < FIN + 8) ui('mr', '幕末の志士、参る', 'mid', 30, 16, { color:'#ffe9a8', rot:-3, scale:lerp(1.8, 1, back(seg(f, FIN + 2, FIN + 9))) });
-      if (h >= 0 && rel < 3) ui('dn', 'ドォォン', 'big', 30 + shk(F_HIT, STOP, 2.5, 4), 24 + shk(F_HIT, STOP, 2, 5), { color:'#ffffff', rot:-7, scale:lerp(1.4, 2.6, eo(seg(h, 0, 5))) });
+      // カメラ：C7 足もとから見上げて、ゆっくり寄る（船が大きくなるほど揺れる）→ C8 真横（スローの間じわっと寄り、激突で一度だけグッと寄る。揺れは縦→横）→ C9 正面へ戻って粉砕
+      var rum = slow ? 0 : h < 0 ? seg(f, FIN, F_SLOW) : 0, cy = h < 0 ? (hs(f, 1) - .5)*.05*rum : shk(F_HIT, 11, .2) + (rel >= 0 ? shk(F_FLY, 10, .12) : 0), cx = h < 0 ? (hs(f, 2) - .5)*.02*rum : (h >= 9 ? shk(F_HIT + 9, 16, .17, 1) : 0);
+      if (f < F_SLOW){ k = seg(f, C7, FIN); cam(BX - .95, .55, 6.3 - k*.4 - rum*.6, BX - .3, lerp(1.3, 1.75, eio(rum)), -1.5, 34, cx, cy); }
+      else if (rel < 0){ k = seg(f, F_SLOW, F_HIT); var zp = h >= 0 ? 1 - eo(seg(h, 0, 6)) : 0; cam(BX + 8.3 - k*1.1, 1.25, -1.2 + cx*2, BX, 1.35, -1.6 + cx*2, 30 - zp*3, 0, cy); }
+      else cam(BX - .85, .55, 6.7, BX - .3, 1.3, -1.5, 31, cx, cy);
+      if (f >= C7 + 2 && f < FIN) ui('bo', 'ボォ〜〜', 'mid', 66, 20, { color:'#c8d2e6', scale:.9 + seg(f, C7, FIN)*.4 });
+      if (f >= FIN + 2 && f < FIN + 44) ui('mr', '幕末の志士、参る', 'mid', 72, 74, { color:'#ffe9a8', rot:-3, scale:lerp(1.8, 1, back(seg(f, FIN + 2, FIN + 9))), alpha:1 - seg(f, FIN + 36, FIN + 44) });
+      if (h >= 0) ui('dn', 'ドォォン', 'big', 30 + shk(F_HIT, STOP, 2.5, 4), 24 + shk(F_HIT, STOP, 2, 5), { color:'#ffffff', rot:-7, scale:lerp(1.4, 2.6, eo(seg(h, 0, 5))) });
       // 明暗を交互に（白一色で塗らない）
       if (h === 0){ tint = '#ffffff'; ta = .95; } else if (h === 1){ tint = '#0b1020'; ta = .75; } else if (h === 2){ tint = '#ffffff'; ta = .65; } else if (h === 3){ tint = '#0b1020'; ta = .5; } else if (h === 4){ tint = '#ffcf3a'; ta = .35; } else if (h === 5){ tint = '#0b1020'; ta = .22; }
-      else if (rel === 0){ tint = '#ffffff'; ta = .7; } else if (rel === 1){ tint = '#0b1a33'; ta = .4; } else if (slow){ tint = '#0b1a33'; ta = .34; } else if (h < 0){ tint = '#060a18'; ta = .3*(1 - seg(f, FIN, FIN + 8)); }
+      else if (rel === 0){ tint = '#ffffff'; ta = .7; } else if (rel === 1){ tint = '#0b1a33'; ta = .4; } else if (slow){ tint = '#0b1a33'; ta = .34; } else if (f < FIN){ tint = '#060a18'; ta = .38; } else if (h < 0){ tint = '#060a18'; ta = .38*(1 - seg(f, FIN, FIN + 12)); }
       // 船体が画面を横切る（場面転換）
       if (f >= F_WIPE){ st.wipe.visible = true; st.wipe.position.set(lerp(-5.2, 0, eo(seg(f, F_WIPE, F_AFTER - 1))), 0, 0); }
     } else {
-      /* 残骸の絵 */
+      /* C10 残骸の絵 */
       var q = f - F_AFTER;
       st.wipe.visible = q < 7; if (q < 7) st.wipe.position.set(lerp(0, 5.4, ei(q/7)), 0, 0);
       for (i = 0; i < st.spikes.length; i++){ var s5 = st.spikes[i], u5 = s5.userData; s5.visible = Math.abs(s5.position.x - BX) > 1.9; s5.scale.set(u5.w, u5.h*.8, u5.w); s5.rotation.z = u5.tilt; }
@@ -362,16 +344,16 @@ function draw(api, st, f, A, B, o){
         tg2.visible = true; tg2.scale.setScalar(1.2); tg2.position.set(gx + Math.sin(q*.17 + i)*.25*(1 - d), lerp(2.9, .03 + i*.004, d), .55 + hs(i, 42)*.9);
         tg2.rotation.set(d >= 1 ? -PI/2 : Math.sin(q*.2 + i)*.9, 0, (hs(i, 43) - .5)*1.2); }
       // まろきち：カメラを向いて、深く一礼
-      api.place(A, BX - 2.05, 0, 1); A.obj.rotation.y = .35; k = eo(seg(q, 8, 16)) - eo(seg(q, 44, 54));
+      api.place(A, BX - 2.05, 0, 1); A.obj.rotation.y = .35; k = eo(seg(q, 8, 18)) - eo(seg(q, 52, 64));
       pose(A, 'noriW', { sp:[.08 + k*.85, 0, 0], nk:[k*.25, 0, 0], hd:[k*.1, 0, 0], nA:[-.35, 0, .25, -1.9], fA:[.25, 0, .2, -.2], face: k > .5 ? 'closed' : 'laugh' });
-      cam(BX - .85, 1.1, lerp(5.9, 5.5, seg(q, 0, 76)), BX - .8, .82, 0, 26, 0, shk(F_AFTER, 8, .06));
-      if (q >= 8) ui('om', '監査上、お見せできません', 'line', 50, 12, { scale:lerp(1.5, 1.15, back(seg(q, 8, 14))) });
-      if (q >= 34) ui('dm', (o && o.name || '特別監査') + ' -' + (o && o.dmg || 400), 'big', 50, 84, { color:'#ffcf3a', rot:-3, scale:lerp(2.6, 1.15, back(seg(q, 34, 42))) });
-      if (q === 34){ tint = '#ffffff'; ta = .4; } else if (q === 35){ tint = '#0b1020'; ta = .25; }
+      cam(BX - .85, 1.1, lerp(5.9, 5.5, seg(q, 0, LEN - F_AFTER)), BX - .8, .82, 0, 26, 0, shk(F_AFTER, 8, .06));
+      if (q >= 6) ui('om', '監査上、お見せできません', 'line', 50, 12, { scale:lerp(1.5, 1.15, back(seg(q, 6, 12))) });
+      if (q >= 36) ui('dm', (o && o.name || '特別監査') + ' -' + (o && o.dmg || 400), 'big', 50, 84, { color:'#ffcf3a', rot:-3, scale:lerp(2.6, 1.15, back(seg(q, 36, 44))) });
+      if (q === 36){ tint = '#ffffff'; ta = .4; } else if (q === 37){ tint = '#0b1020'; ta = .25; }
     }
-    hit(FIN, null, 'alarm'); hit(FIN + 4, null, 'step_heavy'); hit(FIN + 12, null, 'step_heavy'); hit(FIN + 18, null, 'step_heavy');
-    hit(F_HIT, 'hv', 'explosion'); hit(F_HIT + STOP, 'hv', 'sword_clang'); hit(F_WIPE, null, 'harisen_swing');
-    hit(F_AFTER + 2, null, 'bounce'); hit(F_AFTER + 8, null, 'buzz'); hit(F_AFTER + 34, 'star', 'chime');
+    hit(C7 + 2, null, 'alarm'); hit(FIN, null, 'alarm'); hit(FIN + 6, null, 'step_heavy'); hit(FIN + 20, null, 'step_heavy'); hit(FIN + 34, null, 'step_heavy');
+    hit(F_HIT, 'hv', 'explosion'); hit(F_FLY, 'hv', 'sword_clang'); hit(F_WIPE, null, 'harisen_swing');
+    hit(F_AFTER + 2, null, 'bounce'); hit(F_AFTER + 8, null, 'buzz'); hit(F_AFTER + 36, 'star', 'chime');
   }
   api.tint(tint, ta);
   // 黒帯：始まりにスッと入り、最後の結果の文字の前に開く

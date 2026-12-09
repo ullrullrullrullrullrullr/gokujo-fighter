@@ -1,20 +1,20 @@
 /* seki の3本技「姫の乾杯」の演出（SUPER-CONTRACT.md の形で登録する）
  *
- * カット割り（60fps、全 510F ＝ 8.5 秒）
- *   0〜 40  カットイン「えらちぃ」… 顔のアップ。1F 目でポーズを飛ばす
- *  40〜110  つかみ … 一口飲んで「ひっく」。空からナイトが 1 人降ってきて、ひざまずく
- * 110〜270  3段のエスカレート …「ナイト〜！」の連呼で 2 → 4 → 8 人。相手を輪で囲む。カメラは呼ぶたびに引いて上がる
- * 270〜300  無音の溜め … 顔のアップ「しらんけど」
- * 300〜396  ピンボール … ナイトが順にタックル。間隔が 20F → 7F へ詰まる。せきは見もせず飲んでいる
- * 396〜418  決めの構え … 最後のナイトが相手を打ち上げ、せきの前へ落ちてくる。バッグを振りかぶる（無音）
- * 418〜438  決め「えいっ」… 20F の止め。受け側を大きく震わせ、縦 → 横の揺れ、明暗のフラッシュ
- * 438〜470  一番飛ぶ … 相手は空の星に。ナイトは拍手
- * 470〜510  「うれち」「姫の乾杯 −400」… ナイトが全員ひざまずく。おまけの「ひっく」
- * 短縮版は 0〜40F のカットイン → 396F 以降。
+ * カット割り（60fps、全 600F ＝ 10 秒、9 カット。等倍で見る前提。切り替えで見せず、1カットの中でカメラをゆっくり動かす）
+ *  1    0〜 40  カットイン「えらちぃ」… 顔のアップ。1F 目でポーズを飛ばし、じわっと寄る
+ *  2   40〜129  つかみ … 一口飲んで「ひっく」。カメラが引くと、空からナイトが 1 人降ってきて、ひざまずく。相手は「？」
+ *  3  129〜293  3段のエスカレート …「ナイト〜！」の連呼で 2 → 4 → 8 人。相手の側から、呼ぶたびに引いて上がるクレーン 1 本。最後に「ザッ」
+ *  4  293〜338  無音の溜め … 顔のアップ「しらんけど」
+ *  5  338〜422  ピンボール … ナイトが順にタックル。間隔が 17F → 5F へ詰まる。上からゆっくり下りる 1 本。せきは見もせず「ごくごく」
+ *  6  422〜470  決め … 相手がせきの前へ落ちてくる。バッグを振りかぶる（無音）→ 444「えいっ」20F の止め → 振り抜き
+ *  7  470〜516  一番飛ぶ … 引きの絵。相手は空の星に。ナイトは拍手
+ *  8  516〜600  「うれち」「姫の乾杯 −400」… ナイトが全員ひざまずく。おまけの「ひっく」
+ * 短縮版は 0〜40F のカットイン → 422F 以降。
  *
  * 桜井流：構えは瞬時に極端に（各カットの 1F 目でポーズを飛ばす）／やり過ぎてちょうどよい（バッグは 3 倍）／
- * ヒットの瞬間のポーズが一番目に残る（止めの 20F は bagH と hitH を見せ切る）／フォロースルーは時間を使い切る（bagF を 32F）／
+ * ヒットの瞬間のポーズが一番目に残る（止めの 20F は bagH と hitH を見せ切る）／フォロースルーは時間を使い切る／
  * 受け側を大きく・与えた側を小さく震わせる／揺れは最初強く収束、縦 → 横／ヒットマークは暗い縁つきのはっきりした形で、止めの間も動かす。
+ * 文字は 1 つ 40F 以上、同時に 2 つまで（例外：カットインの「えらちぃ」34F、止めの「えいっ」26F）。
  */
 (function(){
 'use strict';
@@ -22,13 +22,14 @@ var PI = Math.PI, NK = 8;
 
 /* 【調整値】時間はフレーム、距離は m。u は「せきから相手へ向かう向き」を＋にした横の位置 */
 var P = {
-  len:510, finishF:396, cutinEnd:40,
-  sipW:40, sipH:48, hicF:76,
-  land:[100, 130, 166, 172, 206, 211, 216, 221],   // ナイト i が着地するフレーム
-  call:[114, 152, 192],                           //「ナイト〜！」と呼ぶフレーム
-  snapF:244, readyF:256, hushF:270, pinF:300, ringF:404,
-  hitT:[300, 320, 338, 354, 368, 380, 389, 396],  // ピンボールの当たり（最後が打ち上げ＝finishF）
-  impactF:418, stopLen:20, flyF:438, starF:462, resultF:470, hic2F:496,   // 決めは finishF＋22F（KO の文字が出る＋20F の直後）
+  len:600, finishF:422, cutinEnd:40,
+  sipH:49, hicF:68, craneF:129,
+  land:[89, 153, 191, 197, 229, 234, 239, 244],   // ナイト i が着地するフレーム
+  call:[133, 173, 213],                           //「ナイト〜！」と呼ぶフレーム（文字は 40F ずつ）
+  snapF:253, readyF:277, hushF:293, pinF:338, ringF:422, gokuF:380,
+  hitT:[338, 355, 370, 383, 394, 404, 412, 417],  // ピンボールの当たり（最後が打ち上げ。5F 見せてから決めのカットへ）
+  impactF:444, stopLen:20, tailF:6, flyF:464, starF:490, resultF:516, hic2F:560,   // 決めは finishF＋22F（KO の文字が出る＋20F の直後）
+  textF:40,                                       // 文字を出しておく長さ
   uA:-2.3, uB:.9, R:1.75, zK:.8,                  // せきの位置、輪の中心（相手）、輪の半径、奥行きのつぶし
   uHit:-.95, yHit:1.2,                          // バッグが当たる位置（相手の体の中心）
   bagBig:3.0, bagUp:2.1, fallH:7
@@ -212,17 +213,16 @@ function draw(api, st, f, A, B, o){
 
   /* ====================================================== */
   if (f < P.cutinEnd){
-    /* ---- カットイン「えらちぃ」 ---- */
+    /* ---- 1 カットイン「えらちぃ」（1カット。じわっと寄る） ---- */
     B.obj.visible = false;
-    put(api, st, A, xA, 0, 0, d, 1, 0, 1 + .06*decay(f, 5, 8)); pose(api, A, f < 5 ? 'bijoW' : 'bijoH');
-    if (f < 14){ t = out(seg(f, 0, 14)); cam(api, st, [xA + lerp(1.2, .82, t), hA*.93, lerp(.9, .62, t)], [xA + .04, hA*.9, 0], 24); }
-    else { t = out(seg(f, 14, 40)); cam(api, st, [xA + lerp(1.75, 1.5, t), lerp(.7, .8, t), lerp(1.75, 1.5, t)], [xA + .1, hA*.78, 0], 34); }
+    put(api, st, A, xA, 0, 0, d, 1, 0, 1 + .06*decay(f, 3, 8)); pose(api, A, f < 3 ? 'bijoW' : 'bijoH');
+    t = out(seg(f, 0, P.cutinEnd)); cam(api, st, [xA + lerp(1.95, 1.5, t), lerp(.7, .8, t), lerp(1.95, 1.5, t)], [xA + .1, hA*.78, 0], 34);
     noBag = 1;
-    backdrop(api, st, f, '#8a2f66', '#ffd0e6', 2.4, 1.7, .012);
+    backdrop(api, st, f, '#8a2f66', '#ffd0e6', 2.4, 1.7, .006);
     for (i = 0; i < 6; i++){ var gm = st.glints[i], gt = ((f + i*7) % 22)/22; gm.visible = f > 4; gm.position.set(xA + d*(-.55 + api.hash(11, i)*1.3), hA*.55 + api.hash(12, i)*.8, -.3 + api.hash(13, i)*.5); bill(st, gm, f*.12 + i); gm.scale.setScalar(.13*Math.sin(gt*PI)); }
-    if (f >= 14){ k = back(seg(f, 14, 21)); ui(api, 's_line', 'えらちぃ', 'big', 27, 42, { color:'#ffe9a8', px:Math.round(74*k), rot:-7*d }); }
+    if (f >= 6){ k = back(seg(f, 6, 13)); ui(api, 's_line', 'えらちぃ', 'big', 27, 42, { color:'#ffe9a8', px:Math.round(74*k), rot:-7*d }); }
     if (api.cross(0)) api.sfx('cutin');
-    if (api.cross(14)){ api.sfx('chime'); api.hit('star'); }
+    if (api.cross(6)){ api.sfx('chime'); api.hit('star'); }
   }
   else if (f < P.hushF){
     /* ---- つかみ → ナイト 2 → 4 → 8 ---- */
@@ -250,26 +250,20 @@ function draw(api, st, f, A, B, o){
     for (i = 0; i < NK; i++){ knight(i); dust(i, P.land[i], X(slotU(i)), slotZ(i), 1 + i*.05); }
     var shy = 0; for (i = 0; i < NK; i++) shy += (.035 + i*.012)*decay(f, P.land[i], 9)*(api.hash(f, 20 + i) > .5 ? 1 : -1);
     shy += .09*decay(f, P.snapF, 10)*jit(api, f, 31);
-    // カメラ：カットごとに据え方を変える（手元のアップ → 横 → 空を見上げる → 地面すれすれ → あおり → クレーン → 真上 → 回り込み）
+    // カメラ：2 カットだけ。つかみ＝せきの手元から、ゆっくり引いて横の引きへ／エスカレート＝相手の側から、呼ぶたびに引いて上がるクレーン
     var cp, cg, cv;
-    if (f < 62){ t = out(seg(f, 40, 62)); cp = [xA + lerp(1.05, .88, t), hA*.98, lerp(1.05, .88, t)]; cg = [xA + .12, hA*.92, .05]; cv = 26; }
-    else if (f < 84){ t = seg(f, 62, 84); cp = [X(lerp(-1.05, -.8, t)), 1.15, 5.3]; cg = [X(lerp(-1.05, -.8, t)), 1.0, 0]; cv = 28; }
-    else if (f < 98){ t = seg(f, 84, 100); cp = [X(-.55), .2, 1.25]; cg = [X(-.85), Math.max(1.3, P.fallH*(1 - t*t) + .8), 0]; cv = 38; B.obj.visible = false; }   // 空を見上げる：降ってくるナイトを追う
-    else if (f < 112){ t = out(seg(f, 98, 112)); cp = [X(lerp(.95, .75, t)), .2, lerp(2.6, 2.3, t)]; cg = [X(-.95), .62, 0]; cv = 34; }
-    else if (f < 124){ t = out(seg(f, 112, 124)); cp = [xA + lerp(1.55, 1.3, t), .55, 1.6]; cg = [xA + .1, hA*.85, 0]; cv = 36; noBag = 1; }
-    else if (f < 150){ t = seg(f, 124, 150); cp = [X(lerp(.7, 1.1, t)), 1.1, 5.5]; cg = [X(lerp(.8, 1.1, t)), 1.0, 0]; cv = 30; }
-    else if (f < 162){ t = out(seg(f, 150, 162)); cp = [xA + lerp(1.25, 1.0, t), .4, 1.3]; cg = [xA + .1, hA*.9, 0]; cv = 40; noBag = 1; }
-    else if (f < 190){ t = api.ease(seg(f, 162, 190)); cp = [X(.9), lerp(1.1, 4.4, t), lerp(5.0, 5.6, t)]; cg = [X(.9), .8, 0]; cv = 32; }
-    else if (f < 202){ t = out(seg(f, 190, 202)); cp = [xA + lerp(.95, .75, t), .2, 1.15]; cg = [xA + .05, hA, 0]; cv = 46; noBag = 1; }
-    else if (f < 232){ t = seg(f, 202, 232); cp = [X(.9), lerp(8.4, 7.4, t), .9]; cg = [X(.9), 0, 0]; cv = 34; }
-    else { t = api.ease(seg(f, 232, P.hushF)); var oa = lerp(-1.0, 1.15, t), orr = lerp(3.9, 3.3, t); cp = [X(.9) + Math.sin(oa)*orr, lerp(1.5, 1.15, t), Math.cos(oa)*orr]; cg = [X(.9), 1.0, 0]; cv = 38; }
+    if (f < P.craneF){ t = api.ease(seg(f, 60, 98)); cp = mix3([xA + d*.75, hA*.92, 2.6], [X(-.7), 1.15, 6.3], t); cg = mix3([xA + d*.15, hA*.8, 0], [X(-.7), 1.0, 0], t); cv = 28; }
+    else {
+      t = .85*(api.ease(seg(f, P.call[0], P.call[0] + 30)) + api.ease(seg(f, P.call[1], P.call[1] + 30)) + api.ease(seg(f, P.call[2], P.call[2] + 34)))/3 + .15*seg(f, P.craneF, P.hushF);
+      cp = mix3([X(3.4), 1.3, 4.6], [X(2.6), 5.0, 6.6], t); cg = mix3([X(-.4), 1.0, 0], [X(.3), .4, 0], t); cv = 38;
+    }
     cam(api, st, cp, cg, cv, 0, shy);
-    // 文字
-    var q; if (f >= P.hicF && f < 84){ q = scr(st, xA + d*.35, hA + .25); ui(api, 's_hic', 'ひっく', 'mid', q[0], Math.max(16, q[1]), { color:'#ffb3d9', px:Math.round(34*back(seg(f, P.hicF, P.hicF + 7))), rot:8*d }); }
-    if (f >= 124 && f < P.land[1]){ q = scr(st, xB, hB + .3); ui(api, 's_q', '？', 'cue', q[0], Math.max(16, q[1]), { color:'#ffffff', px:44 }); }
+    // 文字（1 つ 40F、同時に 2 つまで）
+    var q; if (f >= P.hicF && f < P.hicF + P.textF){ q = scr(st, xA + d*.35, hA + .25); ui(api, 's_hic', 'ひっく', 'mid', q[0], Math.max(16, q[1]), { color:'#ffb3d9', px:Math.round(34*back(seg(f, P.hicF, P.hicF + 7))), rot:8*d }); }
+    if (f >= P.land[0] && f < P.craneF){ q = scr(st, xB, hB + .3); ui(api, 's_q', '？', 'cue', q[0], Math.max(16, q[1]), { color:'#ffffff', px:Math.round(44*back(seg(f, P.land[0], P.land[0] + 7))) }); }
     if (nCall){ var cf = P.call[nCall - 1], txt = ['ナイト〜！', 'ナイト〜！！', 'ナイト〜〜！！！'][nCall - 1];
-      if (f < cf + 10){ ui(api, 's_call', txt, 'big', [30, 33, 38][nCall - 1], 24, { color:'#ffe9a8', px:Math.round((38 + nCall*16)*back(seg(f, cf, cf + 8))), rot:-6*d }); }
-      if (nLand >= 2 && f >= 124){ var shown = nLand >= 8 ? 8 : nLand >= 4 ? 4 : 2, sf = P.land[shown - 1]; ui(api, 's_cnt', 'ナイト ×' + shown, 'cue', d > 0 ? 80 : 20, 22, { color:'#9fe3ff', px:Math.round((30 + shown*3)*(1 + .5*decay(f, sf, 8))) }); }
+      if (f < cf + P.textF){ ui(api, 's_call', txt, 'big', [30, 33, 38][nCall - 1], 24, { color:'#ffe9a8', px:Math.round((38 + nCall*16)*back(seg(f, cf, cf + 8))), rot:-6*d }); }
+      if (nLand >= 2){ var shown = nLand >= 8 ? 8 : nLand >= 4 ? 4 : 2, sf = P.land[shown - 1]; ui(api, 's_cnt', 'ナイト ×' + shown, 'cue', d > 0 ? 80 : 20, 22, { color:'#9fe3ff', px:Math.round((30 + shown*3)*(1 + .5*decay(f, sf, 8))) }); }
     }
     if (f >= P.snapF && f < P.hushF){ ui(api, 's_zat', 'ザッ', 'big', 50, 30, { color:'#ffffff', px:Math.round(70*(1 + .4*decay(f, P.snapF, 6))) }); }
     // 音
@@ -292,48 +286,43 @@ function draw(api, st, f, A, B, o){
     if (f >= P.hushF + 6){ ui(api, 's_shiran', 'しらんけど', 'line', d > 0 ? 66 : 34, 40, { px:30 }); }
   }
   else if (f < P.finishF){
-    /* ---- ピンボール ---- */
+    /* ---- 5 ピンボール（1カット。上から、ゆっくり下りながら寄る） ---- */
     var h = 0; for (i = 0; i < NK; i++) if (f >= P.hitT[i]) h = i;
     function Q(j){ var kI = SEQ[j], r = j === 0 ? 0 : .6; return [P.uB + Math.cos(ANG[kI])*P.R*r, 1.35 + (j % 2)*.3, Math.sin(ANG[kI])*P.R*P.zK*r]; }
     var q0 = Q(h), q1 = Q(Math.min(NK - 1, h + 1)), T0 = P.hitT[h], T1 = P.hitT[Math.min(NK - 1, h + 1)], stopN = h < 5 ? 3 : 2;
     var bt = seg(f, T0 + stopN, T1), bu = lerp(q0[0], q1[0], bt), bz = lerp(q0[2], q1[2], bt), byy = lerp(q0[1], q1[1], bt) + Math.sin(bt*PI)*.5;
+    if (h === NK - 1){ k = seg(f, T0 + stopN, P.finishF); bu -= k*.5; byy += k*1.2; }   // 最後の一発：打ち上がりはじめる
     var am = .09*decay(f, T0, stopN + 3);
     putC(api, st, B, X(bu) + jit(api, f, 1)*am, byy + jit(api, f, 2)*am, bz, d*(h % 2 ? 1 : -1), 1, (f < T0 + stopN ? T0 : f)*.55*(h % 2 ? 1 : -1), .8*sB); pose(api, B, (h % 2) ? 'fall' : 'hitH');
     put(api, st, A, xA, 0, 0, d, 1, -d*.08); pose(api, A, 'drinkH'); glass();   // 見もせず飲んでいる
     for (i = 0; i < NK; i++) knight(i);
     // 当たりの星
     for (i = 0; i <= h; i++){ var sp = st.sparks[i % 3], age = f - P.hitT[i]; if (age >= 0 && age < 7){ var qq = Q(i); sp.visible = true; sp.position.set(X(qq[0]), qq[1] - .25, qq[2] - .25); bill(st, sp, age*.4 + i); sp.scale.setScalar((.22 + out(age/7)*.38)*(1 + i*.05)); } }
-    // カメラ：上から。当たるたびに寄る。小さい揺れは縦だけ
-    t = seg(f, P.pinF, P.finishF); var sy = 0; for (i = 0; i <= h; i++) sy += (.03 + i*.012)*decay(f, P.hitT[i], 7)*(api.hash(f, 50 + i) > .5 ? 1 : -1);
-    var pp, pg, pv, ins = f >= 372 && f < 380;
-    if (f < 338){ t = seg(f, P.pinF, 338); pp = [X(.9), lerp(7.6, 6.6, t), 1.0]; pg = [X(.9), 0, 0]; pv = 34 - 3*decay(f, T0, 5); }
-    else if (f < 368){ t = seg(f, 338, 368); var pa = lerp(.9, -.3, t); pp = [X(.9) + Math.sin(pa)*3.4, .45, Math.cos(pa)*3.4]; pg = [X(.9), 1.35, 0]; pv = 46; }
-    else if (ins){ t = seg(f, 372, 380); pp = [xA + lerp(1.05, .95, t), hA*.95, 1.0]; pg = [xA + .1, hA*.9, .05]; pv = 26; sy = 0; }
-    else { pp = [X(bu) + .9, byy + .5, bz + 2.7]; pg = [X(bu), byy, bz]; pv = 40; }
-    cam(api, st, pp, pg, pv, 0, sy);
-    if (ins) ui(api, 's_goku', 'ごくごく', 'mid', 30, 40, { color:'#ffffff', px:30, rot:-6 });
+    // カメラ：真上に近いところから、輪とせきを入れたまま斜め上までゆっくり下りる。当たるたびに少しだけ寄る。小さい揺れは縦だけ
+    t = api.ease(seg(f, P.pinF, P.finishF)); var sy = 0; for (i = 0; i <= h; i++) sy += (.03 + i*.012)*decay(f, P.hitT[i], 7)*(api.hash(f, 50 + i) > .5 ? 1 : -1);
+    cam(api, st, [X(lerp(.6, -.2, t)), lerp(7.2, 3.4, t), lerp(2.4, 6.2, t)], [X(lerp(.7, .3, t)), lerp(.6, 1.1, t), 0], 36 - 2*decay(f, T0, 5), 0, sy);
+    if (f >= P.gokuF){ q = scr(st, xA + d*.15, hA + .45); ui(api, 's_goku', 'ごくごく', 'mid', q[0], Math.max(16, q[1]), { color:'#ffffff', px:Math.round(30*back(seg(f, P.gokuF, P.gokuF + 7))), rot:-6 }); }
     ui(api, 's_hit', (h + 1) + ' HIT', 'cue', d > 0 ? 80 : 20, 26, { color:'#ffe9a8', px:Math.round((34 + h*5)*(1 + .5*decay(f, T0, 6))), rot:-5 });
-    for (i = 0; i < NK - 1; i++) if (api.cross(P.hitT[i])){ api.hit(i < 5 ? 'md' : 'hv'); api.sfx('bounce'); }
+    for (i = 0; i < NK; i++) if (api.cross(P.hitT[i])){ api.hit(i < 5 ? 'md' : 'hv'); api.sfx('bounce'); }
   }
   else {
     /* ---- 決め ---- */
-    var IM = P.impactF, SE = IM + P.stopLen;
+    var IM = P.impactF, SE = IM + P.stopLen, CUT = SE + P.tailF;
     for (i = 0; i < NK; i++) knight(i);
     if (f < IM){
-      /* 打ち上げ → 落ちてくる。せきは 1F 目で振りかぶる */
+      /* 6 相手が落ちてくる。せきは 1F 目で振りかぶる。カメラはせきの横で、落ちてくるのに合わせてゆっくり下を向く */
       t = seg(f, P.finishF, IM); var te = 1 - Math.pow(1 - t, 2.4), q7u = P.uB + P.R*.6;
       var u = lerp(q7u, P.uHit, te), y = lerp(1.65, P.yHit, te) + Math.sin(te*PI)*2.4;
       putC(api, st, B, X(u), y, 0, -d, 1, -d*(P.finishF + (f - P.finishF)*(1 - t*.8))*.45, .8*sB); pose(api, B, 'fall');
       bagScale(1 + (P.bagUp - 1)*back(seg(f, P.finishF + 2, P.finishF + 14)));
       var kw = seg(f, IM - 10, IM);
       put(api, st, A, xA + jit(api, f, 5)*.012*kw, 0, 0, d, 1, -d*.1*kw, 1 - .06*kw); pose(api, A, 'swingW');
-      if (f < P.ringF) cam(api, st, [X(2.5), .25, 2.6], [X(lerp(1.9, u, .7)), lerp(1.4, y, .7), 0], 48, 0, .08*decay(f, P.finishF, 6)*jit(api, f, 6));
-      else { k = seg(f, P.ringF, IM); cam(api, st, [X(lerp(-1.9, -2.0, k)), lerp(.7, .6, k), lerp(3.3, 2.9, k)], [X(-1.55), lerp(1.9, 1.35, k), 0], 44); }
+      k = api.ease(t); cam(api, st, [X(lerp(-1.7, -2.0, k)), lerp(.8, .6, k), lerp(3.8, 2.9, k)], [X(-1.55), lerp(2.0, 1.35, k), 0], 44, 0, .06*decay(f, P.finishF, 6)*jit(api, f, 6));
       tint = '#12061a'; tintA = .4*seg(f, P.finishF + 8, IM - 2);
-      if (api.cross(P.finishF)){ api.hit('hv'); api.sfx('whistle_fall'); }
+      if (api.cross(P.finishF)) api.sfx('whistle_fall');
     }
     else if (f < SE){
-      /* 止め 20F「えいっ」 */
+      /* 止め 20F「えいっ」（同じカメラのまま） */
       var a2 = decay(f, IM, P.stopLen), amB = .13*a2, amA = .02*a2;
       putC(api, st, B, X(P.uHit) + jit(api, f, 1)*amB, P.yHit + jit(api, f, 2)*amB, 0, -d, 1, -d*.5, .8*sB); pose(api, B, 'hitH');
       bagScale(P.bagBig*(1 + .12*decay(f, IM, 6)));
@@ -344,38 +333,37 @@ function draw(api, st, f, A, B, o){
       st.bd.position.x += (hx - st.ct[0])*.6;
       var bg = st.big; bg.visible = true; bg.position.set(hx, hy, -.35); bill(st, bg, (f - IM)*.05); bg.scale.setScalar(1.75*back(seg(f, IM, IM + 4))*(1 + .05*Math.sin(f*1.7)));
       var wv = st.wave, w2 = st.wave2, wt = out(seg(f, IM, SE)); wv.visible = w2.visible = true; wv.position.set(hx, hy, -.3); w2.position.set(hx, hy, -.32); bill(st, wv); bill(st, w2); wv.scale.setScalar(.5 + wt*2.6); w2.scale.setScalar(.54 + wt*2.7);
-      ui(api, 's_ei', 'えいっ', 'big', 70, 20, { color:'#ffffff', px:Math.round(110*back(seg(f, IM, IM + 5))), rot:-10*d });
       if (api.cross(IM)){ api.hit('hv'); api.sfx('harisen'); api.flash(3); }
     }
     else if (f < P.resultF){
-      /* 一番飛ぶ：1F 目から遠い。せきは振り抜きを保つ */
+      /* 一番飛ぶ：1F 目から遠い。せきは振り抜きを保つ。振り抜きの頭 6F は同じカメラ、そのあと 7 の引きの絵 */
       t = seg(f, SE, P.starF); var tf = out(t), SX = 3.4, SY = 5.6, SZ = -5, fu = lerp(P.uHit, SX, tf), fy = lerp(P.yHit, SY, tf);
       if (f < P.starF){ putC(api, st, B, X(fu), fy, tf*SZ, d, lerp(1, .25, tf), -d*f*.9, .8*sB); pose(api, B, 'fall'); } else B.obj.visible = false;
       bagScale(lerp(P.bagBig, 1, seg(f, SE + 6, SE + 22)));
       put(api, st, A, xA, 0, 0, d, 1, d*.05); pose(api, A, 'swingF');
-      if (f < SE + 12){ k = seg(f, SE, SE + 12); cam(api, st, [X(lerp(-.7, .9, k)), 1.2, 6.2], [X(lerp(-.3, 1.5, k)), lerp(1.4, 2.7, k), 0], 34, 0, .05*decay(f, SE, 8)*jit(api, f, 4)); }
-      else { k = out(seg(f, SE + 12, P.resultF)); cam(api, st, [X(-.4), .7, 3.2], [X(lerp(2.4, SX*.92, k)), lerp(4.3, SY*.96, k), SZ*.85], 38); }
+      if (f < CUT) cam(api, st, [X(-2.0), .6, 2.9], [X(-1.55), 1.35, 0], 39 + 3*seg(f, SE, CUT), .05*decay(f, SE, 8)*jit(api, f, 4), 0);
+      else { k = api.ease(seg(f, CUT, P.resultF)); cam(api, st, [X(-1.2), .9, 6.6], [X(lerp(-.3, 1.1, k)), lerp(1.3, 2.9, k), 0], 42); }   // せきを左に残したまま、飛んでいく先へゆっくり見上げる
       if (f >= P.starF){ var sm = st.star; sm.visible = true; sm.position.set(X(SX), SY, SZ); bill(st, sm, (f - P.starF)*.2); sm.scale.setScalar(1.3*Math.sin(PI*seg(f, P.starF, P.resultF))*(1 + .2*Math.sin(f))); }
       for (i = 0; i < 3; i++){ var tr = st.sparks[i], tt2 = tf - i*.07; if (f < P.starF && tt2 > 0){ tr.visible = true; tr.position.set(X(lerp(P.uHit, SX, tt2)), lerp(P.yHit, SY, tt2), tt2*SZ - .1); bill(st, tr, f*.5 + i); tr.scale.setScalar(.34 - i*.08); } }
       if (api.cross(SE)) api.sfx('harisen_swing');
       if (api.cross(P.starF)){ api.hit('star'); api.sfx('stars'); }
     }
     else {
-      /* 「うれち」「姫の乾杯 −400」 */
+      /* 8 「うれち」「姫の乾杯 −400」（1カット。上からゆっくり下りて、せきへ寄る） */
       B.obj.visible = false;
       var hop = .13*Math.sin(PI*seg(f, P.hic2F, P.hic2F + 8));
-      put(api, st, A, xA, hop, 0, d, 1, 0, 1 + .07*decay(f, P.resultF + 4, 8)); pose(api, A, f < P.resultF + 4 ? 'toastW' : 'toast'); glass();
-      t = out(seg(f, P.resultF, P.len));
-      t = out(seg(f, P.resultF, P.resultF + 22)); k = seg(f, P.resultF + 22, P.len);
+      put(api, st, A, xA, hop, 0, d, 1, 0, 1 + .07*decay(f, P.resultF + 2, 8)); pose(api, A, f < P.resultF + 2 ? 'toastW' : 'toast'); glass();
+      t = out(seg(f, P.resultF, P.resultF + 50)); k = seg(f, P.resultF + 50, P.len);
       cam(api, st, [X(lerp(-.8, -1.6, t) - .1*k), lerp(3.6, 1.1, t), lerp(5.8, 4.1, t) - .25*k], [X(-1.45), 1.0, 0], 34);
       for (i = 0; i < 6; i++){ var g2 = st.glints[i], g3 = ((f + i*6) % 20)/20; g2.visible = true; g2.position.set(xA + d*(-.6 + api.hash(21, i)*1.2), .5 + api.hash(22, i)*1.4, .3); bill(st, g2, f*.1 + i); g2.scale.setScalar(.11*Math.sin(g3*PI)); }
-      if (f >= P.resultF + 4){ q = scr(st, xA + d*.1, hA + .32); ui(api, 's_ure', 'うれち', 'mid', q[0], q[1], { color:'#ffb3d9', px:Math.round(40*back(seg(f, P.resultF + 4, P.resultF + 11))), rot:-6*d }); }
-      if (f >= P.resultF + 10) ui(api, 's_res', (o && o.name || '姫の乾杯') + ' −' + (o && o.dmg || 400), 'big', 50, 84, { color:'#ffd54a', px:Math.round(58*back(seg(f, P.resultF + 10, P.resultF + 17))) });
+      if (f >= P.resultF + 2 && f < P.resultF + 2 + P.textF){ q = scr(st, xA + d*.1, hA + .32); ui(api, 's_ure', 'うれち', 'mid', q[0], q[1], { color:'#ffb3d9', px:Math.round(40*back(seg(f, P.resultF + 2, P.resultF + 9))), rot:-6*d }); }
+      if (f >= P.resultF + 8) ui(api, 's_res', (o && o.name || '姫の乾杯') + ' −' + (o && o.dmg || 400), 'big', 50, 84, { color:'#ffd54a', px:Math.round(58*back(seg(f, P.resultF + 8, P.resultF + 15))) });
       if (f >= P.hic2F){ q = scr(st, xA + d*.5, hA*.9); ui(api, 's_hic2', 'ひっく', 'mid', q[0], q[1], { color:'#ffffff', px:22, rot:10*d }); }
-      if (api.cross(P.resultF + 4)) api.sfx('chime');
-      if (api.cross(P.resultF + 10)) api.sfx('confirm');
+      if (api.cross(P.resultF + 2)) api.sfx('chime');
+      if (api.cross(P.resultF + 8)) api.sfx('confirm');
       if (api.cross(P.hic2F)) api.sfx('bounce');
     }
+    if (f >= IM && f < CUT) ui(api, 's_ei', 'えいっ', 'big', 70, 20, { color:'#ffffff', px:Math.round(110*back(seg(f, IM, IM + 5))), rot:-10*d });
   }
 
   /* バッグの大きさ：本物（近い手の小物）があれば太らせ、無ければ代わりのバッグを手に付ける */
@@ -400,7 +388,7 @@ function clear(api, st){
 (window.FIGHT_CINE = window.FIGHT_CINE || {}).seki = {
   name: '姫の乾杯',
   len: P.len,
-  shortLen: 40 + (P.len - P.finishF),   // カットイン 40F ＋ 決め 114F
+  shortLen: 40 + (P.len - P.finishF),   // カットイン 40F ＋ 決め 178F
   finishF: P.finishF,
   build: build, draw: draw, clear: clear,
   P: P

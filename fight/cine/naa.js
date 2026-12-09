@@ -1,36 +1,25 @@
 /* なー「加工800%」— 3本技の演出（SUPER-CONTRACT.md の形で登録する）
-   全 564F = 9.4 秒、23 カット（60fps）。draw は f だけから絶対値で決める（足し込まない）。音は api.cross で 1 回だけ。
-     0〜 12  ① スマホの手元へ一気に寄る（黒帯）
-    12〜 40  ② ウインクの顔アップ、カメラは顔を回り込む。14F でパシャ「当方加工までがお化粧なので」
-    40〜 60  ③ 屋上をあおりで見せる。加工スライダーが下から入る
-    60〜 70  ④ スライダーの手元：指先が 200% へ
-    70〜100  ⑤ 横から。体が弾けて 2 倍、カメラは遅れて引く「盛れた」
-   100〜108  ⑥ 手元：400% へ
-   108〜138  ⑦ 相手の足もとからのあおり。4 倍「超盛れた」
-   138〜156  ⑧ 手元：暗い中で指がためらい、震え、最後に振り切って 800%
-   156〜196  ⑨ クレーン：足もとから一気に引き上げて全身。8 倍「盛りすぎ」
-   196〜218  ⑩ 空の高さの顔アップ（回り込み）「WWWWWWWW」
-   218〜238  ⑪ 真上からの見おろし。豆粒の相手
-   238〜262  ⑫ 相手の寄り。空から指がおりてくる
-   262〜278  ⑬ つまんで「ひょい」。カメラは見上げながら追う
-   278〜312  ⑭ 見上げる引き。頭上へ掲げて「どっ」。空が暮れはじめる
-   312〜334  ⑮ 無音：指先でぶら下がる相手の寄り
-   334〜378  ⑯ 無音：月を背にした影絵。ゆっくり寄る（短縮版・飛ばしは 372 から）
-   378〜398  ⑰「せい！」止め 20F。画角を一撃で詰め、明暗のフラッシュ、相手は伸びて大きく震える
-   398〜422  ⑱ カメラを振り上げ、月へ一気に寄る。相手は点になる
-   422〜446  ⑲ 月の大写し。428F でキラッ、月にばんそうこう
-   446〜458  ⑳ 手元：0% へ戻す
-   458〜496  ㉑ 昼に戻る。しゅんと縮んで「美女です」（低い位置から回り込み）
-   496〜520  ㉒ 着地でクレーター（止め 8F、縦→横の揺れ）
-   520〜564  ㉓ 足だけ出ている相手と自撮り。写真の枠に「加工800% -400」
+   全 600F = 10 秒、9 カット（60fps・等倍で見る前提）。draw は f だけから絶対値で決める（足し込まない）。音は api.cross で 1 回だけ。
+   1 カットの中でカメラをゆっくり動かし、切り替えは少なく。
+     0〜 46  ① カットイン：スマホを構えた顔を回り込みながら寄る。6F でパシャ、ウインク「当方加工までがお化粧なので」
+    46〜138  ② 屋上をあおりで。加工スライダーが下から入り、指先が 200% → 400% へ。体が弾けて 2 倍・4 倍、
+             カメラは遅れて前へ出ながら見上げていく「盛れた」「超盛れた」
+   138〜184  ③ 手元：暗い中で指がためらい、震え、最後に振り切って 800%「…限界まで」
+   184〜240  ④ クレーン：足もとからゆっくり引き上げて全身。8 倍「盛りすぎ」「WWWWWWWW」
+   240〜304  ⑤ 豆粒の相手の寄り「ちっさ…」。空から指がおりてきて、つまんで「ひょい」。カメラは見上げながら追う
+   304〜386  ⑥ 見上げる引き。頭上へ掲げて「どっ」。そこから無音で、空が暮れ、月が上がって影絵になる「…え？」（溜め）
+   386〜482  ⑦ 決め（短縮版・飛ばしはここから）：力んで震え → 392「せい！」止め 20F（画角を一撃で詰め、明暗のフラッシュ、相手は伸びて大きく震える）
+             → 412 カメラを振り上げて月へ寄る → 442 月でキラッ、月にばんそうこう
+   482〜538  ⑧ 昼に戻る。スライダーが 0% に戻り、しゅんと縮んで「美女です」（低い位置から回り込み）
+   538〜600  ⑨ 着地でクレーター「ドゴォ」（止め 8F、縦→横の揺れ）→ そのまま寄って、足だけ出ている相手と自撮り。写真の枠に「加工800% -400」
    桜井流：構えは 1F で切り替える／ヒットの瞬間の形を止めで長く見せる／受けた側を大きく・与えた側を小さく震わせ、大→小に収束／
      揺れは縦→横で型を変え、カメラが遠いほど大きく／フラッシュは明暗交互／効果は暗い色を混ぜる／行き過ぎて少し戻す／
      決めの前は無音／音はアタック重視で段が上がるほど重く。 */
 (function(){
 var PI = Math.PI;
-var EST = 40, K1 = 60, G1 = 70, K2 = 100, G2 = 108, K3 = 138, G3 = 156, FACE = 196, POV = 218, FING = 238, PINCH = 262, DO = 278, UP = 282,
-    DANG = 312, SIL = 334, FIN = 372, THROW = 378, REL = 398, MOON = 422, MHIT = 428, BACK = 446, BIJO = 458, LAND = 496, SELF = 520, LEN = 564;
-var GROW = [G1, G2, G3], PUSH = [K1 + 4, K2 + 2, K3 + 13], SIZE = [1, 2, 4, 8], KNOB = [.12, .4, .68, .96], PCT = ['100%', '200%', '400%', '800%', '0%'];
+var SNAP = 6, EST = 46, K3 = 138, G3 = 184, FING = 240, PINCH = 264, DO = 304, UP = 308,
+    FIN = 386, THROW = 392, REL = 412, MOON = 436, MHIT = 442, BACK = 482, BIJO = 488, LAND = 538, SELF = 572, SHOT = 578, LEN = 600;
+var GROW = [64, 98, G3], PUSH = [58, 92, K3 + 38], SIZE = [1, 2, 4, 8], KNOB = [.12, .4, .68, .96], PCT = ['100%', '200%', '400%', '800%', '0%'];
 var BXS = [.8, 1.0, 1.3, 1.64], CX = 1.15;
 
 function sg(f, a, b){ return f <= a ? 0 : f >= b ? 1 : (f - a)/(b - a); }
@@ -158,34 +147,34 @@ function draw(api, st, f, A, B, o){
 
   /* ---- 音（通過した瞬間に 1 回）---- */
   if (api.cross(1)) api.sfx('cutin');
-  if (api.cross(14)){ api.sfx('camera_shutter'); api.flash(2); }
-  if (api.cross(44)) api.sfx('cursor');
+  if (api.cross(SNAP)){ api.sfx('camera_shutter'); api.flash(2); }
+  if (api.cross(EST + 4)) api.sfx('cursor');
   for (i = 0; i < 3; i++){
     if (i < 2 && api.cross(PUSH[i] - 3)) api.sfx('cursor');
     if (api.cross(PUSH[i] + 2)){ api.sfx('confirm'); if (i === 2) api.hit('md'); }
     if (api.cross(GROW[i])){ api.sfx('camera_shutter'); api.hit(i === 0 ? 'md' : 'hv'); api.flash(i + 1); }
     if (api.cross(GROW[i] + 5)) api.sfx(i === 2 ? 'explosion' : 'step_heavy');
   }
-  [1, 6, 9, 11].forEach(function(d){ if (api.cross(K3 + d)) api.sfx('cursor'); });     // ためらい：間がつまっていく
-  if (api.cross(FACE + 1)) api.sfx('laugh');
+  [2, 12, 20, 26, 31, 35].forEach(function(d){ if (api.cross(K3 + d)) api.sfx('cursor'); });     // ためらい：間がつまっていく
+  if (api.cross(G3 + 17)) api.sfx('laugh');
   if (api.cross(FING + 2)) api.sfx('whistle_fall');
   if (api.cross(PINCH)){ api.sfx('bounce'); api.hit('lt'); }
   if (api.cross(UP)){ api.sfx('step_heavy'); api.hit('md'); }
-  // 312〜378 は無音
+  // UP のあと THROW までは無音
   if (api.cross(THROW)){ api.sfx('harisen'); api.hit('hv'); api.sfx('explosion'); api.flash(4); }
   if (api.cross(REL + 1)) api.sfx('whistle_fall');
   if (api.cross(MHIT)){ api.sfx('stars'); api.hit('lt'); api.flash(1); }
-  if (api.cross(BACK + 4)) api.sfx('cancel');
+  if (api.cross(BACK + 2)) api.sfx('cancel');
   if (api.cross(BIJO)) api.sfx('slip');
   if (api.cross(BIJO + 9)) api.sfx('chime');
-  if (api.cross(BIJO + 16)) api.sfx('whistle_fall');
+  if (api.cross(LAND - 22)) api.sfx('whistle_fall');
   if (api.cross(LAND)){ api.sfx('explosion'); api.hit('hv'); api.flash(3); }
-  if (api.cross(SELF + 5)){ api.sfx('camera_shutter'); api.flash(1); }
-  if (api.cross(SELF + 9)) api.sfx('chime');
+  if (api.cross(SHOT)){ api.sfx('camera_shutter'); api.flash(1); }
+  if (api.cross(SHOT + 4)) api.sfx('chime');
 
   /* ---- 大きさ：スライダーを押すたびに段で伸びる。体は先に、カメラは遅れて ---- */
   var S = 1, Sc = 1, stage = 0, e = 0;
-  for (i = 0; i < 3; i++){ S += (SIZE[i + 1] - SIZE[i])*back(sg(f, GROW[i], GROW[i] + 9)); Sc += (SIZE[i + 1] - SIZE[i])*eo(sg(f, GROW[i] + 4, GROW[i] + 18)); if (f >= GROW[i]){ stage = i + 1; e = Math.sin(PI*sg(f, GROW[i], GROW[i] + 10))*.13; } }
+  for (i = 0; i < 3; i++){ S += (SIZE[i + 1] - SIZE[i])*back(sg(f, GROW[i], GROW[i] + 9)); Sc += (SIZE[i + 1] - SIZE[i])*eo(sg(f, GROW[i] + 4, GROW[i] + 30)); if (f >= GROW[i]){ stage = i + 1; e = Math.sin(PI*sg(f, GROW[i], GROW[i] + 10))*.13; } }
   if (f >= BIJO){ S = lerp(8, 1, eo(sg(f, BIJO, BIJO + 5))); e = -Math.sin(PI*sg(f, BIJO, BIJO + 9))*.2; }
   var ax = -.8 - (S - 1)*.35, bx = BXS[0], bhop = 0;
   for (i = 0; i < 3; i++){ k = sg(f, GROW[i], GROW[i] + 10); bx += (BXS[i + 1] - BXS[i])*eo(k); if (k > 0 && k < 1) bhop = Math.sin(k*PI)*(.16 + .1*i); }
@@ -197,11 +186,11 @@ function draw(api, st, f, A, B, o){
   for (i = 0; i < 3; i++){ kn += (KNOB[i + 1] - KNOB[i])*back(sg(f, PUSH[i], PUSH[i] + 5)); if (f >= PUSH[i] + 2) label = i + 1; }
   if (f >= K3 && f < PUSH[2]){ k = sg(f, K3 + 2, PUSH[2]); kn += -.07*eo(k) + (api.hash(f, 3) - .5)*.02*k; slShake = k*.6; }     // 引いて、震える
   if (f >= PUSH[2] && f < PUSH[2] + 18) slShake = 1 - sg(f, PUSH[2], PUSH[2] + 18);
-  if (f >= BACK + 3){ kn = lerp(KNOB[3], 0, eo(sg(f, BACK + 3, BACK + 7))); if (f >= BACK + 6) label = 4; }
+  if (f >= BACK + 1){ kn = lerp(KNOB[3], 0, eo(sg(f, BACK + 1, BACK + 5))); if (f >= BACK + 4) label = 4; }
   function slider(x, y, s){ st.knob.position.set(-.5 + kn, 0, 0); st.fill.scale.set(Math.max(.001, Math.min(kn, 1.02)), 1, 1);
     for (var j = 0; j < 5; j++) st.pct[j].visible = j === label; var pm = st.pct[label], pop = 1;
     for (j = 0; j < 3; j++) if (f >= PUSH[j] + 2 && f < PUSH[j] + 12) pop = 1 + (1 - sg(f, PUSH[j] + 2, PUSH[j] + 12))*(.5 + j*.4);
-    if (f >= BACK + 6 && f < BACK + 14) pop = 1 + (1 - sg(f, BACK + 6, BACK + 14))*.6;
+    if (f >= BACK + 4 && f < BACK + 12) pop = 1 + (1 - sg(f, BACK + 4, BACK + 12))*.6;
     pm.position.set(Math.max(-.44, Math.min(.5, -.5 + kn)), .125, 0); pm.scale.setScalar(pop*(label === 3 ? 1.25 : 1));
     scr(st.sl, x + (api.hash(f, 11) - .5)*.03*slShake, y + (api.hash(f, 12) - .5)*.05*slShake, s); }
   /* 手元のカット：色の地にスライダーを大きく。指先がつまみを押す */
@@ -218,222 +207,173 @@ function draw(api, st, f, A, B, o){
     bars(.11);
   }
 
-  /* ===== ① 0〜12：スマホの手元 ===== */
-  if (f < 12){
-    B.obj.visible = false;
-    who(A, 'kakoW', -.8, 0, 1, 1); if (A.phone) A.phone.visible = true; A.obj.rotation.y = .55;
-    k = sg(f, 0, 7); A.obj.scale.set(1 + k*.05, 1 - k*.06, 1);
-    A.obj.updateMatrixWorld(true); var pp = A.phone ? A.phone.getWorldPosition(st.v1) : hands(A);
-    var ppx = pp.x, ppy = pp.y, ppz = pp.z; t = lerp(2.4, 1, eo(sg(f, 0, 8)));
-    C(ppx + .42*t, ppy - .16, ppz + .85*t, ppx - .05, ppy + .03, ppz - .1, 26, -.1);
+  /* ===== ① 0〜46：カットイン。スマホを構えた顔を回り込みながら寄る。6F でパシャ ===== */
+  if (f < EST){
+    B.obj.visible = false; var snapd = f >= SNAP;
+    who(A, snapd ? 'kakoH' : 'kakoW', -.8, 0, 1, 1); if (A.phone) A.phone.visible = true; A.obj.rotation.y = .55;
+    if (snapd){ k = sg(f, SNAP, SNAP + 6); A.obj.scale.set(1.06 - back(k)*.06, .9 + back(k)*.1, 1); A.obj.rotation.z = -.06*back(k); }
+    else { k = sg(f, 0, SNAP); A.obj.scale.set(1 + k*.05, 1 - k*.06, 1); }
+    var hp = head(A), hx0 = hp.x, hy0 = hp.y; k = eo(sg(f, 0, EST)); var th = lerp(-.1, .5, k), rr = 2.6 - k*.65;
+    C(hx0 + Math.sin(th)*rr, hy0 - .02, Math.cos(th)*rr, hx0 + .02, hy0 + .02, 0, 28); quake(SNAP, 8, .03, 'v');
     st.bg.material.color.set('#ffc2dc'); behind(st.bg, 2.2, .3 + f*.004);
+    if (snapd) for (i = 0; i < 6; i++){ t = ((f + i*10) % 28)/28; var ta = i*1.047 + .5; scr(st.tw[i], Math.cos(ta)*(.62 + api.hash(i, 5)*.2), Math.sin(ta)*(.5 + api.hash(i, 6)*.2), .03 + Math.sin(t*PI)*.07*(.6 + api.hash(i, 2)*.8), f*.02 + i); }
+    if (snapd) api.ui('n_pasha', 'パシャ', 'cue', 74, 30 - back(sg(f, SNAP, SNAP + 6))*4, { rot:8, color:'#ffffff' });
+    if (f >= 4) api.ui('n_line', '当方加工までがお化粧なので', 'line', 50, 80, { scale:1.3 });
     bars(.12*eo(sg(f, 0, 5)));
   }
-  /* ===== ② 12〜40：ウインク。顔を回り込む ===== */
-  else if (f < EST){
-    B.obj.visible = false;
-    who(A, 'kakoH', -.8, 0, 1, 1); if (A.phone) A.phone.visible = true; A.obj.rotation.y = .55;
-    k = sg(f, 12, 18); A.obj.scale.set(1.06 - back(k)*.06, .9 + back(k)*.1, 1); A.obj.rotation.z = -.06*back(k);
-    var hp = head(A), hx0 = hp.x, hy0 = hp.y; k = eo(sg(f, 12, 40)); var th = lerp(-.1, .5, k), rr = (2.25 - k*.3)*(1 + (1 - eo(sg(f, 12, 16)))*.35);
-    C(hx0 + Math.sin(th)*rr, hy0 - .02, Math.cos(th)*rr, hx0 + .02, hy0 + .02, 0, 28); quake(14, 8, .03, 'v');
-    st.bg.material.color.set('#ffc2dc'); behind(st.bg, 2.2, .3 + f*.004);
-    for (i = 0; i < 6; i++){ t = ((f + i*5) % 14)/14; var ta = i*1.047 + .5; scr(st.tw[i], Math.cos(ta)*(.62 + api.hash(i, 5)*.2), Math.sin(ta)*(.5 + api.hash(i, 6)*.2), .03 + Math.sin(t*PI)*.07*(.6 + api.hash(i, 2)*.8), f*.04 + i); }
-    if (f >= 14 && f < 32) api.ui('n_pasha', 'パシャ', 'cue', 74, 30 - back(sg(f, 14, 20))*4, { rot:8, color:'#ffffff' });
-    api.ui('n_line', '当方加工までがお化粧なので', 'line', 50, 80, { scale:1.3 });
-    bars(.12);
-  }
-  /* ===== ③ 40〜60：屋上をあおりで。スライダーが入る ===== */
-  else if (f < K1){
-    naa('kakoH'); opp('guard');
-    k = sg(f, EST, K1); C(2.7 - k*.3, .38, 4.5 - k*.35, -.2, 1.15, 0, 36, .06);
-    slider(0, lerp(-1.5, -.68, back(sg(f, 43, 53))), .5);
-    api.ui('n_line', '当方加工までがお化粧なので', 'line', 50, 20, { scale:1.1 });
-    api.ui('n_q', '？', 'cue', 72, 30, { rot:8 });
+  /* ===== ② 46〜138：屋上をあおりで。スライダーが入り、200% → 400%。カメラは遅れて前へ出ながら見上げる ===== */
+  else if (f < K3){
+    naa(stage === 0 ? 'kakoH' : stage === 1 ? 'bijoH' : 'wwwH'); opp(stage === 0 ? 'guard' : stage === 1 ? 'block' : 'hitH', stage*.02);
+    t = (Sc - 1)/3; k = sg(f, EST, K3);
+    C(lerp(2.7, 2.8, t) - k*.2, lerp(.38, .22, t), lerp(4.4, 2.9, t) - k*.15, lerp(-.2, -1.3, t), lerp(1.15, 2.9, t), 0, lerp(36, 50, t));
+    quake(GROW[0], 10, .05, 'v', 1.7); quake(GROW[1], 14, .06, 'v', 1.6); quake(GROW[1] + 6, 10, .03, 'h', 1.6);
+    if (stage) lines((1 - sg(f, GROW[stage - 1], GROW[stage - 1] + 9))*(.5 + stage*.1), '#ffffff');
+    // スライダー：押すときだけ少し大きくして、指先が下から入ってつまみを押す
+    var sly = lerp(-1.5, -.68, back(sg(f, EST + 2, EST + 12))), pulse = 0, ent = 1;
+    for (i = 0; i < 2; i++) if (f >= PUSH[i] - 7 && f < PUSH[i] + 14){ pulse = Math.sin(PI*sg(f, PUSH[i] - 7, PUSH[i] + 14)); ent = f < PUSH[i] ? 1 - eo(sg(f, PUSH[i] - 7, PUSH[i] - 1)) : eio(sg(f, PUSH[i] + 6, PUSH[i] + 13)); }
+    var sls = .5 + pulse*.12; slider(0, sly, sls);
+    if (ent < 1) scr(st.tip, (-.5 + kn)*sls + .012*sls + ent*.3, sly - .02*sls*asp - ent*.6, sls, .5);
+    if (f < EST + 40) api.ui('n_q', '？', 'cue', 74, 22, { rot:8 });
+    if (f >= GROW[0] && f < GROW[0] + 40) api.ui('n_more', '盛れた', 'cue', 30, 30 - back(sg(f, GROW[0], GROW[0] + 7))*5, { rot:6, color:'#ffffff' });
+    if (f >= GROW[1]) api.ui('n_more2', '超盛れた', 'cue', 68, 30 - back(sg(f, GROW[1], GROW[1] + 7))*5, { rot:-6, scale:1.25, color:'#ffffff' });
     bars(.1);
   }
-  else if (f < G1) insert(K1, 0);
-  /* ===== ⑤ 70〜100：2 倍（横から）===== */
-  else if (f < K2){
-    naa('bijoH'); opp('block', .02);
-    C(.3, .8 + .35*Sc, 3.6 + 2.2*Sc, -.2, .8*Sc + .1, 0, 30); quake(G1, 10, .05, 'v', 1.7);
-    lines((1 - sg(f, G1, G1 + 9))*.6, '#ffffff'); slider(0, -.68, .5); bars(.1);
-    api.ui('n_more', '盛れた', 'cue', 66, 30 - back(sg(f, G1, G1 + 7))*5, { rot:6, color:'#ffffff' });
-  }
-  else if (f < G2) insert(K2, 1);
-  /* ===== ⑦ 108〜138：4 倍（相手の足もとからのあおり）===== */
-  else if (f < K3){
-    naa('wwwH'); opp('hitH', .04);
-    k = sg(f, G2, K3); C(bx + 1.5 - k*.2, .22, 2.9, -1.3, .9 + .5*Sc, 0, 50, -.1); quake(G2, 14, .06, 'v', 1.6); quake(G2 + 6, 10, .03, 'h', 1.6);
-    lines((1 - sg(f, G2, G2 + 9))*.7, '#ffffff'); slider(0, -.68, .5); bars(.1);
-    api.ui('n_more', '超盛れた', 'cue', 30, 32 - back(sg(f, G2, G2 + 7))*5, { rot:-6, scale:1.25, color:'#ffffff' });
-  }
-  else if (f < G3){ insert(K3, 2); if (f < PUSH[2]) api.ui('n_lim', '…限界まで', 'line', 30, 26, { scale:1.2 }); }
-  /* ===== ⑨ 156〜196：8 倍（クレーンで引き上げる）===== */
-  else if (f < FACE){
-    naa(f < G3 + 3 ? 'wwwH' : 'winB'); opp(f < G3 + 22 ? 'hitH' : 'cblock', .05);
-    k = eio(sg(f, G3 + 2, G3 + 22)); t = sg(f, G3 + 22, FACE);
+  /* ===== ③ 138〜184：手元。ためらって、震えて、振り切って 800% ===== */
+  else if (f < G3){ insert(K3, 2); if (f >= K3 + 2 && f < K3 + 42) api.ui('n_lim', '…限界まで', 'line', 30, 26, { scale:1.2 }); }
+  /* ===== ④ 184〜240：8 倍（クレーンでゆっくり引き上げる）===== */
+  else if (f < FING){
+    naa(f < G3 + 3 ? 'wwwH' : f < G3 + 16 ? 'winB' : ((f - G3 - 16) >> 3) % 2 ? 'wwwW' : 'wwwH'); opp(f < G3 + 22 ? 'hitH' : 'cblock', .05);
+    k = eio(sg(f, G3 + 2, G3 + 36)); t = sg(f, G3 + 36, FING);
     C(lerp(2.4, 4.6, k) + t*.3, lerp(.35, 3.2, k) + t*.3, lerp(5.2, 30, k) + t*.8, lerp(ax, -1.6, k), lerp(2.6, 7.2, k), 0, lerp(42, 36, k));
     quake(G3, 20, .1, 'v', 1 + k*3); quake(G3 + 12, 14, .05, 'h', 1 + k*3);
     moonScr(.66, .62, .15, .55*sg(f, G3 + 14, G3 + 26));
     lines((1 - sg(f, G3, G3 + 12))*.8, '#ffffff'); slider(0, -.68, .5); bars(.1);
-    api.ui('n_more', '盛りすぎ', 'big', 68, 30 - back(sg(f, G3, G3 + 7))*5, { rot:-5, scale:1.5, color:'#ff3b3b' });
+    if (f < G3 + 40) api.ui('n_more', '盛りすぎ', 'big', 72, 36 - back(sg(f, G3, G3 + 7))*5, { rot:-5, scale:1.5, color:'#ff3b3b' });
+    if (f >= G3 + 16) api.ui('n_w', 'WWWWWWWW', 'big', 30, 22, { rot:-6, scale:1.3 - back(sg(f, G3 + 16, G3 + 23))*.2, color:'#ffffff' });
   }
-  /* ===== ⑩ 196〜218：空の高さの顔アップ ===== */
-  else if (f < POV){
-    naa(((f - FACE) >> 2) % 2 ? 'wwwW' : 'wwwH'); opp('cblock', .05);
-    var hq = head(A, 8), qx = hq.x, qy = hq.y, qz = hq.z; k = sg(f, FACE, POV); th = lerp(1.0, .62, eo(k));
-    C(ax + .6 + Math.sin(th)*10.5, 11.9 + k*.4, Math.cos(th)*10.5, lerp(ax + .3, qx, .5), lerp(11.7, qy, .5) + .2, qz*.5, 26, .08);
-    moonScr(.74, .5, .2, .55);
-    api.ui('n_w', 'WWWWWWWW', 'big', lerp(78, 30, k), 24 + ((f >> 1) % 2)*1.2, { rot:-6, scale:1.3, color:'#ffffff' });
-    bars(.1);
-  }
-  /* ===== ⑪ 218〜238：見おろし。豆粒の相手 ===== */
-  else if (f < FING){
-    naa('bijoH'); opp('cblock', .06);
-    k = sg(f, POV, FING); C(bx - 1.6, 10, 6.5, bx - .3, .3, 0, lerp(22, 16, eo(k)));
-    api.ui('n_b', 'ちっさ…', 'line', 34, 30, { scale:1.3 });
-    if (f >= POV + 6) api.ui('n_hii', 'ひぃ', 'cue', 66, 44, { scale:.7, rot:10 });
-    bars(.1);
-  }
-  /* ===== ⑫⑬ 238〜278：指がおりてくる → つまんで「ひょい」 ===== */
+  /* ===== ⑤ 240〜304：豆粒の相手。指がおりてくる → つまんで「ひょい」 ===== */
   else if (f < DO){
     naa('throwW');
-    var down = eo(sg(f, FING + 3, FING + 20)), pinch = f >= PINCH, liftK = sg(f, PINCH + 4, DO), lift = liftK*liftK*4.6;
+    var down = eo(sg(f, FING + 2, FING + 22)), pinch = f >= PINCH, liftK = sg(f, PINCH + 4, DO), lift = liftK*liftK*4.6;
     var fy = lerp(5.8, 1.36, down) + lift, open = pinch ? .05 : .3 - Math.sin(sg(f, PINCH - 4, PINCH)*PI)*.06;
     who(B, pinch ? 'air' : 'hitH', bx, pinch ? lift + .12 : 0, -1, 1);
     if (!pinch) B.obj.position.x += (api.hash(f, 4) - .5)*.05;
-    else { B.obj.rotation.z = Math.sin((f - PINCH)*.5)*.16; B.obj.scale.set(.94, 1.08, 1); }
+    else { B.obj.rotation.z = Math.sin((f - PINCH)*.3)*.16; B.obj.scale.set(.94, 1.08, 1); }
     put(st.fing, bx + .02, fy, 0); st.fingers[0].rotation.z = open; st.fingers[1].rotation.z = -open; st.fingers[0].position.x = -Math.sin(open)*2.6 - .15; st.fingers[1].position.x = Math.sin(open)*2.6 + .15;
     if (lift < 1.2){ put(st.shadow, bx, .02, 0); st.shadow.scale.setScalar(.4 + down*.9); st.shadow.material.opacity = .15 + down*.3; }
     k = eo(sg(f, PINCH + 6, DO));     // 持ち上がる相手を、遅れて見上げながら追う
     C(bx + .55 - down*.1, .8 - k*.3, 5.3 - down*.6, bx, 1.5 + lift*.55, 0, 32 + k*8, .05); quake(PINCH, 6, .04, 'v');
     veil('#1b2130', .12 + down*.16);
+    if (f < FING + 40) api.ui('n_b', 'ちっさ…', 'line', 34, 30, { scale:1.3 });
     if (pinch) api.ui('n_hyoi', 'ひょい', 'cue', 68, 36 - liftK*12, { rot:-8 });
-    else if (f >= FING + 6) api.ui('n_q2', '！？', 'cue', 66, 40);
     bars(.1);
   }
-  /* ===== ⑭ 278〜312：頭上へ掲げて「どっ」 ===== */
-  else if (f < DANG){
+  /* ===== ⑥ 304〜386：頭上へ掲げて「どっ」。そこから無音。空が暮れ、月が上がって影絵になる ===== */
+  else if (f < FIN){
     var up = f >= UP; naa(up ? 'throwH' : 'throwW');
     if (up){ k = sg(f, UP, UP + 8); A.obj.scale.set(S*(1.08 - back(k)*.08), S*(.86 + back(k)*.14), S); }
-    var h = hands(A); who(B, 'air', h.x + .1, h.y - .2, -1, 2.2, h.z); B.obj.rotation.z = Math.sin(f*.9)*.12; B.obj.position.x += (api.hash(f, 4) - .5)*.06;
-    k = sg(f, DO, DANG); C(3.2 - k*.5, .5, 19.5 - k*1.8, -2.0, 8.6, 0, 50, -.07); quake(UP, 12, .1, 'v', 3);
-    night(k*.32); moonScr(.64, .56, .17, .55 + k*.3);
-    if (up) api.ui('n_do', 'どっ', 'big', 28, 44 - back(sg(f, UP, UP + 7))*6, { scale:1.8, rot:-8 });
-    bars(.1);
+    if (f >= FIN - 10) A.obj.position.x += (api.hash(f, 2) - .5)*.07;                              // 力んで震える
+    var h = hands(A), wx = h.x, wy = h.y, wz = h.z;
+    who(B, 'air', wx + .1, wy - .2, -1, 2.2, wz); B.obj.rotation.z = Math.sin(f*.16)*.14; B.obj.position.x += (api.hash(f, 4) - .5)*.06*(1 - sg(f, UP, UP + 24));
+    k = eio(sg(f, DO, FIN));
+    C(lerp(3.2, 1.4, k), lerp(.5, .6, k), lerp(19.5, 20.5, k), lerp(-2.0, -2.7, k), lerp(8.6, 10.9, k), 0, lerp(50, 44, k)); quake(UP, 12, .1, 'v', 3);
+    night(eo(sg(f, DO, DO + 56))*.9);
+    var km = eio(sg(f, DO + 16, DO + 60));                                                         // 月：空の隅から、掲げた手の真うしろへ
+    st.v3.set(wx + .1 - cam[0], wy + 1.4 - cam[1], wz - cam[2]).normalize().multiplyScalar(120).add(st.v5.set(cam[0], cam[1], cam[2]));
+    ray(.64, .56, 120, st.v4); st.v4.lerp(st.v3, km); moonAt(st.v4, lerp(.17, .52, km), lerp(.55, 1, km));
+    if (up && f < UP + 40) api.ui('n_do', 'どっ', 'big', 28, 44 - back(sg(f, UP, UP + 7))*6, { scale:1.8, rot:-8 });
+    if (f >= UP + 38) api.ui('n_e', '…え？', 'line', 64, 34, { scale:1.2 });
+    bars(lerp(.1, .14, k));
   }
-  /* ===== ⑮ 312〜334：無音。ぶら下がる相手の寄り ===== */
-  else if (f < SIL){
-    naa('throwH'); var h2 = hands(A), ux = h2.x, uy = h2.y, uz = h2.z;
-    who(B, 'air', ux + .1, uy - .2, -1, 1, uz); B.obj.rotation.z = Math.sin((f - DANG)*.16)*.14;
-    k = sg(f, DANG, SIL); C(ux + 2.6 - k*.5, uy + .5, uz + 5.6 - k*1.2, ux + .1, uy + .62, uz, 24, .1);
-    t = ((f - DANG) % 16)/16; put(st.sweat, ux + .42, uy + 1.3 - t*t*.6, uz + .3); st.sweat.scale.set(1, 1.5, 1);
-    night(.36 + k*.1);
-    if (f >= DANG + 6) api.ui('n_e', '…え？', 'line', 64, 34, { scale:1.2 });
-    bars(.12);
-  }
-  /* ===== ⑯ 334〜378：無音。月を背にした影絵 ===== */
-  else if (f < THROW){
-    naa('throwH'); if (f >= FIN - 10) A.obj.position.x += (api.hash(f, 2) - .5)*.07;      // 力んで震える
-    var h3 = hands(A), wx = h3.x, wy = h3.y, wz = h3.z;
-    who(B, 'air', wx + .1, wy - .2, -1, 2.2, wz); B.obj.rotation.z = Math.sin((f - DANG)*.16)*.14;
-    k = sg(f, SIL, THROW); C(1.6 - k*.3, .6, 24 - k*4, -2.7, 10.6 + k*.4, 0, 44);
-    night(lerp(.5, .9, eo(sg(f, SIL, SIL + 18))));
-    st.v3.set(wx + .1 - cam[0], wy + 1.4 - cam[1], wz - cam[2]).normalize().multiplyScalar(120).add(st.v5.set(cam[0], cam[1], cam[2])); moonAt(st.v3, .5 + k*.04);
-    bars(.14);
-  }
-  /* ===== ⑰ 378〜398：「せい！」止め 20F ／ ⑱ 398〜422：月へ ===== */
+  /* ===== ⑦ 386〜482：決め。力んで震え →「せい！」止め 20F → カメラを振り上げて月へ → キラッ（カメラは同じ場所から動かさず、向きと画角だけ）===== */
   else if (f < MOON){
-    var rel = f >= REL, pt = f - THROW;
-    naa('throwF'); if (!rel) A.obj.position.x += (f % 2 ? .04 : -.04);                       // 与えた側は小さく
+    var pre = f < THROW, rel = f >= REL, pt = f - THROW;
+    naa(pre ? 'throwH' : 'throwF');
+    if (pre) A.obj.position.x += (api.hash(f, 2) - .5)*.07; else if (!rel) A.obj.position.x += (f % 2 ? .04 : -.04);      // 与えた側は小さく
     var h4 = hands(A), gx = h4.x, gy = h4.y, gz = h4.z;
     C(4.6, .8, 15.5, -1.2, 9.6, 0, 50); var mp = ray(.56, .5, 120, st.v3), mx = mp.x, my = mp.y, mz = mp.z;      // 月は「せい！」の画で決めた場所に固定
     var dH = Math.sqrt((gx - 4.6)*(gx - 4.6) + (gy - .8)*(gy - .8) + (gz - 15.5)*(gz - 15.5)), tp = ray(.56, .5, dH, st.v5);
     var dx = tp.x - gx, dy = tp.y - gy, dz = tp.z - gz, dl = Math.sqrt(dx*dx + dy*dy + dz*dz); dx /= dl; dy /= dl; dz /= dl;
     var ang = Math.atan2(dy, dx);
-    if (!rel){
+    if (pre){
+      who(B, 'air', gx + .1, gy - .2, -1, 2.2, gz); B.obj.rotation.z = Math.sin(f*.16)*.14;
+      night(.8);
+    } else if (!rel){
       var amp = .5*(1 - pt/20)*(1 - pt/20) + .08, off = 4 + pt*.05;                        // 受けた側は大きく震え、投げた向きへ伸びる
       who(B, 'fall', gx + dx*off + (f % 2 ? amp : -amp), gy + dy*off + (f % 2 ? -amp*.6 : amp*.6), -1, 1, gz + dz*off);
       B.obj.rotation.z = ang - PI/2; B.obj.scale.set(1.3, 4.6, 1.3);
       burst(gx + dx*1.2, gy + dy*1.2, gz + 1.5, sg(f, THROW, REL), 4.2, 5);
       put(st.trail2, gx, gy, gz); st.trail2.rotation.z = ang; st.trail2.scale.set(off + 1.2, .5, 1); st.trail2.material.opacity = .9;
       put(st.trail, gx, gy + .05, gz + .01); st.trail.rotation.z = ang; st.trail.scale.set(off + 1, .28, 1); st.trail.material.opacity = 1;
-      C(4.6, .8, 15.5, -1.2, 9.6, 0, 50 - 9*eo(sg(f, THROW, THROW + 3)) + sg(f, THROW + 3, REL)*2, .14);      // 画角を一撃で詰める
+      C(4.6, .8, 15.5, -1.2, 9.6, 0, 50 - 9*eo(sg(f, THROW, THROW + 3)) + sg(f, THROW + 3, REL)*2, .08);      // 画角を一撃で詰める
       quake(THROW, 10, .16, 'v', 4); quake(THROW + 10, 10, .12, 'h', 4);
       if (pt < 8) veil(['#ffffff', '#0b1030', '#ffffff', '#ff5fa8'][(pt >> 1) % 4], pt < 2 ? .85 : .7); else night(.5);
       lines(pt < 8 ? .9 : .5*(1 - sg(f, THROW + 8, REL)), (pt >> 1) % 2 ? '#ffffff' : '#1b2130', 1.2);
-      api.ui('n_sei', 'せい！', 'big', 27, 68, { scale:3.4 - back(sg(f, THROW, THROW + 6))*1.0, rot:-10, color:'#ff3b3b' });
     } else {
       var q = sg(f, REL, MOON), q2 = q*q, sx0 = gx + dx*5, sy0 = gy + dy*5, sz0 = gz + dz*5;
       var bxx = lerp(sx0, mx, q2*.93), byy = lerp(sy0, my, q2*.93), bzz = lerp(sz0, mz, q2*.93), bs = (1 + q2*1.5)*lerp(2.2, 1.5, q);
       who(B, 'fall', bxx, byy, -1, 1, bzz); B.obj.rotation.z = ang - PI/2 + (f - REL)*1.1; B.obj.scale.set(lerp(.6, 1, sg(q, 0, .3))*bs, lerp(2.1, 1, sg(q, 0, .3))*bs, bs);
       if (q < .5){ put(st.trail, gx, gy, gz); st.trail.rotation.z = ang; st.trail.scale.set(8*(1 - q*2) + .01, .3*(1 - q*2), 1); st.trail.material.opacity = 1 - q*2; }
-      var w = eo(sg(f, REL, REL + 7)), zf = eio(sg(f, REL + 3, MOON));                        // カメラを振り上げて、月へ一気に寄る
-      C(4.6, .8, 15.5, lerp(-1.2, mx, w), lerp(9.6, my, w), lerp(0, mz, w), lerp(43, 12, zf), .14*(1 - w));
+      var w = eo(sg(f, REL, REL + 9)), zf = eio(sg(f, REL + 3, MOON));                        // カメラを振り上げて、月へ寄る
+      C(4.6, .8, 15.5, lerp(-1.2, mx, w), lerp(9.6, my, w), lerp(0, mz, w), lerp(43, 12, zf), .08*(1 - w));
       night(.5); lines(.35*(1 - sg(f, REL, REL + 8)), '#ffffff', 1.3);
     }
+    if (!pre && f < THROW + 40) api.ui('n_sei', 'せい！', 'big', 27, 68, { scale:3.4 - back(sg(f, THROW, THROW + 6))*1.0, rot:-10, color:'#ff3b3b' });
     moonAt(st.v3.set(mx, my, mz), .19); st.moon.scale.setScalar(.19*2*Math.tan(25*PI/180)*120);     // 月の大きさは寄っても変えない
     bars(.1);
   }
-  /* ===== ⑲ 422〜446：月の大写し。キラッ ===== */
-  else if (f < BACK){
+  else if (f < BACK){                                                                               // ⑦ のつづき：月の大写し。キラッ
     A.obj.visible = false;
     C(4.6, .8, 15.5, -1.2, 9.6, 0, 50); var mq = ray(.56, .5, 120, st.v3), nx = mq.x, ny = mq.y, nz = mq.z, MS = .19*2*Math.tan(25*PI/180)*120;
-    k = sg(f, MOON, BACK); C(4.6, .8, 15.5, nx - MS*.12, ny + MS*.04, nz, 13 - k*1.2, -.05); quake(MHIT, 6, .5, 'v');
+    k = sg(f, MOON, BACK); t = eo(sg(f, MOON, MOON + 12)); C(4.6, .8, 15.5, nx - MS*.12*t, ny + MS*.04*t, nz, 12 - k*1.0); quake(MHIT, 6, .5, 'v');
     night(.6); var mo = moonAt(st.v3.set(nx, ny, nz), .19), hit2 = f >= MHIT; t = sg(f, MHIT, MHIT + 14);
     mo.scale.set(MS*(hit2 ? 1 + Math.sin(t*PI*3)*.12*(1 - t) : 1), MS*(hit2 ? 1 - Math.sin(t*PI*3)*.12*(1 - t) : 1), MS);
     var ix = nx + st.R.x*MS*-.085 + st.U.x*MS*.065, iy = ny + st.R.y*MS*-.085 + st.U.y*MS*.065, iz = nz + st.R.z*MS*-.085 + st.U.z*MS*.065;
     if (!hit2){ t = sg(f, MOON, MHIT); who(B, 'fall', ix - st.R.x*MS*.5*(1 - t) - st.U.x*MS*.3*(1 - t), iy - st.R.y*MS*.5*(1 - t) - st.U.y*MS*.3*(1 - t) - .8, -1, 2.2 - t, iz + 3); B.obj.rotation.z = f*1.3; }
-    else { B.obj.visible = false; t = sg(f, MHIT, BACK); put(st.star, ix, iy, iz + 4); st.star.scale.setScalar(Math.sin(Math.min(1, t*1.5)*PI)*MS*.34 + .01); faceCam(st.star, f*.08);
+    else { B.obj.visible = false; t = sg(f, MHIT, BACK); put(st.star, ix, iy, iz + 4); st.star.scale.setScalar(Math.sin(Math.min(1, t*1.5)*PI)*MS*.34 + .01); faceCam(st.star, f*.05);
       api.ui('n_kira', 'キラッ', 'cue', 66, 30 - back(sg(f, MHIT, MHIT + 6))*4, { color:'#ffffff', rot:6 }); }
     bars(.1);
   }
-  else if (f < BIJO){ A.obj.visible = false; B.obj.visible = false; insert(BACK, 3); }
-  /* ===== ㉑ 458〜496：昼に戻る。「美女です」 ===== */
+  /* ===== ⑧ 482〜538：昼に戻る。スライダーが 0% に戻り、しゅんと縮んで「美女です」 ===== */
   else if (f < LAND){
     var snap = f >= BIJO + 9; naa(snap ? 'bijoH' : 'bijoW'); A.obj.rotation.y = .5; B.obj.visible = false;
     if (snap){ k = sg(f, BIJO + 9, BIJO + 15); A.obj.scale.set(1.07 - back(k)*.07, .9 + back(k)*.1, 1); }
     for (i = 0; i < 6; i++){ t = (f - BIJO - 2 - i*.4)/10; if (t >= 0 && t < 1){ var pa = i*PI/3; put(st.puff[i], -.8 + Math.cos(pa)*t*1.3, 1.0 + Math.sin(pa)*t*1.1, .3); st.puff[i].scale.setScalar((1 - t)*2.2 + .01); } }
-    k = sg(f, BIJO, LAND); th = lerp(.75, .2, eo(k));
-    C(-.8 + Math.sin(th)*2.9, .75, Math.cos(th)*2.9, -.78, 1.08, 0, 32, -.06);
+    k = sg(f, BACK, LAND); th = lerp(.75, .2, eo(k));
+    C(-.8 + Math.sin(th)*2.9, .75, Math.cos(th)*2.9, -.78, 1.08, 0, 32, -.03);
     moonScr(.7, .56, .16, .6);
-    if (snap) for (i = 0; i < 6; i++){ t = ((f + i*5) % 14)/14; ta = i*1.047 + .5; scr(st.tw[i], Math.cos(ta)*(.66 + api.hash(i, 5)*.2), Math.sin(ta)*(.52 + api.hash(i, 6)*.2), .03 + Math.sin(t*PI)*.06*(.6 + api.hash(i, 2)*.8), f*.04 + i); }
+    if (snap) for (i = 0; i < 6; i++){ t = ((f + i*10) % 28)/28; ta = i*1.047 + .5; scr(st.tw[i], Math.cos(ta)*(.66 + api.hash(i, 5)*.2), Math.sin(ta)*(.52 + api.hash(i, 6)*.2), .03 + Math.sin(t*PI)*.06*(.6 + api.hash(i, 2)*.8), f*.02 + i); }
     veil('#1b2130', .3*sg(f, LAND - 9, LAND));                                              // 落ちてくる影がかぶる
-    if (f < BIJO + 14) api.ui('n_shu', 'しゅん', 'cue', 66, 40 - back(sg(f, BIJO, BIJO + 6))*4, { color:'#ffffff' });
+    if (f < BIJO + 9) slider(0, lerp(-.68, -1.5, eio(sg(f, BIJO + 2, BIJO + 9))), .5);         // 0% に戻して、下へ引っこむ
+    if (f >= BIJO && f < BIJO + 40) api.ui('n_shu', 'しゅん', 'cue', 66, 40 - back(sg(f, BIJO, BIJO + 6))*4, { color:'#ffffff' });
     if (snap) api.ui('n_bijo', '美女です', 'line', 50, 80, { scale:1.5 });
     bars(.1);
   }
-  /* ===== ㉒ 496〜520：着地でクレーター ／ ㉓ 520〜564：自撮り ===== */
+  /* ===== ⑨ 538〜600：着地でクレーター → そのまま寄って自撮り ===== */
   else {
-    var lt = f - LAND, stop = lt < 8, selfie = f >= SELF, shot = f >= SELF + 5;
+    var lt = f - LAND, stop = lt < 8, selfie = f >= SELF, shot = f >= SHOT;
     naa(selfie ? (shot ? 'kakoH' : 'kakoW') : 'bijoH', 1); B.obj.visible = true;
     if (selfie) A.obj.rotation.y = .25; else A.obj.rotation.y = .5;
     if (lt < 16){ k = sg(f, LAND + 2, LAND + 16); A.obj.position.y = Math.sin(k*PI)*.28; }           // 衝撃で、決めポーズのまま浮く
-    if (shot){ k = sg(f, SELF + 5, SELF + 11); A.obj.scale.set(1.06 - back(k)*.06, .92 + back(k)*.08, 1); }
+    if (shot){ k = sg(f, SHOT, SHOT + 6); A.obj.scale.set(1.06 - back(k)*.06, .92 + back(k)*.08, 1); }
     // 逆さに刺さって、足だけ出ている
-    who(B, ((lt/7 | 0) % 2 && lt > 10 && !shot) ? 'airUp' : 'air', CX, 0, -1, 1); B.obj.rotation.z = PI; B.obj.position.y = 1.02 + (stop ? (f % 2 ? .06 : -.06) : 0); B.obj.position.x += stop ? (f % 2 ? .1 : -.1)*(1 - lt/8) : 0;
+    who(B, ((lt/10 | 0) % 2 && lt > 10 && !shot) ? 'airUp' : 'air', CX, 0, -1, 1); B.obj.rotation.z = PI; B.obj.position.y = 1.02 + (stop ? (f % 2 ? .06 : -.06) : 0); B.obj.position.x += stop ? (f % 2 ? .1 : -.1)*(1 - lt/8) : 0;
     if (stop) B.obj.scale.set(1.3, .8, 1.3);
-    put(st.crater, CX, 0, 0); k = back(sg(f, LAND, LAND + 5)); st.crater.scale.set(k, 1, k);
+    put(st.crater, CX, 0, 0); k = back(sg(f, LAND, LAND + 5)); st.crater.scale.set(k + .001, 1, k + .001);
     for (i = 0; i < 10; i++){ t = lt - 1; var da = i*.63 + api.hash(i, 1), v = .05 + api.hash(i, 2)*.05, vy = .16 + api.hash(i, 3)*.1, yy = .1 + vy*t - .008*t*t; if (t >= 0 && yy > 0){ put(st.deb[i], CX + Math.cos(da)*(1 + v*t*8), yy, Math.sin(da)*(.6 + v*t*5)); st.deb[i].rotation.set(t*.3, t*.2 + i, t*.25); } }
     for (i = 0; i < 7; i++){ t = (lt - i*.5)/26; if (t >= 0 && t < 1){ var qa = i*.9; put(st.dust[i], CX + Math.cos(qa)*(.8 + eo(t)*1.6), .25 + eo(t)*(.5 + api.hash(i, 8)*.8), Math.sin(qa)*(.5 + eo(t)*.8)); st.dust[i].scale.setScalar((.5 + eo(t)*1.4)*(1 - t*t)); } }
     if (lt < 14){ t = lt/14; put(st.ring, CX, .05, 0); st.ring.scale.setScalar(.6 + eo(t)*3.6); st.ring.material.opacity = 1 - t; }
-    if (!selfie){
-      C(.35, 1.3, 5.9, .25, 1.0, 0, 28 - 6*(1 - eo(sg(f, LAND, LAND + 4))) - sg(f, LAND + 4, SELF)*.6);      // 着地の一撃で画角を詰める
-      burst(CX, .5, 1.2, sg(f, LAND, LAND + 14), 2.6, 9);
-      quake(LAND, 10, .2, 'v'); quake(LAND + 10, 10, .1, 'h');
-      if (lt < 6) veil(['#ffffff', '#1b2130', '#ffffff'][(lt >> 1) % 3], .6);
-      lines(.7*(1 - sg(f, LAND, LAND + 10)), (lt >> 1) % 2 ? '#1b2130' : '#ffffff');
-      if (lt < 22) api.ui('n_don', 'ドゴォ', 'big', 68, 60 - back(sg(f, LAND, LAND + 6))*6, { rot:8, scale:1.4, color:'#ff3b3b' });
-      if (lt >= 10) api.ui('n_name', '加工800% -' + (o && o.dmg || 400), 'big', 50, 22 - back(sg(f, LAND + 10, LAND + 17))*4, { rot:-3, scale:1.2 });
-      bars(.1);
-    } else {
-      k = sg(f, SELF, LEN); C(-1.25 + k*.06, 1.38, 3.3 - k*.1, .12, 1.0, 0, 32);
-      moonScr(.5, .5, .16, .6);
-      if (shot){ t = back(sg(f, SELF + 5, SELF + 12)); full(st.frame, 1.3 - t*.3, 1.3 - t*.3, 0, -.045 + (1 - t)*.1);
-        api.ui('n_name', '加工800% -' + (o && o.dmg || 400), 'big', 50, 86, { rot:2.5, scale:1.05 }); }
-      else { api.ui('n_name', '加工800% -' + (o && o.dmg || 400), 'big', 50, 18, { rot:-3, scale:1.2 }); bars(.1); }
-      if (shot && f < SELF + 26) api.ui('n_pasha2', 'パシャ', 'cue', 70, 30, { rot:8, color:'#ffffff' });
-    }
+    k = eio(sg(f, LAND + 12, SELF + 2));                                                          // 着地の一撃で画角を詰め、そのまま自撮りの位置へ寄っていく
+    C(lerp(.35, -1.25, k), lerp(1.3, 1.38, k), lerp(5.9, 3.3, k), lerp(.25, .12, k), 1.0, 0, lerp(28, 32, k) - 6*(1 - eo(sg(f, LAND, LAND + 4))));
+    moonScr(lerp(.7, .5, k), lerp(.56, .5, k), .16, .6);
+    burst(CX, .5, 1.2, sg(f, LAND, LAND + 14), 2.6, 9);
+    quake(LAND, 10, .2, 'v'); quake(LAND + 10, 10, .1, 'h');
+    if (lt < 6) veil(['#ffffff', '#1b2130', '#ffffff'][(lt >> 1) % 3], .6);
+    lines(.7*(1 - sg(f, LAND, LAND + 10)), (lt >> 1) % 2 ? '#1b2130' : '#ffffff');
+    if (lt < 40) api.ui('n_don', 'ドゴォ', 'big', 68, 60 - back(sg(f, LAND, LAND + 6))*6, { rot:8, scale:1.4, color:'#ff3b3b' });
+    if (shot){ t = back(sg(f, SHOT, SHOT + 7)); full(st.frame, 1.3 - t*.3, 1.3 - t*.3, 0, -.045 + (1 - t)*.1);
+      api.ui('n_name', '加工800% -' + (o && o.dmg || 400), 'big', 50, 86, { rot:2.5, scale:1.05 }); }
+    else { if (lt >= 10) api.ui('n_name', '加工800% -' + (o && o.dmg || 400), 'big', 50, 22 - back(sg(f, LAND + 10, LAND + 17))*4, { rot:-3, scale:1.2 }); bars(.1); }
   }
 
   // カメラを決めてから、画面に貼る物（スライダー・幕・黒帯・放射）を置く

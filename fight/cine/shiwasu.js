@@ -1,43 +1,32 @@
 /* shiwasu の3本技の演出「海外出張」（SUPER-CONTRACT.md の形で登録する）
-   全 560F = 9.3 秒、24 カット。黒帯つき。draw は f だけからすべてを決める。音は api.cross で 1 回だけ。
+   全 600F（等倍 60fps で 10 秒）、10 カット。1 カットは 45F 以上。黒帯つき。切り替えで見せず、1 カットの中でカメラをゆっくり動かす。
+   draw は f だけからすべてを決める。音は api.cross で 1 回だけ。
    ── カットイン ──
-     0〜 12  ① 手元の超アップ：耳に当てたスマホ「プルルル…」。黒帯がバンと入る
-    12〜 40  ② 顔のアップ（回り込みながら寄る）「あ、ちょっと来て〜」
+     0〜 45  ① 電話の顔アップ（すっと寄ってから、回り込みつつじわっと寄る）「プルルル…」「あ、ちょっと来て〜」
    ── つかみ ──
-    40〜 60  ③ 相手の足もと。床すれすれのカメラが横に付いて歩く「今行きます〜」
-    60〜 80  ④ しわすの肩ごし。相手が歩いて来る。手が上がる（構えは 1 フレーム）
-    80〜 92  ⑤ 手を振る顔のアップ「またね👋」
-    92〜112  ⑥ 横の 2 人。当たり（止め 6F ＋ ズームの一撃）→ 相手は水平に飛び、カメラが振られて空へ
+    45〜 93  ② しわすの肩ごし。相手が歩いて来る「今行きます〜」
+    93〜139  ③ 横の 2 人。手を振る「またね👋」→ 当たり（115、止め 6F ＋ ズームの一撃）→ 相手は水平に飛び、カメラが振られて空へ
    ── 世界一周 ──
-   112〜134  ⑦ 宇宙。地球がせり上がり、カメラが引く。相手が彗星のように入ってくる「✈ 海外出張」
-   134〜172  ⑧ Hello!（156）   相手の後ろから追うカメラ
-   172〜206  ⑨ Ciao!（192）    進む先で待ち構え、地表すれすれから見上げる
-   206〜236  ⑩ Bonjour!（224） 真上から。軌道が円に見える
-   236〜250  ⑪ 差し込み：屋上のしわす。スマホをシュッ「次は上海ね〜」
-   250〜288  ⑫ 你好！（270）   相手に寄ってから、地球ごと揺れる一撃で大きく引く
-   288〜322  ⑬ 大きく引く。点線が輪になって一周が完成「40,075 km」。相手は出発点へ落ちていく
-   ── 無音 ──
-   322〜346  ⑭ 床すれすれ。スーツケースを引いて帰ってくる相手（まだ普通の大きさに見える）
-   346〜384  ⑮ カメラがクレーンで上がると、しわすがそびえている。相手は縮んでいた「カワイイ〜❤」
+   139〜239  ④ 宇宙。地球がせり上がり、カメラは引いてから一定の速さでゆっくり回る。Hello!（169）→ Ciao!（201）→ Bonjour!（227）。当たるたびに一撃で寄る
+   239〜284  ⑤ 差し込み：屋上のしわす。スマホをシュッ「次は上海ね〜」
+   284〜352  ⑥ 你好！（300）　相手に寄ってから、地球ごと揺れる一撃で引き、そのまま正面へ回り込む。点線が輪になって一周が完成、相手は出発点へ落ちていく
+   ── 無音（352〜426 は音なし）──
+   352〜440  ⑦ 床すれすれ。スーツケースを引いて帰ってくる相手「…ただいま」→ クレーンで上がると、しわすがそびえている。相手は縮んでいた「カワイイ〜❤」
+                → そのままの絵で大きく振りかぶる（420、溜め）
    ── 決め ──
-   384〜400  ⑯ 相手の後ろ、床からのあおり。大きく振りかぶる（溜め）
-   400〜410  ⑰ スマホの角の超アップ、キラッ
-   410〜418  ⑱ 見上げる相手を真上から（影が落ちる）
-   418〜428  ⑲ コツン（418、極小の音）。ここから無音の止め 30F
-   428〜438  ⑳ 同じ絵に一段寄る          ← finishF（飛ばし・短縮版はここから）
-   438〜448  ㉑ 当たった所の超アップ。震えが育つ
-   448〜470  ㉒ 遅れて大衝撃（448 ＝ finishF + 20）。高い所からの引き。相手は釘のように床へ。縦揺れ → 横揺れ
-   470〜490  ㉓ 宇宙から見た地球。出発点がピカッ「※ 宇宙からも見えました」
-   490〜560  ㉔ あおりで余韻 → 引いて「またね👋」「出張おつかれ -400」
+   440〜510  ⑧ コツン（440、極小の音）。無音の止め 30F、じわっと寄り続ける　← finishF = 450（飛ばし・短縮版はここから）
+                → 遅れて大衝撃（470 ＝ finishF + 20）。カメラは弾かれて高い所からの引き。相手は釘のように床へ。縦揺れ → 横揺れ
+   510〜555  ⑨ 宇宙から見た地球。出発点がピカッ「※ 宇宙からも見えました」
+   555〜600  ⑩ 2 人の引き。「またね👋」「出張おつかれ -400」
    桜井流：構えは 1 フレームで切り替える／ヒットの瞬間の形をいちばん長く見せる（止め）／受けた側を大きく震わせ大→小／
      揺れは縦→横で型を変える／フラッシュは明暗交互／効果は暗い色を混ぜる／音はアタック重視、無音の溜めのあとに一番大きい音。 */
 (function(){
 var PI = Math.PI;
-var F_C2 = 12, F_WALK = 40, F_OTS = 60, F_WAVE = 80, F_HIT = 92, F_FLY = 98, F_SPACE = 112, F_HELLO = 134, F_CIAO = 172, F_BONJ = 206, F_INS = 236, F_NIHAO = 250, F_BACK = 288,
-    F_SIL = 322, F_REV = 346, F_WIND = 384, F_CU1 = 400, F_CU2 = 410, IMP = 418, FIN = 428, F_P3 = 438, BOOM = 448, F_ORB = 470, F_END = 490, F_NAME = 512, LEN = 560;
+var F_WALK = 45, F_SIDE = 93, F_HIT = 115, F_FLY = 121, F_SPACE = 139, F_INS = 239, F_NIHAO = 284,
+    F_SIL = 352, F_REV = 376, F_SEE = 392, F_WIND = 420, IMP = 440, FIN = 450, BOOM = 470, F_ORB = 510, F_END = 555, LEN = 600;   // カットの頭と、当たり・決めのフレーム
 var EY = 30, ER = 2, TILT = .35, PSI0 = -.9, OR = ER + .72, BS = .5;      // 地球の中心の高さ・半径・軌道の傾き／相手が飛ぶ高さと大きさ
-var HITF = [156, 192, 224, 270], HITP = [.18, .42, .66, .9];
-var SEG = [[112,134,-.08,.02],[134,156,.02,.18],[156,162,.18,.18],[162,172,.18,.25],[172,192,.3,.42],[192,198,.42,.42],[198,206,.42,.5],[206,224,.54,.66],[224,230,.66,.66],[230,250,.66,.76],[250,270,.78,.9],[270,280,.9,.9],[280,288,.9,.95],[288,322,.95,1.2]];   // 一周の進み（当たるたびに止まる）
+var HITF = [169, 201, 227, 300], HITP = [.18, .42, .66, .9];
+var SEG = [[139,155,-.08,.02],[155,169,.02,.18],[169,175,.18,.18],[175,201,.18,.42],[201,207,.42,.42],[207,227,.42,.66],[227,233,.66,.66],[233,239,.66,.7],[284,300,.78,.9],[300,306,.9,.9],[306,314,.9,1.0],[314,352,1.0,1.2]];   // 一周の進み（当たるたびに止まる。カットの中では飛ばない）
 var WORDS = [['Hello!', '#bfe6ff', .5], ['Ciao!', '#ffd1e3', .75], ['Bonjour!', '#ffe680', .8], ['你好！', '#ff9a9a', 1.1]];
 var WROT = [-.12, .1, -.08, .14], WLEN = [12, 22, 18, 16];
 function cl(x, a, b){ return x < a ? a : x > b ? b : x; }
@@ -172,166 +161,117 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
       }
       if (last < 6){ shx += (rnd(f, 5) - .5)*.05*n; shy += (rnd(f, 6) - .5)*.05*n; }
       // 文字：走った距離と、押されたスタンプ
-      api.ui('km', '✈ ' + comma(cl(Math.round(p*40075), 0, 40075)) + ' km', 'mid', 80, 17, { rot: -3, color: p >= 1 ? '#ffe14d' : '' });
-      for (j = 0; j < n; j++){ var sa = f - HITF[j]; api.ui('st' + j, WORDS[j][0], 'mid', 17 + j*19, 82, { color: WORDS[j][1], rot: [-9, 6, -5, 10][j], scale: sa < 6 ? 2.6 - sa*.23 : 1.2 + j*.1, size: j === 3 ? 'clamp(30px,5vw,56px)' : '' }); }
+      if (!full) api.ui('km', '✈ ' + comma(cl(Math.round(p*40075), 0, 40075)) + ' km', 'mid', 80, 17, { rot: -3, color: p >= 1 ? '#ffe14d' : '' });
+      for (j = 0; j < n; j++){ var sa = f - HITF[j]; api.ui('st' + j, WORDS[j][0], 'mid', [17, 36, 55, 80][j], 82, { color: WORDS[j][1], rot: [-9, 6, -5, 10][j], scale: sa < 6 ? 2.6 - sa*.23 : 1.2 + j*.1, size: j === 3 ? 'clamp(30px,5vw,56px)' : '' }); }
       orb(p, OR, st.v3);
       return { n: n, last: last };
     }
-    function chase(p, bk, D, up){ var ps = PSI0 + 2*PI*(p - bk); orb(p, OR, v); cam(D*Math.sin(ps), EY + up - Math.cos(ps)*.9, D*Math.cos(ps), v.x*.55, EY + (v.y - EY)*.55, v.z*.55, 38); }
+    function orbitCam(c, D, up, tv, tk, fv){ var ps = PSI0 + 2*PI*c; cam(D*Math.sin(ps), EY + up - Math.cos(ps)*.9, D*Math.cos(ps), tv.x*tk, EY + (tv.y - EY)*tk, tv.z*tk, fv); }   // 地球のまわりの c（周の位置）から見るカメラ
 
-    /* ============ ① 0〜12：手元の超アップ ============ */
-    if (f < F_C2){
-      api.place(A, AX, 0, 1); api.pose(A, P.call); phone(); B.obj.visible = false;
-      var h0 = jw(A, 'rHand'), e0 = eo(k(f, 0, 8));
-      cam(h0.x + 1.0 - .35*e0, h0.y + .12, 1.55 - .6*e0, h0.x + .02, h0.y + .02, 0, 24);
-      bdC = '#2a2350'; bdD = 1.4; radA = .35; radRot = f*.02;
-      bars = .1*eo(k(f, 0, 5)) + .3*(1 - eo(k(f, 0, 5)));                       // 黒帯が外からバンと閉じてくる
-      shx += (f % 4 < 2 ? 1 : -1)*.006;                                         // 呼び出しの震え
-      api.ui('prr', 'プルルル…', 'mid', 30 + (f % 4 < 2 ? .4 : -.4), 30, { rot: -8, color: '#bfe6ff' });
-    }
-    /* ============ ② 12〜40：顔のアップ ============ */
-    else if (f < F_WALK){
+    /* ============ ① 0〜45：カットイン。電話の顔アップ ============ */
+    if (f < F_WALK){
       api.place(A, AX, 0, 1); api.pose(A, P.call); phone(); B.obj.visible = false;
       A.obj.rotation.z = Math.sin(f*.18)*.025;
-      var h1 = jw(A, 'head'), hx = h1.x, hy = h1.y, sn = back(k(f, F_C2, F_C2 + 6)), dr = k(f, F_C2, F_WALK);
-      cam(hx + 1.9 - .55*sn - dr*.5, hy + .22 - dr*.1, 3.0 - 1.0*sn - dr*.3, hx + .3, hy + .06, 0, 26);    // 一気に寄ってから、回り込みつつじわっと寄る
-      bdC = '#b79cf2'; bdD = 1.5; radA = .5; radRot = f*.012;
-      if (f >= F_C2 + 2) api.ui('tel', 'あ、ちょっと来て〜', 'line', 66, 36, { scale: 2.2 - back(k(f, F_C2 + 2, F_C2 + 9))*.6, rot: -3 });
-      if (f < F_C2 + 2) api.tint('#ffffff', .5);
+      var h1 = jw(A, 'head'), hx = h1.x, hy = h1.y, sn = eo(k(f, 0, 10)), dr = k(f, 0, F_WALK);
+      cam(hx + 1.9 - .55*sn - dr*.4, hy + .22 - dr*.1, 3.0 - 1.0*sn - dr*.25, hx + .3, hy + .06, 0, 26);    // すっと寄ってから、回り込みつつじわっと寄る
+      bdC = '#b79cf2'; bdD = 1.5; radA = .5*k(f, 0, 6); radRot = f*.008;
+      bars = .1 + .2*(1 - eo(k(f, 0, 5)));                                      // 黒帯が外からバンと閉じてくる
+      if (f < 14) shx += (f % 4 < 2 ? 1 : -1)*.006;                             // 呼び出しの震え
+      api.ui('prr', 'プルルル…', 'mid', 15, 46, { rot: -8, color: '#bfe6ff', alpha: 1 - k(f, 34, 40) });
+      if (f >= 5) api.ui('tel', 'あ、ちょっと来て〜', 'line', 66, 36, { scale: 2.2 - back(k(f, 5, 12))*.6, rot: -3 });
     }
-    /* ============ ③ 40〜60：相手の足もと ============ */
-    else if (f < F_OTS){
-      var wx = lp(3.7, 2.5, k(f, F_WALK, F_OTS)), wb = Math.abs(Math.sin((f - 40)*.35));
-      api.place(A, AX, 0, 1); api.pose(A, P.call); phone();
-      api.place(B, wx, wb*.06, -1); api.pose(B, 'guard'); B.obj.rotation.z = Math.sin((f - 40)*.35)*.07;
-      cam(wx - .75, .14, 1.9, wx - .15, .42, 0, 36);
-      shy += (1 - wb)*(1 - wb)*.012;                                            // 足が着くたびに小さく縦に
-      api.ui('come', '今行きます〜', 'line', 62, 30, { rot: 3, scale: 1.3 });
+    /* ============ ② 45〜93：肩ごし。相手が歩いて来る ============ */
+    else if (f < F_SIDE){
+      var arrive = AX + .95, walk = f < F_SIDE - 4, wph = (f - F_WALK)*.35, wx = lp(3.7, arrive, sm(k(f, F_WALK, F_SIDE - 4)));
+      api.place(A, AX, 0, 1); api.pose(A, f < F_SIDE - 18 ? P.call : 'guard'); phone();
+      api.place(B, wx, walk ? Math.abs(Math.sin(wph))*.06 : 0, -1); api.pose(B, 'guard'); if (walk) B.obj.rotation.z = Math.sin(wph)*.07;
+      var d4 = sm(k(f, F_WALK, F_SIDE));
+      cam(AX - 1.35 + d4*.25, 1.62, 1.25 - d4*.12, .7, 1.1, 0, 36);
+      if (f >= F_WALK + 3) api.ui('come', '今行きます〜', 'line', 84, 32, { rot: 3, scale: 1.3 });
     }
-    /* ============ ④ 60〜80：肩ごし ============ */
-    else if (f < F_WAVE){
-      var arrive = AX + .95, wx2 = lp(2.5, arrive, sm(k(f, F_OTS, F_WAVE - 2))), walk = f < F_WAVE - 2, wb2 = Math.abs(Math.sin((f - 40)*.35));
-      api.place(A, AX, 0, 1); api.pose(A, f < 74 ? 'guard' : P.waveW); phone();
-      api.place(B, wx2, walk ? wb2*.06 : 0, -1); api.pose(B, 'guard'); if (walk) B.obj.rotation.z = Math.sin((f - 40)*.35)*.07;
-      var d4 = k(f, F_OTS, F_WAVE);
-      cam(AX - 1.35 + d4*.2, 1.62, 1.25 - d4*.1, .7, 1.1, 0, 36);
-    }
-    /* ============ ⑤ 80〜92：手を振る顔のアップ ============ */
-    else if (f < F_HIT){
-      api.place(A, AX, 0, 1); api.pose(A, 'byeH'); phone(); A.obj.rotation.z = Math.sin((f - 80)*.9)*.05; B.obj.visible = false;
-      var h5 = jw(A, 'head'), z5 = back(k(f, 80, 85));
-      cam(h5.x + 1.5 - .4*z5, h5.y + .2, 3.2 - 1.1*z5, h5.x + .25, h5.y + .16, 0, 28);
-      bdC = '#ffb3d1'; bdD = 1.5; radA = .7; radRot = f*.05;
-      api.ui('bye', 'またね👋', 'big', 66, 34, { scale: 2.2 - back(k(f, 80, 87))*1.0, rot: -5, size: 'clamp(44px,8vw,92px)' });
-    }
-    /* ============ ⑥ 92〜112：当たり → 水平に飛ぶ → カメラが振られて空へ ============ */
+    /* ============ ③ 93〜139：横の 2 人。手を振る → 当たり → 水平に飛ぶ → カメラが振られて空へ ============ */
     else if (f < F_SPACE){
-      var ar = AX + .95, stopF = f < F_FLY, fly = stopF ? 0 : f - F_FLY;
-      api.place(A, AX + .12, 0, 1); api.pose(A, 'byeH'); phone(); A.obj.rotation.z = -.14 + (stopF ? 0 : Math.sin(fly*.5)*.03*Math.exp(-fly/8));
-      if (stopF){ var ba = .14*(1 - (f - F_HIT)/8); api.place(B, ar + (rnd(f, 1) - .5)*2*ba, 0, -1); api.pose(B, 'hitH'); }
+      var ar = AX + .95, pre = f < F_HIT, stopF = !pre && f < F_FLY, fly = f < F_FLY ? 0 : f - F_FLY;
+      if (pre){ api.place(A, AX, 0, 1); api.pose(A, f < F_SIDE + 2 ? 'guard' : f < F_SIDE + 7 ? P.waveW : 'byeH'); if (f >= F_SIDE + 7) A.obj.rotation.z = Math.sin((f - F_SIDE)*.5)*.05; }   // 手が上がる（構えは 1 フレーム）
+      else { api.place(A, AX + .12, 0, 1); api.pose(A, 'byeH'); A.obj.rotation.z = -.14 + (stopF ? 0 : Math.sin(fly*.5)*.03*Math.exp(-fly/8)); }
+      phone();
+      if (pre){ api.place(B, ar, 0, -1); api.pose(B, 'guard'); }
+      else if (stopF){ var ba = .14*(1 - (f - F_HIT)/8); api.place(B, ar + (rnd(f, 1) - .5)*2*ba, 0, -1); api.pose(B, 'hitH'); }
       else {
         var fx = ar + fly*1.0, fy = .75 + fly*.07;
         api.place(B, fx, fy, -1); api.pose(B, 'fall'); B.obj.rotation.z = -fly*.9; B.obj.scale.set(1, 1, 1.5);
         for (i = 0; i < st.lines.length; i++) on(st.lines[i], fx - 1.1 - i*.25, fy + .5 + (i - 2.5)*.22, .1).scale.set(1.2 + rnd(i, 2)*1.6, 1, 1);
       }
-      if (f < F_HIT + 8){ var h6 = jw(B, 'head'); on(st.star, ar - .2, h6.y - .1, .4).scale.setScalar(.6 + (f - F_HIT)*.13); late.push(st.star); }
-      var zp = stopF ? 1 - (f - F_HIT)/6*.5 : 0, pan = eo(k(f, F_FLY, F_FLY + 9))*4.2, sky = Math.pow(k(f, F_FLY + 4, F_SPACE), 2);
-      cam(-.1 + pan*.55, 1.25, 5.6 - zp*1.5, -.1 + pan + zp*.3, 1.1 + sky*7, 0, 28);     // ズームの一撃 → ウィップパン
-      if (!stopF) stkA = Math.sin(k(f, F_FLY, F_FLY + 10)*PI)*.8;
+      if (!pre && f < F_HIT + 8){ var h6 = jw(B, 'head'); on(st.star, ar - .2, h6.y - .1, .4).scale.setScalar(.6 + (f - F_HIT)*.13); late.push(st.star); }
+      var zp = stopF ? 1 - (f - F_HIT)/6*.5 : 0, pan = eo(k(f, F_FLY, F_FLY + 9))*4.2, sky = Math.pow(k(f, F_FLY + 4, F_SPACE), 2), push = k(f, F_SIDE, F_HIT)*.3;
+      cam(-.1 + pan*.55, 1.25, 5.9 - push - zp*1.5, -.1 + pan + zp*.3, 1.1 + sky*7, 0, 28);     // じわっと寄る → ズームの一撃 → ウィップパン
+      if (!pre && !stopF) stkA = Math.sin(k(f, F_FLY, F_FLY + 10)*PI)*.8;
       if (stopF) shx += (rnd(f, 5) - .5)*.07;
-      if (f < F_HIT + 4) api.tint((f - F_HIT) < 2 ? '#ffffff' : '#1b2130', .4);
+      if (!pre && f < F_HIT + 4) api.tint((f - F_HIT) < 2 ? '#ffffff' : '#1b2130', .4);
       else if (f >= F_SPACE - 8) api.tint('#0b1030', k(f, F_SPACE - 8, F_SPACE));
-      api.ui('bye', 'またね👋', 'big', 34, 26, { rot: -5, size: 'clamp(44px,8vw,92px)', alpha: 1 - k(f, F_FLY + 4, F_FLY + 10) });
+      if (f >= F_SIDE + 2) api.ui('bye', 'またね👋', 'big', 32, 20, { rot: -5, size: 'clamp(44px,8vw,92px)', scale: 2.0 - back(k(f, F_SIDE + 2, F_SIDE + 9))*1.0, alpha: 1 - k(f, F_FLY + 8, F_FLY + 14) });
     }
-    /* ============ ⑦ 112〜134：宇宙。地球がせり上がる ============ */
-    else if (f < F_HELLO){
-      var p7 = prog(f), es7 = back(k(f, F_SPACE, F_SPACE + 12));
-      earthScene(p7, es7);
-      var pull = eo(k(f, F_SPACE, F_HELLO));
-      chase(.02, .085, lp(3.8, 7.2, pull), lp(-.4, 1.7, pull));                 // 地表すれすれから、上がりながら引く
-      if (f < F_SPACE + 6) api.tint('#0b1030', 1 - k(f, F_SPACE, F_SPACE + 6));
-      if (f >= F_SPACE + 2) ttlS = (2.2 - back(k(f, F_SPACE + 2, F_SPACE + 10))*1.2)*(1 - k(f, F_HELLO - 4, F_HELLO));
-    }
-    /* ============ ⑧ 134〜172：Hello!　後ろから追う ============ */
-    else if (f < F_CIAO){
-      var p8 = prog(f), r8 = earthScene(p8, 1), pu8 = r8.last < 8 ? (1 - r8.last/8)*.9 : 0;
-      chase(p8, .085, 6.9 - pu8, 1.7);
-    }
-    /* ============ ⑨ 172〜206：Ciao!　進む先の地表すれすれから見上げる ============ */
-    else if (f < F_BONJ){
-      var p9 = prog(f), r9 = earthScene(p9, 1), pu9 = r9.last < 8 ? (1 - r9.last/8) : 0, bx9 = st.v3.x, by9 = st.v3.y, bz9 = st.v3.z;
-      var ps9 = PSI0 + 2*PI*(p9 + .1), D9 = 6.0 - pu9*.9 - k(f, F_CIAO, F_BONJ)*.4;          // 相手の少し前から、こちらへ飛んでくるのを迎える
-      cam(D9*Math.sin(ps9), EY + .5 - Math.cos(ps9)*.9, D9*Math.cos(ps9), bx9*.6, EY + (by9 - EY)*.6, bz9*.6, 40);
-    }
-    /* ============ ⑩ 206〜236：Bonjour!　真上から ============ */
+    /* ============ ④ 139〜239：宇宙。地球がせり上がり、Hello! → Ciao! → Bonjour! ============ */
     else if (f < F_INS){
-      var p10 = prog(f), r10 = earthScene(p10, 1), pu10 = r10.last < 8 ? (1 - r10.last/8) : 0, d10 = 10.5 - k(f, F_BONJ, F_INS)*.8 - pu10*1.6, a10 = (f - F_BONJ)*.006;
-      cam(Math.sin(a10)*1.2, EY + d10*Math.cos(TILT), d10*Math.sin(TILT) + 1.0, st.v3.x*.3, EY, st.v3.z*.3, 36);
+      var p7 = prog(f), r7 = earthScene(p7, back(k(f, F_SPACE, F_SPACE + 12)));
+      var pull = eo(k(f, F_SPACE, F_SPACE + 18)), w7 = k(f, F_SPACE + 18, F_INS), pu7 = r7.last < 8 ? (1 - r7.last/8)*(.5 + r7.n*.15) : 0;
+      orbitCam(lp(-.1, .66, k(f, F_SPACE, F_INS)), lp(3.8, 7.4, pull) + w7*.6 - pu7, lp(-.4, 1.7, pull) + w7*.9, st.v3, .35, 38);   // 地表すれすれから上がりながら引き、あとは一定の速さで回る
+      if (f < F_SPACE + 6) api.tint('#0b1030', 1 - k(f, F_SPACE, F_SPACE + 6));
+      if (f >= F_SPACE + 2) ttlS = (2.2 - back(k(f, F_SPACE + 2, F_SPACE + 10))*1.2)*(1 - k(f, F_SPACE + 40, F_SPACE + 44));
     }
-    /* ============ ⑪ 236〜250：差し込み。屋上でスマホをシュッ ============ */
+    /* ============ ⑤ 239〜284：差し込み。屋上でスマホをシュッ ============ */
     else if (f < F_NIHAO){
-      api.place(A, AX, 0, 1); api.pose(A, f < 240 ? P.swipeA : P.swipeB); phone(); B.obj.visible = false;
-      var h11 = jw(A, 'rHand'), d11 = k(f, F_INS, F_NIHAO);
-      cam(h11.x + .95 - d11*.12, h11.y + .42, 1.7 - d11*.15, h11.x - .05, h11.y + .12, 0, 26);
-      bdC = '#bfe6ff'; bdD = 1.6; if (f >= 240){ stkA = (1 - k(f, 240, 247))*.6; }
+      var swp = f >= F_INS + 5;
+      api.place(A, AX, 0, 1); api.pose(A, swp ? P.swipeB : P.swipeA); phone(); B.obj.visible = false;
+      var h11 = jw(A, 'rHand'), d11 = sm(k(f, F_INS, F_NIHAO));
+      cam(h11.x + .95 - d11*.2, h11.y + .42, 1.7 - d11*.25, h11.x - .05, h11.y + .12, 0, 26);
+      bdC = '#bfe6ff'; bdD = 1.6; if (swp) stkA = (1 - k(f, F_INS + 5, F_INS + 13))*.6;
       api.ui('next', '次は上海ね〜', 'line', 68, 34, { scale: 2 - back(k(f, F_INS + 1, F_INS + 7))*.5, rot: 3 });
-      if (f >= 240 && f < 247) api.ui('shu', 'シュッ', 'mid', 34, 62, { rot: -10, color: '#1b2130', scale: 1.6 });
+      if (swp) api.ui('shu', 'シュッ', 'mid', 20, 48, { rot: -10, color: '#1b2130', scale: 1.6 - k(f, F_INS + 5, F_INS + 10)*.4 });
     }
-    /* ============ ⑫ 250〜288：你好！　寄ってから、地球ごと揺れる一撃で引く ============ */
-    else if (f < F_BACK){
-      var p12 = prog(f), hit12 = f >= HITF[3], out12 = hit12 ? eo(k(f, HITF[3], HITF[3] + 4)) : 0;
-      earthScene(p12, 1);
-      var ps12 = PSI0 + 2*PI*(p12 - .06), D12 = lp(lp(6.2, 5.0, k(f, F_NIHAO, HITF[3])), 9.6, out12), tk = lp(.8, .4, out12);
-      orb(p12, OR, v);
-      cam(D12*Math.sin(ps12), EY + 1.2 - Math.cos(ps12)*.9, D12*Math.cos(ps12), v.x*tk, EY + (v.y - EY)*tk, v.z*tk, 38);
-      if (!hit12 && f >= HITF[3] - 12){ shx += (rnd(f, 21) - .5)*.03; shy += (rnd(f, 22) - .5)*.03; }    // 地鳴り
-      if (hit12 && f < HITF[3] + 6) api.tint(((f - HITF[3]) >> 1) % 2 ? '#1b2130' : '#ffffff', .45);
-      if (hit12 && f < HITF[3] + 12) radA = .6*(1 - (f - HITF[3])/12);
-    }
-    /* ============ ⑬ 288〜322：大きく引く。一周が完成し、相手は出発点へ落ちていく ============ */
+    /* ============ ⑥ 284〜352：你好！　寄ってから、地球ごと揺れる一撃で引き、正面へ回り込む。一周が完成 ============ */
     else if (f < F_SIL){
-      var p13 = prog(f), fallk = k(f, 300, 318);
-      earthScene(Math.min(p13, 1.0), 1, 1);
-      orb(1.0, OR - fallk*.7, v); if (p13 >= 1){ api.place(B, v.x, v.y, -1, BS*(1 - fallk*.85), v.z); api.pose(B, 'fall'); B.obj.rotation.z = f*.5; }
-      var pl = eo(k(f, F_BACK, F_BACK + 14));
-      cam(lp(-3, -.6, pl), EY + lp(1.5, 2.6, pl), lp(8, 13.5, pl) - k(f, F_BACK + 14, F_SIL)*.6, 0, EY - .1, 0, 38);
-      if (f >= 296) lapS = 2.2 - back(k(f, 296, 303))*1.2;
-      if (f >= 316){ on(st.glint, v.x, v.y, v.z + .1).scale.setScalar(Math.sin(k(f, 316, 322)*PI)*1.2 + .2); late.push(st.glint); }
+      var H4 = HITF[3], p12 = prog(f), pc = Math.min(p12, 1), hit12 = f >= H4, out12 = hit12 ? eo(k(f, H4, H4 + 4)) : 0, sw = sm(k(f, H4 + 10, F_SIL - 4)), fallk = k(f, F_SIL - 24, F_SIL - 6);
+      earthScene(pc, 1, f >= H4 + 12);
+      orb(1.0, OR - fallk*.7, v); if (p12 >= 1){ api.place(B, v.x, v.y, -1, BS*(1 - fallk*.85), v.z); api.pose(B, 'fall'); B.obj.rotation.z = f*.5; }
+      if (f >= F_SIL - 6){ on(st.glint, v.x, v.y, v.z + .1).scale.setScalar(Math.sin(k(f, F_SIL - 6, F_SIL)*PI)*1.2 + .2); late.push(st.glint); }
+      var psc = lp(PSI0 + 2*PI*(pc - .06), PSI0 + 2*PI + .857, sw), D12 = lp(lp(lp(6.2, 5.0, k(f, F_NIHAO, H4)), 9.6, out12), 13.2, sw), tk = lp(lp(.8, .4, out12), 0, sw);
+      orb(pc, OR, v);
+      cam(D12*Math.sin(psc), EY + lp(1.2 - Math.cos(psc)*.9, 2.6, sw), D12*Math.cos(psc), v.x*tk, EY + (v.y - EY)*tk - .1*sw, v.z*tk, 38);
+      if (!hit12 && f >= H4 - 12){ shx += (rnd(f, 21) - .5)*.03; shy += (rnd(f, 22) - .5)*.03; }    // 地鳴り
+      if (hit12 && f < H4 + 6) api.tint(((f - H4) >> 1) % 2 ? '#1b2130' : '#ffffff', .45);
+      if (hit12 && f < H4 + 12) radA = .6*(1 - (f - H4)/12);
+      if (f >= H4 + 12) lapS = 2.2 - back(k(f, H4 + 12, H4 + 19))*1.2;
       if (f >= F_SIL - 4) api.tint('#ffffff', k(f, F_SIL - 4, F_SIL)*.9);
     }
-    /* ============ ⑭ 322〜346：無音。床すれすれ、帰ってくる相手 ============ */
-    else if (f < F_REV){
-      var bx14 = lp(-3.7, -2.5, k(f, F_SIL, F_REV)), wb14 = Math.abs(Math.sin(f*.5));
-      api.place(A, AX, 0, 1); api.pose(A, 'guard'); phone();
-      api.place(B, bx14, wb14*.03, 1, SC, .6); api.pose(B, 'guard'); B.obj.rotation.z = Math.sin(f*.5)*.1;
-      on(st.bag, bx14 - .2*S4, 0, .6).scale.setScalar(S4); st.bag.rotation.z = Math.sin(f*.5 + 1)*.08 - .1;
-      cam(bx14 + 1.3*SC, 1.0*SC, .6 + 5.0*SC, bx14 + .5*SC, .88*SC, .6, 28);
-      bars = .15;
-      if (f < F_SIL + 5) api.tint('#ffffff', .9*(1 - k(f, F_SIL, F_SIL + 5))); else api.tint('#1b2130', .16);
-      if (f >= F_SIL + 8) api.ui('tada', '…ただいま', 'line', 60, 34, { rot: 2 });
-    }
-    /* ============ ⑮ 346〜384：クレーンで上がる。しわすがそびえている ============ */
-    else if (f < F_WIND){
-      var wk = k(f, F_REV, 372), bx15 = lp(-2.5, BX, wk), turned = f >= 374, see = f >= 362, bz15 = lp(.6, 0, sm(k(f, 356, 374)));
-      api.place(A, AX, 0, 1); api.pose(A, see ? 'cuteH' : 'guard'); phone(); if (see) A.obj.scale.set(1, 1 + .05*(1 - k(f, 362, 368)), 1);
-      api.place(B, bx15, wk < 1 ? Math.abs(Math.sin(f*.5))*.03 : 0, turned ? -1 : 1, SC, bz15); api.pose(B, 'guard'); if (wk < 1) B.obj.rotation.z = Math.sin(f*.5)*.1;
-      on(st.bag, bx15 - (turned ? -.2 : .2)*S4, 0, bz15).scale.setScalar(S4); st.bag.rotation.z = wk < 1 ? Math.sin(f*.5 + 1)*.08 - .1 : 0;
-      var lo = sm(k(f, F_REV, 366)), dl = k(f, 366, F_WIND);
-      cam(lp(-2.5 + 1.3*SC, -.1, lo), lp(1.0*SC, 1.25, lo) + dl*.05, lp(.6 + 5.0*SC, 6.3, lo) - dl*.5, lp(-2.5 + .5*SC, -.45, lo), lp(.88*SC, .95, lo), lp(.6, 0, lo), 28);
-      bars = .15; api.tint('#1b2130', .16*(1 - k(f, 362, 370)));
-      if (see) api.ui('cute', 'カワイイ〜❤', 'line', 60, 22, { scale: 2 - back(k(f, 362, 369))*.5, rot: -3 });
-    }
-    /* ============ 決め（384〜） ============ */
-    else {
-      var wind = f < IMP, stop = f >= IMP && f < BOOM, after = f >= BOOM, r = f - BOOM, sq = f - IMP;
-      // しわす：振りかぶり（1 フレームで極端に、溜めは長く）→ 振り下ろし → 余韻を粘る → またね
-      if (wind){ var wu = eo(k(f, F_WIND, F_WIND + 8)); api.place(A, AX - .1*wu, 0, 1); A.obj.rotation.z = .22*wu + Math.sin(f*1.3)*.008; api.pose(A, P.wind); A.obj.scale.set(1, 1 + .06*wu, 1); }
-      else if (f < F_END + 6){ api.place(A, AX + .3, 0, 1); A.obj.rotation.z = -.72 + (after ? Math.sin(r*.5)*.03*Math.exp(-r/8) : 0); api.pose(A, 'phH'); }
-      else { var up = eo(k(f, F_END + 6, F_END + 16)); api.place(A, AX + .3 - up*.25, 0, 1); A.obj.rotation.z = -.72*(1 - up); if (up < .5) api.pose(A, 'phH'); else api.pose(A, f < F_NAME + 26 ? 'byeH' : 'win'); }
+    /* ============ ⑦ 352〜440：無音。帰ってくる相手 → クレーンで上がるとしわすがそびえている → 振りかぶる ============ */
+    else if (f < IMP){
+      var moving = f < F_REV + 28, turned = f >= F_REV + 30, see = f >= F_SEE, wd = f >= F_WIND;
+      var bxs = f < F_REV ? lp(-3.7, -2.5, k(f, F_SIL, F_REV)) : lp(-2.5, BX, k(f, F_REV, F_REV + 28)), bzs = lp(.6, 0, sm(k(f, F_REV + 10, F_REV + 30))), cb = Math.min(bxs, -2.5);
+      if (wd){ var wu = eo(k(f, F_WIND, F_WIND + 8)); api.place(A, AX - .1*wu, 0, 1); A.obj.rotation.z = .22*wu + Math.sin(f*1.3)*.008; api.pose(A, P.wind); A.obj.scale.set(1, 1 + .06*wu, 1); }   // 振りかぶり（1 フレームで極端に、溜めは長く）
+      else { api.place(A, AX, 0, 1); api.pose(A, see ? 'cuteH' : 'guard'); if (see) A.obj.scale.set(1, 1 + .05*(1 - k(f, F_SEE, F_SEE + 6)), 1); }
       phone();
-      // 相手：見上げる → コツン → しばらく何も起きない → 震えが育つ → 釘のように床へ
+      api.place(B, bxs, moving ? Math.abs(Math.sin(f*.5))*.03 : 0, turned ? -1 : 1, SC, bzs); api.pose(B, 'guard'); if (moving) B.obj.rotation.z = Math.sin(f*.5)*.1;
+      on(st.bag, bxs - (turned ? -.2 : .2)*S4, 0, bzs).scale.setScalar(S4); st.bag.rotation.z = moving ? Math.sin(f*.5 + 1)*.08 - .1 : 0;
+      var lo = sm(k(f, F_REV, F_REV + 24)), dl = k(f, F_REV + 24, IMP);
+      cam(lp(cb + 1.3*SC, -.1, lo), lp(1.0*SC, 1.25, lo) + dl*.05, lp(.6 + 5.0*SC, 6.3, lo) - dl*.7, lp(cb + .5*SC, -.45, lo), lp(.88*SC, .95, lo), lp(.6, 0, lo), 28);
+      bars = .15;
+      if (f < F_SIL + 5) api.tint('#ffffff', .9*(1 - k(f, F_SIL, F_SIL + 5)));
+      else { var dk = .16*(1 - k(f, F_SEE, F_SEE + 8)) + (wd ? k(f, F_WIND, IMP)*.32 : 0); if (dk > .005) api.tint('#1b2130', dk); }
+      if (wd && f >= F_WIND + 6){ var phd = jw(A, 'rHand'); on(st.glint, phd.x - .05, phd.y + .14, .3).scale.setScalar(Math.sin(k(f, F_WIND + 6, IMP)*PI)*.9); late.push(st.glint); }
+      if (f >= F_SIL + 4 && f < F_SIL + 44) api.ui('tada', '…ただいま', 'line', 60, 34, { rot: 2 });
+      if (see && f < F_SEE + 40) api.ui('cute', 'カワイイ〜❤', 'line', 60, 22, { scale: 2 - back(k(f, F_SEE, F_SEE + 7))*.5, rot: -3 });
+    }
+    /* ============ 決め（440〜） ============ */
+    else {
+      var stop = f < BOOM, after = !stop, r = f - BOOM, sq = f - IMP;
+      // しわす：振り下ろし → 余韻を粘る → またね
+      if (f < F_END){ api.place(A, AX + .3, 0, 1); A.obj.rotation.z = -.72 + (after ? Math.sin(r*.5)*.03*Math.exp(-r/8) : 0); api.pose(A, 'phH'); }
+      else { var up = eo(k(f, F_END, F_END + 10)); api.place(A, AX + .3 - up*.25, 0, 1); A.obj.rotation.z = -.72*(1 - up); api.pose(A, up < .5 ? 'phH' : 'byeH'); }
+      phone();
+      // 相手：コツン → しばらく何も起きない → 震えが育つ → 釘のように床へ
       var trem = stop && sq > 8 ? Math.pow((sq - 8)/22, 2)*.05 : 0, sink = after ? eo(k(r, 0, 3)) : 0;
-      api.place(B, BX + (rnd(f, 1) - .5)*2*trem + (after && r < 14 ? (rnd(f, 2) - .5)*.08*(1 - r/14) : 0), -bury*sink, -1, SC); api.pose(B, wind ? 'guard' : 'hitH');
+      api.place(B, BX + (rnd(f, 1) - .5)*2*trem + (after && r < 14 ? (rnd(f, 2) - .5)*.08*(1 - r/14) : 0), -bury*sink, -1, SC); api.pose(B, 'hitH');
       if (stop && sq < 4) B.obj.scale.set(SC*1.14, SC*(.78 + sq*.055), SC*1.14);
       if (!after) on(st.bag, BX + .22, 0, 0).scale.setScalar(S4); else { var bt2 = r/60; on(st.bag, BX + .22 + bt2*3.5, Math.max(0, 5*bt2 - 16*bt2*bt2), bt2*2).scale.setScalar(S4); st.bag.rotation.z = Math.min(r*.3, PI/2); }
       var hb = jw(B, 'head'), hbx = hb.x, hby = hb.y;
@@ -345,40 +285,15 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
         if (r >= 12){ on(st.bump, hbx, hby + .13*S4 + .02, 0).scale.setScalar(back(k(r, 12, 22))*S4*1.2); for (i = 0; i < 3; i++){ var pa = r*.16 + i*PI*2/3; on(st.piyo[i], hbx + Math.cos(pa)*.16, hby + .2, Math.sin(pa)*.16 + .05); late.push(st.piyo[i]); } }
       }
 
-      /* ⑯ 384〜400：床からのあおり。振りかぶる */
-      if (f < F_CU1){
-        var cw = k(f, F_WIND, F_CU1); cam(BX + 1.3 - cw*.18, .26, 1.75 - cw*.25, AX + .1, 1.2, 0, 52);
-        bars = .13; api.tint('#1b2130', k(f, F_WIND, F_CU1)*.32);
-        if (f >= F_WIND + 6){ var ph = jw(A, 'rHand'); on(st.glint, ph.x - .05, ph.y + .14, .3).scale.setScalar(Math.sin(k(f, F_WIND + 6, F_CU1)*PI)*.9); late.push(st.glint); }
-      }
-      /* ⑰ 400〜410：スマホの角の超アップ */
-      else if (f < F_CU2){
-        B.obj.visible = false; st.bag.visible = false;
-        var h17 = jw(A, 'rHand'), hx17 = h17.x, hy17 = h17.y, d17 = k(f, F_CU1, F_CU2);
-        cam(hx17 + .75 - d17*.1, hy17 - .3, 1.25 - d17*.15, hx17 - .02, hy17 + .1, 0, 28);
-        bdC = '#1b2130'; bdD = 1.6; radA = .8; radRot = f*.06; bars = .15;
-        on(st.glint, hx17 - .04, hy17 + .17, .25).scale.setScalar(.25 + back(k(f, F_CU1, F_CU1 + 6))*.5); late.push(st.glint);
-      }
-      /* ⑱ 410〜418：見上げる相手を真上から。影が落ちてくる */
-      else if (f < IMP){
-        A.obj.visible = false;
-        var d18 = k(f, F_CU2, IMP);
-        cam(BX - .28*S4, hby + (1.5 - d18*.25)*S4, (.95 - d18*.1)*S4, BX + .03, hby - .12*S4, 0, 30);
-        on(st.shadow, BX, .008, 0).scale.setScalar((.25 + d18*.45)*S4); st.shadow.material.opacity = .2 + d18*.4;
-        on(st.q, hbx + .16*S4, hby + .2*S4, .1*S4).scale.setScalar(S4*.7*back(k(f, F_CU2, F_CU2 + 5))); st.q.rotation.z = -.2; late.push(st.q);
-        bars = .15; api.tint('#1b2130', .1 + d18*.25);
-      }
-      /* ⑲⑳㉑ 418〜448：コツン → 無音の止め。10F ごとに一段ずつ寄る */
-      else if (stop){
-        var step = f < FIN ? 0 : f < F_P3 ? 1 : 2, dz = (f - [IMP, FIN, F_P3][step])*.012;
-        if (step === 0) cam(BX - .15, .42, 2.6 - dz, BX - .18, .42, 0, 30);
-        else if (step === 1) cam(BX - .05, hby + .12, 1.5 - dz, BX - .06, hby + .1, 0, 26);
-        else cam(BX + .05, hby + .2, .78 - dz*.5, BX + .03, hby + .13, 0, 24);
-        bars = [.15, .19, .23][step];
+      /* ⑧ 440〜470：コツン → 無音の止め。切り替えずに、じわっと寄り続ける */
+      if (stop){
+        var e8 = sm(k(sq, 0, 30));
+        cam(lp(BX - .15, BX + .05, e8), lp(.42, hby + .2, e8), lp(2.6, .8, e8), lp(BX - .18, BX + .03, e8), lp(.42, hby + .13, e8), 0, lp(30, 24, e8));
+        bars = lp(.15, .23, e8);
         if (sq < 3) api.tint('#ffffff', .35 - sq*.1);
         else if (sq > 8){ api.tint('#1b2130', (sq - 8)/22*.5); radA = (sq - 8)/22*.75; radRot = sq*.03; radC = '#1b2130'; }
       }
-      /* ㉒ 448〜470：大衝撃。高い所からの引き */
+      /* 　 470〜510：大衝撃。カメラは弾かれて、高い所からの引き */
       else if (f < F_ORB){
         var pb = eo(k(r, 0, 4));
         cam(lp(BX + .05, -.5, pb), lp(hby + .2, 2.9, pb), lp(.8, 7.4, pb) + r*.02, lp(BX, -.1, pb), lp(.3, .5, pb), 0, lp(24, 30, pb));
@@ -386,7 +301,7 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
         bars = .1; if (r < 8) radA = .8*(1 - r/8);
         api.ui('don', 'ズドン！！', 'big', 76, 70, { rot: 6, scale: 1.9 - back(k(r, 0, 6))*1.1, color: '#ffe14d', size: 'clamp(44px,8vw,92px)' });
       }
-      /* ㉓ 470〜490：宇宙から見た地球。出発点がピカッ */
+      /* ⑨ 510〜555：宇宙から見た地球。出発点がピカッ */
       else if (f < F_END){
         A.obj.visible = false; B.obj.visible = false; st.bag.visible = false;
         var q = f - F_ORB, wob = Math.sin(q*.9)*Math.exp(-q/7)*.09;
@@ -394,47 +309,47 @@ function comma(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
         on(st.earth, 0, EY - wob*.5, 0).scale.set(1 + wob, 1 - wob, 1 + wob);
         for (i = 0; i < 51; i++){ orb(i/50, ER + .5, v); on(st.dots[i], v.x, v.y, v.z); }
         orb(0, ER + .12, v);
-        on(st.star, v.x, v.y, v.z + .1).scale.setScalar(q < 4 ? .5 + q*.45 : 2.0 - k(q, 4, 20)*1.1); late.push(st.star);
+        on(st.star, v.x, v.y, v.z + .1).scale.setScalar(q < 4 ? .5 + q*.45 : 2.0 - k(q, 4, 30)*1.1); late.push(st.star);
         on(st.ring, v.x, v.y, v.z + .05).scale.setScalar(.3 + q*.2); st.ring.material.opacity = Math.max(0, .9 - q/16); late.push(st.ring);
         cam(-1.2, EY + 1.6, 11.5 - eo(k(q, 0, 5))*1.5 + q*.02, -.3, EY - .1, 0, 38);
         if (q < 3) api.tint('#ffffff', .5 - q*.15);
-        if (q >= 5) api.ui('sat', '※ 宇宙からも見えました', 'line', 50, 80, { scale: 1.3 });
+        if (q >= 3) api.ui('sat', '※ 宇宙からも見えました', 'line', 50, 80, { scale: 1.3 });
       }
-      /* ㉔ 490〜560：あおりで余韻 → 引いて、またね */
+      /* ⑩ 555〜600：2 人の引き。またね、技名 */
       else {
-        if (f < F_NAME){ var d24 = k(f, F_END, F_NAME); cam(BX + 1.15 - d24*.1, .2, 1.9 - d24*.1, AX + .35, .95, 0, 50); bars = .1; }
-        else { var z24 = back(k(f, F_NAME, F_NAME + 7)), d25 = k(f, F_NAME, LEN); cam(-.25, 1.05 + d25*.1, 6.6 - z24*1.0 - d25*.4, -.25, .85, 0, 28); bars = .1*(1 - eo(k(f, F_NAME + 12, F_NAME + 24))); }
-        if (f >= F_NAME + 6 && f < F_NAME + 36) api.ui('bye2', 'またね👋', 'line', 62, 46, { scale: 1.9 - back(k(f, F_NAME + 6, F_NAME + 12))*.5, rot: -3 });
-        if (f >= F_NAME){ var dmT = st.dm[dmg]; if (!dmT){ dmT = st.dm[dmg] = api.text('出張おつかれ  -' + dmg, .46, '#ffcf3a', '#1b2130'); dmT.renderOrder = 13; st.root.add(dmT); st.all.push(dmT); }
-          on(dmT, -.25, 1.72, .6).scale.setScalar(2 - back(k(f, F_NAME, F_NAME + 8))); late.push(dmT); st.dmOn = dmT; }
-        if (f >= F_NAME && f < F_NAME + 2) api.tint('#ffffff', .35);
+        var z24 = eo(k(f, F_END, F_END + 10)), d25 = k(f, F_END, LEN);
+        cam(-.25, 1.4 + d25*.1, 6.6 - z24*.3 - d25*.2, -.25, 1.25, 0, 28); bars = .1*(1 - eo(k(f, F_END, F_END + 8)));   // 技名がしわすの頭にかぶらないよう、頭の上をあけた引き。黒帯はすぐ開く
+        if (f >= F_END + 5) api.ui('bye2', 'またね👋', 'line', 62, 46, { scale: 1.9 - back(k(f, F_END + 5, F_END + 11))*.5, rot: -3 });
+        if (f >= F_END + 3){ var dmT = st.dm[dmg]; if (!dmT){ dmT = st.dm[dmg] = api.text('出張おつかれ  -' + dmg, .46, '#ffcf3a', '#1b2130'); dmT.renderOrder = 13; st.root.add(dmT); st.all.push(dmT); }
+          on(dmT, -.25, 2.31, .6).scale.setScalar(2 - back(k(f, F_END + 3, F_END + 11))); late.push(dmT); st.dmOn = dmT; }
+        if (f >= F_END + 3 && f < F_END + 5) api.tint('#ffffff', .35);
       }
 
-      // 音：きらめき → 風切り → コツン（極小）→ 無音の止め → 大衝撃
-      snd(F_CU1 + 1, function(){ api.sfx('chime'); });
-      snd(IMP - 2, function(){ api.sfx('harisen_swing'); });
+      // 音：コツン（極小）→ 無音の止め → 大衝撃
       snd(IMP, function(){ api.sfx('cursor'); });
       if (o && (o.short || o.skip === 3)) snd(FIN, function(){ api.sfx('cursor'); });      // 飛ばして来たときは、ここでコツン
       snd(BOOM, function(){ api.hit('hv'); api.sfx('explosion'); api.flash(4); });
       snd(BOOM + 12, function(){ api.sfx('bounce'); });
       snd(F_ORB + 1, function(){ api.hit('star'); });
-      snd(F_NAME, function(){ api.hit('md'); api.sfx('confirm'); });
+      snd(F_END + 3, function(){ api.hit('md'); api.sfx('confirm'); });
     }
 
     /* 音（決めより前） */
-    if (f < F_WIND){
+    if (f < IMP){
       snd(1, function(){ api.sfx('cutin'); api.flash(1); });
-      snd(3, function(){ api.sfx('cursor'); }); snd(8, function(){ api.sfx('cursor'); });
-      snd(F_C2 + 1, function(){ api.sfx('chime'); });
-      [41, 49, 58, 67, 76].forEach(function(F0){ snd(F0, function(){ api.sfx('step'); }); });
-      snd(F_WAVE, function(){ api.sfx('harisen_swing'); });
+      snd(3, function(){ api.sfx('cursor'); }); snd(9, function(){ api.sfx('cursor'); });
+      snd(6, function(){ api.sfx('chime'); });
+      [46, 54, 63, 72, 81].forEach(function(F0){ snd(F0, function(){ api.sfx('step'); }); });
+      snd(F_SIDE + 2, function(){ api.sfx('harisen_swing'); });
       snd(F_HIT, function(){ api.hit('md'); api.sfx('harisen'); });
       snd(F_FLY, function(){ api.sfx('whistle_fall'); });
       snd(F_SPACE + 1, function(){ api.sfx('cutin'); });
       for (i = 0; i < 4; i++) (function(i){ snd(HITF[i], function(){ api.hit(i < 2 ? 'md' : 'hv'); api.sfx('step_heavy'); if (i === 3) api.flash(2); }); })(i);
-      snd(240, function(){ api.sfx('harisen_swing'); });
-      snd(296, function(){ api.sfx('confirm'); });
-      // 322〜384 は無音
+      snd(F_INS + 5, function(){ api.sfx('harisen_swing'); });
+      snd(HITF[3] + 12, function(){ api.sfx('confirm'); });
+      // 352〜426 は無音。振りかぶりのきらめき → 風切り → コツン
+      snd(F_WIND + 6, function(){ api.sfx('chime'); });
+      snd(IMP - 2, function(){ api.sfx('harisen_swing'); });
     }
 
     /* カメラと、画面に貼りつく物をまとめて置く */

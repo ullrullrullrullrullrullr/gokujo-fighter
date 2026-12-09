@@ -1,39 +1,25 @@
 /* まほろの3本技「全社モテ期」（SUPER-CONTRACT.md の形で登録する）
  *
- * カット割り（60fps、全 580F = 9.67 秒、22 カット）
- *  ── カットイン ──
- *   0〜 12  暗転からスポット。薔薇の超アップ → 顔へティルトアップ
- *  12〜 40  顔のアップ、ウインク「無理しなくていいよ」。ピンクの集中線、ダッチ、じわ寄り
- *  ── つかみ ──
- *  40〜 64  引きの横（ローからクレーンアップ）。薔薇をひと振り、ハートが 1 個ふわっ
- *  64〜 88  ハート越しに相手へ寄っていく（フォロー）
- *  88〜112  相手の顔アップ。頭に「ぽふ」。きょとん「？」
- *  ── 1段目：ハートの豪雨 ──
- * 112〜134  足元からのあおり。両手を上げると、空がピンクに染まる（ワイプ）
- * 134〜164  真上からのクレーン。相手の頭にポコポコ当たる「♥×2…」
- * 164〜194  まほろの背中越し、回り込みながら上がる。豪雨、相手が埋まっていく
- * 194〜236  正面の引き。カウンター暴走 → 226「♥×999」で止め
- *  ── 2段目：全社員が殺到 ──
- * 236〜256  ハートに埋まった相手の顔。地鳴りに気づいて振り向く
- * 256〜282  望遠。夕日を背に、横一列のシルエットが走ってくる
- * 282〜306  地面すれすれの広角あおり。足がカメラをまたいでいく
- * 306〜318  ウィップパン → 相手に急ズーム「えっ」。影が落ちる
- * 318〜352  横の移動撮影。相手が次々に踏まれる。みんなまほろの周りへ
- * 352〜376  まほろを囲んでぴょんぴょん。回り込みながらクレーンアップ。手前にぺちゃんこの相手
- *  ── 無音の溜め ──
- * 376〜412  暗転、スポット。起き上がった相手の背後に、いつの間にかまほろ「僕がやっとくから〜」
+ * カット割り（60fps、全 598F = 9.97 秒、10 カット。等倍で見る前提。切り替えで見せず、1カットの中でカメラをゆっくり動かす）
+ *  1    0〜 40  カットイン … 薔薇を持った顔のアップ。じわっと寄って、ウインク「無理しなくていいよ」
+ *  2   40〜120  つかみ … 横の引きから、ハートを追って相手へゆっくり寄る。薔薇をひと振り → ハートが 1 個ふわっ → 頭に「ぽふ」「？」
+ *  3  120〜166  1段目の頭 … 足元からのあおり。両手を上げると、空がピンクに染まる「— 全社モテ期 —」
+ *  4  166〜242  1段目 … 相手の斜め上から、正面の引きへゆっくり下りる。頭にポコポコ → 埋まる → 216「♥×999」で止め
+ *  5  242〜288  2段目の頭 … 望遠。夕日を背に、横一列のシルエットが走ってくる「ドドドドド」
+ *  6  288〜370  2段目 … 相手「えっ」→ 次々に踏まれる → カメラが左へ送りながら上がり、みんながまほろを囲む。手前にぺちゃんこの相手
+ *  7  370〜420  無音の溜め … 暗転、スポット。起き上がった相手の背後に、いつの間にかまほろ「僕がやっとくから〜」
  *  ── 決め（短縮版・飛ばしはここから） ──
- * 412〜430  手元の超アップ。薔薇を一輪、頭にそっと置く（スロー）
- * 430〜450  止め 20F。ズームの一撃、ハート形にふくらんで止まる。相手が大きく震える。明暗のフラッシュ、縦揺れ
- * 450〜486  ハート形の爆発（閃光 → 爆炎 → 煙）。相手は空へ、花びら。横揺れ、カメラは引いて上へ
- * 486〜520  地面すれすれ。相手が落ちてきて、背中に薔薇がプスッ
- * 520〜580  まほろのあおり。花びらの中で決めポーズ「んゃゅょっ゛ー♡」「全社モテ期 -400」
+ *  8  420〜466  薔薇を一輪、頭にそっと置く → 442 止め 20F「キュン」（ハート形にふくらむ、明暗のフラッシュ、縦揺れ）→ 閃光
+ *  9  466〜552  ハート形の爆発（爆炎 → 煙）、相手は空へ。カメラが下りて寄ると、相手が落ちてきて「べちゃ」、背中に薔薇が「プスッ」
+ * 10  552〜598  まほろのあおり。花びらの中で決めポーズ「んゃゅょっ゛ー♡」「全社モテ期 -400」
  *
  * 桜井流：構え・食らいは 1 フレームで切り替える（補間しない）／決めの止め 20F、受けた側を大きく・与えた側を小さく、大→小へ収束／
  *   揺れは止めで縦、解放で横（型を変える）／フラッシュは明暗交互／爆発は閃光→爆炎→煙→収束／
  *   ハートや光は暗い縁つきのベタ絵（明るい背景でも見える）／爆発は人の後ろに置いて人を隠さない／
  *   音はアタック重視、ハートの音は段が上がるほど間隔を詰める。溜めは完全な無音。
- * draw は f だけから絶対値で決める（足し込まない）。ばらつきは hs(a, b)。カメラの傾き・ズームの一撃・黒帯は
+ * 文字は 1 つ 40F 以上、同時に 2 つまで（例外：カットインの台詞 34F、決めの直前の「そっ…」20F と止めの「キュン」20F）。
+ * 殺到は、カメラの手前を足が横切る絵を使わない（走る人はいつもカメラから 4m 以上離れている）。
+ * draw は f だけから絶対値で決める（足し込まない）。ばらつきは hs(a, b)。カメラの傾き（控えめ）・ズームの一撃・黒帯は
  *   キャンバスの CSS と自前の帯で出している（core の api に載ったら差し替える）。
  */
 (function(){
@@ -51,15 +37,16 @@ function punch(f, f0, len){ return f < f0 ? 0 : 1 - seg(f, f0, f0 + len); }
 function decay(f, f0, len, amp){ if (f < f0 || f >= f0 + len) return 0; return ((f - f0) % 2 ? -1 : 1)*amp*(1 - (f - f0)/len); }
 
 var IDS = ['kirari', 'tanakappa', 'kunchi', 'naa', 'marokichi', 'hihei', 'pekochi', 'shiwasu', 'seki'];
-var C_FACE = 12, C_TSU = 40, C_FOL = 64, C_PUF = 88, C_SKY = 112, C_TOP = 134, C_ORB = 164, C_STORM = 194, F_999 = 226,
-    C_RUM = 236, C_SIL = 256, C_LOW = 282, C_COW = 306, C_TRA = 318, C_SUR = 352, C_QUIET = 376,
-    F_FIN = 412, F_HIT = 430, F_REL = 450, C_LAND = 486, C_HERO = 520, LEN = 580;
-var F_FLICK = 48, F_PUF = 92, F_ARMS = 118, F_TURN = 246, F_FLAT = 324, F_BEHIND = 396, F_THUD = 496, F_STICK = 508;
-var IMP = [138, 145, 151, 156, 160, 163];                       // 真上のカットで頭に当たる瞬間
+var C_TSU = 40, C_SKY = 120, C_STORM = 166, F_999 = 216, C_SIL = 242, C_TRA = 288, C_QUIET = 370,
+    F_FIN = 420, F_HIT = 442, F_REL = 462, C_EXP = 466, C_HERO = 552, LEN = 598;
+var F_WINK = 12, F_FLICK = 44, F_PUF = 76, F_ARMS = 126, F_BEHIND = 380, F_THUD = 502, F_STICK = 512, TXT = 40;
+var IMP = [170, 177, 183, 188, 192, 195];                       // 頭にハートが当たる瞬間
 var NH = 64, NPILE = 40, NPET = 36;
 var AX = -1.5, BX = 1.5, AX2 = BX + .62;                        // 決めのとき、まほろは相手のすぐ後ろ
 var SLOT_X = [.85, 1.35, -.85, 1.0, -1.3, 1.75, -.95, 2.2, -1.7], SLOT_Z = [.55, -.45, .6, -.9, -.5, .35, -1.0, -.3, .9];
-function passT(j){ return Math.round(C_TRA + (2.2 + j*.7)/.34); }           // 横のカットで j 番目が相手を踏む瞬間
+var RUN_X0 = 4.0, RUN_V = .2;                                   // 殺到：走りはじめの距離（相手から）と速さ（m/F）
+function passT(j){ return Math.round(C_TRA + (RUN_X0 + j*.7)/RUN_V); }      // j 番目が相手を踏む瞬間
+var F_FLAT = passT(0);
 
 function heartPt(a){ var s = Math.sin(a), x = 16*s*s*s, y = 13*Math.cos(a) - 5*Math.cos(2*a) - 2*Math.cos(3*a) - Math.cos(4*a); return [x/17, (y + 2.5)/17]; }   // ハートの輪郭（幅・高さ およそ ±1）
 
@@ -210,13 +197,22 @@ function screenFx(st, roll, zoom, blur, bar){
   }
   if (st.bars){ var h = (bar*10.5).toFixed(2) + 'vh'; if (st.barH !== h){ st.bars[0].style.height = st.bars[1].style.height = h; st.barH = h; } }
 }
+/* 世界の点が画面のどこ（%）に出るか。cam() のあとで呼ぶ。文字を人の近くに出すのに使う */
+function scr(st, x, y, z){
+  var c = st.cp, fw = st.v.copy(st.ct).sub(c).normalize(), fx = fw.x, fy = fw.y, fz = fw.z;
+  var rx = -fz, rz = fx, rl = Math.sqrt(rx*rx + rz*rz) || 1; rx /= rl; rz /= rl;
+  var ux = -rz*fy, uy = rz*fx - rx*fz, uz = rx*fy;
+  var dx = x - c.x, dy = y - c.y, dz = (z || 0) - c.z, d = Math.max(.01, dx*fx + dy*fy + dz*fz), tn = Math.tan(st.fov*PI/360), asp = (window.innerWidth || 16)/(window.innerHeight || 9);
+  return [cl(50 + 50*(dx*rx + dz*rz)/(d*tn*asp), 10, 90), cl(50 - 50*(dx*ux + dy*uy + dz*uz)/(d*tn), 16, 84)];
+}
+
 
 function draw(api, st, f, A, B, o){
   var i, j, k, t, p, q;
   var HB = B.H || 1.6, HA = A.H || 1.84, hbY = HB*.95, faceA = HA*.9;
   for (i = 0; i < st.objs.length; i++) st.objs[i].visible = false;
   var cw = []; for (i = 0; i < st.crowd.length; i++){ p = st.crowd[i]; if (!p || !p.obj) continue; p.obj.visible = false; if (p.id !== B.id) cw.push(p); }
-  var NC = cw.length, silOn = f >= C_SIL && f < C_LOW;
+  var NC = cw.length, silOn = f >= C_SIL && f < C_TRA;
   for (i = 0; i < st.crowd.length; i++) sil(st, st.crowd[i], silOn);
   api.tint(null, 0); hideTool(A); hideTool(B);
   var roll = 0, zoom = 1, blur = 0, bar = 0, sv = 0, sh = 0;
@@ -224,32 +220,29 @@ function draw(api, st, f, A, B, o){
 
   /* ================= 音（通過した瞬間に 1 回） ================= */
   if (api.cross(0)) api.sfx('cutin');
-  if (api.cross(4)) api.hit('star');
-  if (api.cross(C_FACE)) api.hit('md');
-  if (api.cross(20)){ api.sfx('chime'); api.hit('star'); }
+  if (api.cross(2)) api.hit('star');
+  if (api.cross(F_WINK)){ api.sfx('chime'); api.hit('star'); }
   if (api.cross(F_FLICK)){ api.sfx('heart_up'); api.hit('whiff'); }
   if (api.cross(F_PUF)){ api.sfx('bounce'); api.hit('lt'); }
-  if (api.cross(98)) api.sfx('doubt');
+  if (api.cross(F_PUF + 4)) api.sfx('doubt');
   if (api.cross(F_ARMS)){ api.sfx('perfect'); api.hit('md'); api.flash(1); }
   for (i = 0; i < IMP.length; i++) if (api.cross(IMP[i])){ api.hit(i < 3 ? 'lt' : 'md'); api.sfx('heart_tick'); }
-  for (i = 0; i < 16; i++){ t = Math.round(C_ORB + 62*(1 - Math.pow(1 - i/16, 1.7))); if (api.cross(t)){ api.sfx('heart_tick'); if (i % 3 === 0) api.hit('lt'); } }   // 豪雨：間隔が詰まっていく
+  for (i = 0; i < 8; i++){ t = Math.round(IMP[5] + 3 + (F_999 - IMP[5] - 5)*(1 - Math.pow(1 - i/8, 1.5))); if (api.cross(t)){ api.sfx('heart_tick'); if (i % 3 === 0) api.hit('lt'); } }   // 豪雨：間隔が詰まっていく
   if (api.cross(F_999)){ api.hit('hv'); api.sfx('chime'); api.flash(2); }
-  for (i = 0; i < 14; i++){ t = Math.round(C_RUM + 4 + 66*(1 - Math.pow(1 - i/14, 1.5))); if (api.cross(t)) api.sfx(i < 6 ? 'step' : 'step_heavy'); }                 // 地鳴り：だんだん速く、重く
-  if (api.cross(F_TURN)) api.sfx('gasp');
-  if (api.cross(C_LOW)) api.hit('md');
-  if (api.cross(C_COW)){ api.hit('whiff'); api.sfx('slip'); }
-  for (j = 0; j < 9; j++) if (api.cross(Math.round(passT(j)))){ api.hit(j % 3 === 2 ? 'hv' : 'md'); api.sfx('step_heavy'); }
-  if (api.cross(C_SUR)) api.sfx('crowd_ushiro');
-  if (api.cross(C_SUR + 8)) api.sfx('heart_up');
-  // 376〜412 は無音
+  for (i = 0; i < 12; i++){ t = Math.round(C_SIL + 2 + 58*(1 - Math.pow(1 - i/12, 1.5))); if (api.cross(t)) api.sfx(i < 5 ? 'step' : 'step_heavy'); }                    // 地鳴り：だんだん速く、重く
+  if (api.cross(C_TRA + 2)) api.sfx('gasp');
+  for (j = 0; j < 9; j++) if (api.cross(passT(j))){ api.hit(j % 3 === 2 ? 'hv' : 'md'); api.sfx('step_heavy'); }
+  if (api.cross(passT(8) + 8)) api.sfx('crowd_ushiro');
+  if (api.cross(passT(8) + 16)) api.sfx('heart_up');
+  // C_QUIET〜F_FIN は無音
   if (api.cross(F_FIN + 1)) api.hit('whiff');
   if (api.cross(F_HIT)){ api.hit('hv'); api.sfx('heart_up'); api.sfx('tarai'); }
   if (api.cross(F_REL)){ api.hit('hv'); api.sfx('explosion'); }
-  if (api.cross(F_REL + 4)) api.sfx('whistle_fall');
+  if (api.cross(F_REL + 6)) api.sfx('whistle_fall');
   if (api.cross(F_THUD)){ api.hit('hv'); api.sfx('step_heavy'); }
   if (api.cross(F_STICK)){ api.hit('blade'); api.sfx('cursor'); }
   if (api.cross(C_HERO + 2)){ api.sfx('chime'); api.hit('star'); }
-  if (api.cross(C_HERO + 18)){ api.hit('md'); api.sfx('confirm'); }
+  if (api.cross(C_HERO + 6)){ api.hit('md'); api.sfx('confirm'); }
 
   /* ================= 共通の部品 ================= */
   function heartAt(m, x, y, z, s, rz, sx){ m.visible = true; m.position.set(x, y, z); face(api, m, rz || 0); m.scale.set(s*(sx || 1), s/(sx || 1), s); }
@@ -269,7 +262,7 @@ function draw(api, st, f, A, B, o){
       heartAt(st.pile[r], x, y, z, s, (hs(r, 11) - .5)*1.2 + (fly > 0 ? fly*.3*(r % 2 ? 1 : -1) : 0));
     }
   }
-  function count(){ return f >= F_999 ? 999 : Math.max(1, Math.floor(1 + Math.pow(seg(f, C_TOP, F_999), 2.4)*998)); }
+  function count(){ return f >= F_999 ? 999 : Math.max(1, Math.floor(1 + Math.pow(seg(f, C_STORM, F_999), 2.4)*998)); }
   /* 薔薇を手に持たせる（ポーズのあと）。戻り値は花の位置 */
   function roseInHand(F, dir, tilt, s){
     var r = st.rose; r.visible = true; r.scale.setScalar(s || 1);
@@ -294,305 +287,214 @@ function draw(api, st, f, A, B, o){
   var aNow = AX;   // まほろの今の x（cheer が向きを決めるのに使う）
 
   /* ================= カットごと ================= */
-  if (f < C_FACE){
-    /* --- 暗転からスポット：薔薇の超アップ → 顔へ --- */
-    put(api, A, AX, 0, 1); A.obj.rotation.y = .42; api.pose(A, 'roseW'); B.obj.visible = false;
-    var rp = roseInHand(A, 1, .25, .7); rp.z += .06;
-    t = outC(seg(f, 2, C_FACE));
-    cam(api, st, lerp(rp.x + .22, AX + .3, t), lerp(rp.y + .02, faceA + .02, t), lerp(.95, 1.5, t), lerp(rp.x, AX + .04, t), lerp(rp.y, faceA - .03, t), lerp(rp.z, 0, t), 22);
-    backdrop(api, st, 1.2, '#1a0714');
-    k = punch(f, 3, 9); if (k > 0){ var g0 = st.glint; g0.visible = true; g0.position.set(rp.x + .05, rp.y + .05, rp.z + .12); face(api, g0, f*.3); g0.scale.setScalar(.09*Math.sin(Math.min(1, (1 - k)*2.2)*PI*.5)*(.4 + k*.6)); }
-    if (f < 3) api.tint('#000000', 1 - f/3);
-    bar = 1;
-  }
-  else if (f < C_TSU){
-    /* --- 顔のアップ：ウインク「無理しなくていいよ」 --- */
-    put(api, A, AX, 0, 1); A.obj.rotation.y = .34; api.pose(A, 'roseW'); setFace(A, f < 18 ? 'normal' : 'wink'); B.obj.visible = false;
-    roseInHand(A, 1, .25, .7);
-    var zz = lerp(1.55, 1, outC(seg(f, C_FACE, C_FACE + 4)))*lerp(1, .93, seg(f, C_FACE + 4, C_TSU));
+  var k2, g0;
+  if (f < C_TSU){
+    /* --- 1 カットイン：薔薇を持った顔のアップ。じわっと寄って、ウインク「無理しなくていいよ」 --- */
+    put(api, A, AX, 0, 1); A.obj.rotation.y = .34; api.pose(A, 'roseW'); setFace(A, f < F_WINK ? 'normal' : 'wink'); B.obj.visible = false;
+    var rp = roseInHand(A, 1, .25, .7);
+    var zz = lerp(1.24, .95, outC(seg(f, 0, C_TSU)));
     cam(api, st, AX + .36*zz, faceA + .02, 1.85*zz, AX + .05, faceA - .06, 0, 24);
-    backdrop(api, st, 1.1, '#ff5d9e', '#ffffff', f*.014, .8);
-    k = punch(f, 20, 14); if (k > 0){ var g1 = st.glint; g1.visible = true; g1.position.set(AX + .2, faceA + .07, .32); face(api, g1, f*.25); g1.scale.setScalar(.1*Math.sin(Math.min(1, (1 - k)*2.2)*PI*.5)*(.4 + k*.6)); }
-    if (f >= 15) api.ui('m_line', '無理しなくていいよ', 'big', 50, 79, { color:'#ffffff', rot:-3 + punch(f, 15, 6)*-5, scale:1 + punch(f, 15, 5)*.5 });
-    if (f < C_FACE + 2) api.tint('#ffffff', .55);
-    roll = -4; bar = 1;
+    backdrop(api, st, 1.1, '#ff5d9e', '#ffffff', f*.008, .8);
+    k = punch(f, 2, 12); if (k > 0){ g0 = st.glint; g0.visible = true; g0.position.set(rp.x + .05, rp.y + .05, rp.z + .12); face(api, g0, f*.25); g0.scale.setScalar(.1*Math.sin(Math.min(1, (1 - k)*2.2)*PI*.5)*(.4 + k*.6)); }
+    k = punch(f, F_WINK, 14); if (k > 0){ g0 = st.glint2; g0.visible = true; g0.position.set(AX + .2, faceA + .07, .32); face(api, g0, f*.25); g0.scale.setScalar(.1*Math.sin(Math.min(1, (1 - k)*2.2)*PI*.5)*(.4 + k*.6)); }
+    if (f >= 6) api.ui('m_line', '無理しなくていいよ', 'big', 50, 79, { color:'#ffffff', rot:-3, scale:1 + punch(f, 6, 6)*.4 });
+    if (f < 3) api.tint('#000000', 1 - f/3);
+    roll = -2; bar = 1;
   }
   else if (f < C_SKY){
-    /* --- つかみ：薔薇をひと振り → ハートが 1 個、相手の頭に「ぽふ」 --- */
-    var flick = f >= F_FLICK;
-    put(api, A, AX, 0, 1); api.pose(A, !flick ? 'roseW' : f < 80 ? 'roseH' : 'guard');
-    if (f < 80) roseInHand(A, 1, flick ? 1.25 : .25);
+    /* --- 2 つかみ：薔薇をひと振り → ハートが 1 個、相手の頭に「ぽふ」。横の引きから、ハートを追って相手へゆっくり寄る --- */
+    var flick = f >= F_FLICK, puf = f >= F_PUF;
+    put(api, A, AX, 0, 1); api.pose(A, !flick ? 'roseW' : !puf ? 'roseH' : 'guard');
+    if (!puf) roseInHand(A, 1, flick ? 1.25 : .25);
     put(api, B, BX, 0, -1); api.pose(B, 'guard');
     // ハート：振った先から生まれ、ふわふわ飛んで頭に乗る
-    var ht = seg(f, F_FLICK, F_PUF), hx = lerp(AX + .85, BX, ht), hy = lerp(1.5, hbY + .14, ht) + Math.sin(ht*PI)*.5 + Math.sin(f*.33)*.04*(1 - ht), hsz = .24*back(seg(f, F_FLICK, F_FLICK + 6));
+    var ht = seg(f, F_FLICK, F_PUF), hx = lerp(AX + .85, BX, ht), hy = lerp(1.5, hbY + .14, ht) + Math.sin(ht*PI)*.32 + Math.sin(f*.33)*.04*(1 - ht), hsz = .24*back(seg(f, F_FLICK, F_FLICK + 6));
     var land = punch(f, F_PUF, 7);
-    if (f >= F_PUF){ hy = hbY + .14 + Math.sin(seg(f, F_PUF, F_PUF + 12)*PI)*.1; B.obj.scale.set(1 + land*.05, 1 - land*.08, 1 + land*.05); }
-    if (f >= 96){ setFace(B, 'surprise'); try { B.J.head.rotation.z += .3*outC(seg(f, 96, 103)); } catch (e){} }
-    if (f < C_FOL){ k = seg(f, C_TSU, C_FOL); cam(api, st, -.3 + k*.35, .7 + k*.55, 6.7 - k*.4, .05 + k*.15, 1.15, 0, 28); }
-    else if (f < C_PUF){ k = seg(f, C_FOL, C_PUF); cam(api, st, hx - 1.05, hy - .22, 1.05, lerp(hx + 1.0, BX, k), lerp(hy - .3, hbY - .42, k), 0, 34); }
-    else { k = seg(f, C_PUF, C_SKY); sv = decay(f, F_PUF, 6, .025); cam(api, st, BX - 1.0 + k*.08, hbY + .12, 2.35 - k*.2, BX - .05, hbY - .1, 0, 24, sv); }
+    if (puf){ hy = hbY + .14 + Math.sin(seg(f, F_PUF, F_PUF + 12)*PI)*.1; B.obj.scale.set(1 + land*.05, 1 - land*.08, 1 + land*.05); }
+    if (f >= F_PUF + 4){ setFace(B, 'surprise'); try { B.J.head.rotation.z += .3*outC(seg(f, F_PUF + 4, F_PUF + 11)); } catch (e){} }
+    k = ease(seg(f, F_FLICK, F_PUF + 14)); sv = decay(f, F_PUF, 6, .025);
+    cam(api, st, lerp(-.2, BX - .75, k), lerp(1.05, hbY + .05, k), lerp(6.7, 3.1, k), lerp(0, BX - .15, k), lerp(1.15, hbY - .25, k), 0, 28, sv);
     if (flick) heartAt(st.hero, hx, hy, .02, hsz, Math.sin(f*.28)*.22, 1 + land*.35);
-    if (f >= F_PUF && f < F_PUF + 14) api.ui('m_pof', 'ぽふ', 'mid', 38, 24 - seg(f, F_PUF, F_PUF + 14)*4, { color:'#ffd1e3', rot:-8, scale:1 + punch(f, F_PUF, 5)*.6 });
-    if (f >= 98) api.ui('m_q', '？', 'cue', 66, 24, { color:'#ffffff', rot:12 + Math.sin(f*.2)*5, scale:back(seg(f, 98, 105))*1.2 });
+    if (puf && f < F_PUF + TXT){ q = scr(st, BX - .6, hbY + .3, 0); api.ui('m_pof', 'ぽふ', 'mid', q[0], q[1], { color:'#ffd1e3', rot:-8, scale:1.35 + punch(f, F_PUF, 5)*.6 }); }
+    if (f >= F_PUF + 4){ q = scr(st, BX + .55, hbY + .28, 0); api.ui('m_q', '？', 'cue', q[0], q[1], { color:'#ffffff', rot:12, scale:back(seg(f, F_PUF + 4, F_PUF + 11))*1.2 }); }
     bar = 1;
   }
-  else if (f < C_RUM){
-    /* --- 1段目：空がピンクに染まり、ハートの豪雨 --- */
-    var up = f >= F_ARMS, cnt = count();
+  else if (f < C_STORM){
+    /* --- 3 1段目の頭：足元からのあおり。両手を上げると、空がピンクに染まる --- */
+    var up = f >= F_ARMS;
     put(api, A, AX, 0, 1);
     if (!up){ api.pose(A, 'kitaW'); k = seg(f, C_SKY, F_ARMS); A.obj.scale.set(1 + k*.06, 1 - k*.08, 1 + k*.06); }
-    else if (f < C_STORM){ api.pose(A, 'kitaH'); k = back(seg(f, F_ARMS, F_ARMS + 6)); A.obj.scale.set(1.08 - k*.08, .86 + k*.14, 1); }
-    else { api.pose(A, 'bijoH'); }
-    // 相手：当たるたびに 1 フレームでのけぞる → だんだん埋まる
-    var lastI = -1; for (i = 0; i < IMP.length; i++) if (f >= IMP[i]) lastI = i;
-    put(api, B, BX, 0, -1);
-    if (f < IMP[0]){ api.pose(B, 'guard'); setFace(B, 'surprise'); }
-    else if (f < C_ORB){ api.pose(B, lastI % 2 ? 'hitL' : 'hitH'); q = punch(f, IMP[lastI], 5); B.obj.scale.set(1 + q*.08, 1 - q*.12, 1 + q*.08); B.obj.position.x += decay(f, IMP[lastI], 5, .05); }
-    else if (f < F_999){ api.pose(B, ((f/5) | 0) % 2 ? 'hitL' : 'hitH'); B.obj.position.x += ((f % 2) ? .02 : -.02); }
-    else { api.pose(B, 'hitL'); setFace(B, 'sad'); }
-    var pm = Math.floor(seg(f, 150, F_999 - 4)*NPILE); pile(pm, f >= F_999 ? 0 : .012, 0);
-    if (f < C_TOP){
-      // 足元からのあおり：染まっていく空
-      k = seg(f, C_SKY, C_TOP);
-      cam(api, st, AX + 1.25 - k*.1, .14, 2.75 - k*.2, AX + .1, 1.45 + k*.1, 0, 46, up ? decay(f, F_ARMS, 8, .05) : 0);
-      backdrop(api, st, 9, f < F_ARMS + 14 ? '#f7c6a2' : '#ff86b8');
-      if (up && f < F_ARMS + 14) discAt(api, st, st.disc, 8.7, outC(seg(f, F_ARMS, F_ARMS + 14))*30 + .01, -1.2, 2.2, '#ff86b8');
-      if (up) rain(Math.floor(seg(f, F_ARMS + 2, C_TOP)*26), AX + .3, 5, 3, 7, .3);
-      if (f >= F_ARMS + 3) api.ui('m_mote', '— 全社モテ期 —', 'mid', 60, 22, { color:'#ffffff', scale:1.2 + punch(f, F_ARMS + 3, 6)*.6 });
-      roll = 6; B.obj.visible = false; for (i = 0; i < NPILE; i++) st.pile[i].visible = false;
-    }
-    else if (f < C_ORB){
-      // 真上からのクレーン：頭にポコポコ
-      k = seg(f, C_TOP, C_ORB); sv = lastI >= 0 ? decay(f, IMP[lastI], 5, .03 + lastI*.008) : 0;
-      cam(api, st, BX + .3, 6.3 - k*1.3, 1.7 - k*.2, BX, .95, 0, 34, 0, sv);
-      rain(22, BX, 3.4, 2.4, 5.5, .26);
-      for (i = 0; i < IMP.length; i++){ t = f - IMP[i]; if (t < -14 || t > 12) continue;
-        if (t < 0) heartAt(st.imp[i], BX + (hs(i, 31) - .5)*.12, hbY + .12 + (-t)*.32, .05, .34, i*.7);
-        else { var bt = t/12, sd = i % 2 ? 1 : -1; heartAt(st.imp[i], BX + sd*bt*1.1, hbY + .12 + Math.sin(bt*PI)*.6 - bt*.3, .05 + bt*.5, .34, i*.7 + sd*t*.4, 1 + punch(f, IMP[i], 3)*.5); } }
-      api.ui('m_cnt', '♥×' + cnt, 'big', 76, 26, { color:'#ff5d9e', rot:6, scale:1 + (lastI >= 0 ? punch(f, IMP[lastI], 5)*.6 : 0) });
-      A.obj.visible = false; st.rose.visible = false; roll = -3;
-    }
-    else if (f < C_STORM){
-      // 背中越し：回り込みながら上がる
-      k = ease(seg(f, C_ORB, C_STORM)); sv = Math.sin(f*2.1)*.012;
-      cam(api, st, lerp(AX - 2.7, AX - 1.5, k), lerp(.95, 2.0, k), lerp(.7, 2.5, k), AX + 1.3, 1.55, 0, 36, sv);
-      backdrop(api, st, 12, '#ff86b8');
-      rain(Math.floor(lerp(30, 56, k)), 0, 8, 3.2, 6.5, .34);
-      api.ui('m_cnt', '♥×' + cnt, 'big', 70, 24, { color:'#ff5d9e', rot:5, scale:1.1 + k*.3 + (f % 4 < 2 ? .06 : 0) });
-      roll = -5;
-    }
-    else {
-      // 正面の引き：暴走 → ♥×999 で止め
-      k = seg(f, C_STORM, F_999); var held = f >= F_999;
-      sv = held ? decay(f, F_999, 8, .09) : ((f % 2) ? 1 : -1)*lerp(.008, .05, k)*(.7 + hs(f, 2)*.6);
-      cam(api, st, 0, 1.5, 7.5 - k*.8 - (held ? .35 : 0), .25, 1.3, 0, 30, sv);
-      backdrop(api, st, 12, '#ff86b8');
-      rain(held ? 14 : NH, 0, 9, 3.4, 6.5, held ? .3 : .36 + k*.08);
-      if (held){ api.ui('m_cnt', '♥×999', 'big', 50, 22, { color:'#ffffff', rot:-4, scale:1.7 + punch(f, F_999, 6)*1.3 }); if (f < F_999 + 2) api.tint('#ffffff', .5); else if (f < F_999 + 4) api.tint('#5a1230', .35); zoom = 1 + punch(f, F_999, 5)*.1; }
-      else api.ui('m_cnt', '♥×' + cnt, 'big', 50, 22, { color:'#ff5d9e', rot:(f % 4 < 2 ? -3 : 3), scale:1.2 + k*.5 });
-    }
-    bar = f < C_STORM ? 1 : 1 - seg(f, C_STORM, C_STORM + 6);
+    else { api.pose(A, 'kitaH'); k = back(seg(f, F_ARMS, F_ARMS + 6)); A.obj.scale.set(1.08 - k*.08, .86 + k*.14, 1); }
+    B.obj.visible = false;
+    k = ease(seg(f, C_SKY, C_STORM));
+    cam(api, st, AX + 1.25 - k*.2, .14, 2.75 - k*.35, AX + .1, 1.45 + k*.15, 0, 46, up ? decay(f, F_ARMS, 8, .05) : 0);
+    backdrop(api, st, 9, f < F_ARMS + 20 ? '#f7c6a2' : '#ff86b8');
+    if (up && f < F_ARMS + 20) discAt(api, st, st.disc, 8.7, outC(seg(f, F_ARMS, F_ARMS + 20))*30 + .01, -1.2, 2.2, '#ff86b8');
+    if (up) rain(Math.floor(seg(f, F_ARMS + 4, C_STORM)*30), AX + .3, 5, 1.6, 7, .3, -1.0);   // 雨はまほろの奥だけ（手前の大きいハートで本人を隠さない）
+    if (up) api.ui('m_mote', '— 全社モテ期 —', 'mid', 60, 22, { color:'#ffffff', scale:1.2 + punch(f, F_ARMS, 6)*.6 });
+    roll = 3; bar = 1;
   }
   else if (f < C_SIL){
-    /* --- ハートに埋まった相手。地鳴りに気づいて振り向く --- */
-    var turn = f >= F_TURN; k = seg(f, C_RUM, C_SIL);
-    put(api, B, BX, 0, turn ? 1 : -1); api.pose(B, turn ? 'block' : 'hitL'); setFace(B, turn ? 'surprise' : 'sad');
-    A.obj.visible = false;
-    pile(NPILE, k*.035, 0); rain(8, BX, 4, 2, 5, .26);
-    sv = ((f % 2) ? 1 : -1)*k*.02;
-    cam(api, st, BX - .95 + (turn ? .12 : 0), hbY - .02, 2.15 - k*.2, BX + .02, hbY - .22, 0, 26, sv);
+    /* --- 4 1段目：ハートの豪雨。相手の斜め上から、正面の引きへゆっくり下りる。頭にポコポコ → 埋まる → ♥×999 で止め --- */
+    var held = f >= F_999, cnt = count(), lastI = -1; for (i = 0; i < IMP.length; i++) if (f >= IMP[i]) lastI = i;
+    put(api, A, AX, 0, 1); api.pose(A, held ? 'bijoH' : 'kitaH');
+    // 相手：当たるたびに 1 フレームでのけぞる → だんだん埋まる
+    put(api, B, BX, 0, -1);
+    if (lastI < 0){ api.pose(B, 'guard'); setFace(B, 'surprise'); }
+    else if (f < IMP[IMP.length - 1] + 6){ api.pose(B, lastI % 2 ? 'hitL' : 'hitH'); q = punch(f, IMP[lastI], 5); B.obj.scale.set(1 + q*.08, 1 - q*.12, 1 + q*.08); B.obj.position.x += decay(f, IMP[lastI], 5, .05); }
+    else if (!held){ api.pose(B, ((f/8) | 0) % 2 ? 'hitL' : 'hitH'); B.obj.position.x += ((f % 2) ? .015 : -.015); }
+    else { api.pose(B, 'hitL'); setFace(B, 'sad'); }
+    pile(Math.floor(seg(f, IMP[2], F_999 - 4)*NPILE), held ? 0 : .012, 0);
+    k = ease(seg(f, C_STORM, F_999 - 6));
+    sv = held ? decay(f, F_999, 8, .09) : lastI >= 0 ? decay(f, IMP[lastI], 5, .03 + lastI*.006) : 0;
+    cam(api, st, lerp(BX + .5, .1, k), lerp(4.4, 1.5, k), lerp(4.0, 7.3, k) - (held ? .3 : 0), lerp(BX - .1, .25, k), lerp(.95, 1.3, k), 0, lerp(34, 30, k), sv);
     backdrop(api, st, 12, '#ff86b8');
-    api.ui('m_dodo', 'ドドド…', 'mid', 80, 62, { color:'#5a1230', size:14 + k*22, rot:-6 + ((f % 2) ? 1.5 : -1.5), alpha:.5 + k*.5 });
-    if (turn && f < F_TURN + 10) api.ui('m_ex', '！', 'cue', 30, 26, { color:'#ffffff', scale:1 + punch(f, F_TURN, 5) });
+    rain(held ? 14 : Math.floor(lerp(26, NH, k)), lerp(BX, 0, k), lerp(4, 9, k), 3.2, 6.5, held ? .3 : .34);
+    for (i = 0; i < IMP.length; i++){ t = f - IMP[i]; if (t < -14 || t > 12) continue;
+      if (t < 0) heartAt(st.imp[i], BX + (hs(i, 31) - .5)*.12, hbY + .12 + (-t)*.32, .05, .34, i*.7);
+      else { var bt = t/12, sd = i % 2 ? 1 : -1; heartAt(st.imp[i], BX + sd*bt*1.1, hbY + .12 + Math.sin(bt*PI)*.6 - bt*.3, .05 + bt*.5, .34, i*.7 + sd*t*.4, 1 + punch(f, IMP[i], 3)*.5); } }
+    if (held){ api.ui('m_cnt', '♥×999', 'big', 70, 24, { color:'#ffffff', rot:5, scale:1.7 + punch(f, F_999, 6)*1.0 }); if (f < F_999 + 2) api.tint('#ffffff', .5); else if (f < F_999 + 4) api.tint('#5a1230', .35); zoom = 1 + punch(f, F_999, 5)*.1; }
+    else api.ui('m_cnt', '♥×' + cnt, 'big', 70, 24, { color:'#ff5d9e', rot:5, scale:1.1 + seg(f, C_STORM, F_999)*.5 + (lastI >= 0 ? punch(f, IMP[lastI], 5)*.3 : 0) });
     bar = 1;
   }
-  else if (f < C_LOW){
-    /* --- 望遠：夕日を背に、横一列のシルエット --- */
+  else if (f < C_TRA){
+    /* --- 5 2段目の頭：望遠。夕日を背に、横一列のシルエットが走ってくる --- */
     A.obj.visible = false; B.obj.visible = false;
-    k = seg(f, C_SIL, C_LOW); sv = ((f % 2) ? 1 : -1)*(.01 + k*.02);
+    k = seg(f, C_SIL, C_TRA); sv = Math.sin(f*1.1)*(.008 + k*.014);
     var Y0 = 300;
     cam(api, st, -5, Y0 + .62, 0, 14, Y0 + 1.15, 0, lerp(11.5, 9.5, k), sv);
     backdrop(api, st, 26, '#ff8a5c');
     discAt(api, st, st.halo, 25.6, 6.2, 0, 1.5, '#ffd9a0'); discAt(api, st, st.disc, 25.5, 4.2, 0, 1.5, '#fff3d6');
     st.floor.visible = true; st.floor.position.y = Y0; st.floor.material.color.set('#1c0a16');
-    for (j = 0; j < NC; j++){ var zl = (j - (NC - 1)/2)*.66, xr = 14.5 + hs(j, 41)*1.8 - (f - C_SIL)*.1, ph = f*.62 + j*1.9;
+    for (j = 0; j < NC; j++){ var zl = (j - (NC - 1)/2)*.66, xr = 14.5 + hs(j, 41)*1.8 - (f - C_SIL)*.07, ph = f*.5 + j*1.9;
       runner(cw[j], xr, Y0, zl, -1, ph, -PI/2 + (hs(j, 42) - .5)*.2);
-      if (j < st.dust.length){ var dm = st.dust[j], du = ((f + j*4) % 10)/10; dm.visible = true; dm.position.set(xr + .4 + du*.6, Y0 + .12 + du*.25, zl); dm.scale.setScalar(.14 + du*.2); } }
-    api.ui('m_dodo', 'ドドドドド', 'cue', 50, 80, { color:'#ffffff', size:26 + k*22, rot:((f % 2) ? 1 : -1) });
-    bar = 1;
-  }
-  else if (f < C_COW){
-    /* --- 地面すれすれの広角あおり：足がカメラをまたいでいく --- */
-    A.obj.visible = false; B.obj.visible = false;
-    k = seg(f, C_LOW, C_COW); sv = ((f % 2) ? 1 : -1)*lerp(.03, .07, k)*(.7 + hs(f, 4)*.6);
-    var cx0 = BX + 1.2;
-    cam(api, st, cx0, .11, .25, cx0 + 4, 1.45, 0, 54, sv);
-    backdrop(api, st, 16, '#ff86b8');
-    for (j = 0; j < NC; j++){ var xj = cx0 + 3.2 + j*.82 - (f - C_LOW)*.4, sd2 = j % 2 ? 1 : -1, zj = .25 + sd2*(.42 + (j % 3)*.3), leap = j % 4 === 2, yj = 0, ph2 = f*.7 + j*2.1;
-      if (leap){ zj = .25; yj = Math.max(0, 1.05 - Math.pow((xj - cx0)/1.5, 2)*1.05); }
-      runner(cw[j], xj, yj, zj, -1, ph2, -PI/2 + sd2*.12);
-      if (false){ var dm2 = st.dust[j], du2 = ((f + j*3) % 8)/8; dm2.visible = true; dm2.position.set(xj + .5 + du2*.5, .1 + du2*.2, zj); dm2.scale.setScalar(.1 + du2*.16); } }
-    rain(10, cx0 + 2.5, 6, 3, 6, .3);
-    api.ui('m_dodo', 'ドドドドドドド', 'big', 50, 80, { color:'#ffffff', rot:-4 + ((f % 2) ? 1.5 : -1.5), scale:1.15 + k*.4 });
-    roll = 8;
-  }
-  else if (f < C_TRA){
-    /* --- ウィップパン → 相手に急ズーム「えっ」 --- */
-    A.obj.visible = false; k = seg(f, C_COW, C_COW + 4); var e4 = outC(k);
-    put(api, B, BX, 0, 1); api.pose(B, 'block'); setFace(B, 'surprise'); B.obj.position.x += ((f % 2) ? .025 : -.025);
-    pile(NPILE, .05, 0);
-    sv = ((f % 2) ? 1 : -1)*.05;
-    cam(api, st, BX - 1.55, 1.0, 2.9, BX + (1 - e4)*4.5, .98, 0, lerp(44, 23, e4), sv);
-    backdrop(api, st, 12, '#ff86b8');
-    blur = (1 - e4)*9; api.tint('#1c0a16', seg(f, C_COW + 3, C_TRA)*.42);
-    if (f >= C_COW + 4) api.ui('m_e', 'えっ', 'cue', 30, 28, { color:'#ffffff', rot:-8, scale:1 + punch(f, C_COW + 4, 5)*.8 });
+      if (j < st.dust.length){ var dm = st.dust[j], du = ((f + j*4) % 12)/12; dm.visible = true; dm.position.set(xr + .4 + du*.6, Y0 + .12 + du*.25, zl); dm.scale.setScalar(.14 + du*.2); } }
+    api.ui('m_dodo', f < C_SIL + 14 ? 'ドドド…' : 'ドドドドド', 'cue', 50, 80, { color:'#ffffff', size:26 + k*22, rot:Math.sin(f*.8)*1.5 });
     bar = 1;
   }
   else if (f < C_QUIET){
-    /* --- 2段目の山場：踏まれる → まほろを囲む --- */
-    var flat = f >= F_FLAT, lastP = -1; for (j = 0; j < NC; j++) if (f >= passT(j)) lastP = j;
+    /* --- 6 2段目：相手「えっ」→ 踏まれる → まほろを囲む。1 本の送り（相手から左へ送りながら上がる）。走る人はカメラから 4m 以上離す --- */
+    var flat = f >= F_FLAT, lastP = -1, endP = passT(NC - 1); for (j = 0; j < NC; j++) if (f >= passT(j)) lastP = j;
     put(api, A, AX, 0, 1); api.pose(A, 'bijoH');
     // 相手：1 フレームでぺちゃんこ。踏まれるたびに潰れて跳ねる
-    if (!flat){ put(api, B, BX, 0, 1); api.pose(B, 'block'); setFace(B, 'surprise'); pile(NPILE, .05, 0); }
-    else { q = lastP >= 0 ? punch(f, passT(lastP), 6) : 0; put(api, B, BX, 0, -1); api.pose(B, 'down'); B.obj.position.y += f < C_SUR ? q*.07 : 0; B.obj.scale.set(1 + q*.12, 1 - q*.3, 1 + q*.12); pile(NPILE, 0, f - F_FLAT + 1);
-      if (f >= C_SUR) B.obj.position.x += (f % 6 < 2 ? .012 : 0); }
+    if (!flat){ put(api, B, BX, 0, 1); api.pose(B, 'block'); setFace(B, 'surprise'); pile(NPILE, .02, 0); }
+    else { q = punch(f, passT(lastP), 6); put(api, B, BX, 0, -1); api.pose(B, 'down'); B.obj.position.y += f < endP + 8 ? q*.07 : 0; B.obj.scale.set(1 + q*.12, 1 - q*.3, 1 + q*.12); pile(NPILE, 0, f - F_FLAT + 1);
+      if (f >= endP + 8) B.obj.position.x += (f % 12 < 2 ? .012 : 0); }
     // 足跡：踏まれた数だけ増える
     for (j = 0; j <= Math.min(lastP, st.foot.length - 1); j++){ var fm = st.foot[j]; fm.visible = true; fm.position.set(BX + (hs(j, 51) - .5)*1.25, .3, .02 + (hs(j, 52) - .5)*.3); fm.rotation.set(-PI/2, 0, PI/2 + (hs(j, 53) - .5)*.9); fm.scale.setScalar(1.25 + punch(f, passT(j), 4)*.6); }
     // 社員：走ってきて、まほろの周りの持ち場へ
-    for (j = 0; j < NC; j++){ var sx = AX + SLOT_X[j], sz = SLOT_Z[j], rx = BX + 2.2 + j*.7 - (f - C_TRA)*.34;
-      if (rx > sx){ var near = Math.max(0, .34 - Math.abs(rx - BX)*.5), kz = seg(rx, BX, sx); runner(cw[j], rx, flat || rx > BX ? near : 0, lerp(sz*.45, sz, kz), -1, f*.75 + j*2.1); }
+    for (j = 0; j < NC; j++){ var sx = AX + SLOT_X[j], sz = SLOT_Z[j], rx = BX + RUN_X0 + j*.7 - (f - C_TRA)*RUN_V;
+      if (rx > sx){ var near = Math.max(0, .34 - Math.abs(rx - BX)*.5), kz = seg(rx, BX, sx); runner(cw[j], rx, flat || rx > BX ? near : 0, lerp(sz*.45, sz, kz), -1, f*.5 + j*2.1); }
       else cheer(cw[j], j, sx, sz); }
-    for (i = 0; i < 6; i++){ var dm3 = st.dust[i], du3 = ((f + i*5) % 12)/12; if (f > C_SUR + 6) break; dm3.visible = true; dm3.position.set(BX + (hs(i, 54) - .5)*1.6 - du3*.3, .1 + du3*.35, .3 + (i % 3)*.2); dm3.scale.setScalar((.1 + du3*.2)*(flat ? 1 : .4)); }
+    for (i = 0; i < 6; i++){ var dm3 = st.dust[i], du3 = ((f + i*5) % 12)/12; if (f > endP + 10) break; dm3.visible = true; dm3.position.set(BX + (hs(i, 54) - .5)*1.6 - du3*.3, .1 + du3*.35, .3 + (i % 3)*.2); dm3.scale.setScalar((.1 + du3*.2)*(flat ? 1 : .4)); }
+    k = ease(seg(f, F_FLAT - 2, C_QUIET - 6)); sv = lastP >= 0 ? decay(f, passT(lastP), 5, .04) : 0;
+    cam(api, st, lerp(BX + .7, 1.2, k), lerp(1.0, 3.4, k), lerp(5.2, 5.6, k), lerp(BX + .5, -1.0, k), lerp(.9, 1.1, k), 0, lerp(30, 36, k), sv);   // 終わりは高めの正面寄り：囲まれたまほろの頭が人垣の上に出る
     backdrop(api, st, 12, '#ff86b8'); rain(14, 0, 9, 3, 6.5, .28);
-    if (f < C_SUR){
-      k = ease(seg(f, C_TRA + 4, C_SUR - 2)); sv = lastP >= 0 ? decay(f, Math.round(passT(lastP)), 5, .05 + lastP*.006) : ((f % 2) ? .02 : -.02);
-      var tcx = lerp(BX + .5, AX + 1.5, k);
-      cam(api, st, tcx, .5, 5.7, tcx - .25, .95, 0, 30, sv);
-      if (flat && f < passT(NC - 1) + 6) api.ui('m_mugyu', ['むぎゅ', 'ぐえ', 'ふぎゃ'][Math.max(0, lastP) % 3], 'cue', lerp(64, 84, k), 66, { color:'#ffffff', rot:(lastP % 2 ? 8 : -8), scale:.8 + punch(f, passT(Math.max(0, lastP)), 5)*.7 });
-      api.ui('m_san', 'まほろさ〜ん♡', 'mid', 42, 20, { color:'#ffffff', rot:-3, scale:1.1 + (f % 6 < 3 ? .05 : 0) });
-      roll = -3;
-    } else {
-      k = ease(seg(f, C_SUR, C_QUIET)); var ang = lerp(.35, 1.12, k);
-      cam(api, st, AX + .3 + Math.sin(ang)*5.6, lerp(1.1, 2.7, k), Math.cos(ang)*5.6, AX + .5, 1.15, 0, 32);
-      api.ui('m_kya', 'キャー♡', 'line', 26, 24 + ((f % 8 < 4) ? 0 : 1.5), { scale:1.3 });
-      if (f >= C_SUR + 6) api.ui('m_kessai', '決裁して♡', 'line', 68, 20 + ((f % 8 < 4) ? 1.5 : 0), { scale:1.3 });
-      if (f >= C_SUR + 12) api.ui('m_kocchi', 'こっち向いて〜♡', 'line', 50, 36, { scale:1.15 });
-      roll = 4;
-    }
+    if (f >= C_TRA + 2 && f < C_TRA + 2 + TXT){ q = scr(st, BX - .7, hbY + .25, 0); api.ui('m_e', 'えっ', 'cue', q[0], q[1], { color:'#ffffff', rot:-8, scale:1 + punch(f, C_TRA + 2, 5)*.8 }); }
+    if (flat && f < F_FLAT + TXT){ q = scr(st, BX + .2, 1.25, 0); api.ui('m_mugyu', lastP < 3 ? 'むぎゅ' : lastP < 6 ? 'むぎゅ ぐえ' : 'むぎゅ ぐえ ふぎゃ', 'cue', q[0], q[1], { color:'#ffffff', rot:-6, scale:.8 + punch(f, passT(lastP), 5)*.4 }); }
+    if (f >= C_QUIET - TXT) api.ui('m_san', 'まほろさ〜ん♡ 決裁して♡', 'line', 40, 20, { scale:1.3 });
+    bar = 1;
   }
   else if (f < F_FIN){
-    /* --- 無音の溜め：暗転、スポット。背後に、いつの間にかまほろ --- */
+    /* --- 7 無音の溜め：暗転、スポット。背後に、いつの間にかまほろ --- */
     k = seg(f, C_QUIET, F_FIN);
-    put(api, B, BX, 0, -1); api.pose(B, f < 384 ? 'down' : f < 392 ? 'getup' : 'hitL'); setFace(B, f >= 404 ? 'surprise' : 'sad');
-    if (f >= 392) B.obj.position.x += Math.sin(f*.5)*.012;                                      // ふらふら
-    if (f >= F_BEHIND){ var slide = outC(seg(f, F_BEHIND, F_BEHIND + 4)); put(api, A, lerp(BX + 1.9, AX2, slide), 0, -1, 1, -.18); api.pose(A, 'bijoW'); setFace(A, 'wink'); aNow = AX2; }
+    put(api, B, BX, 0, -1); api.pose(B, f < C_QUIET + 5 ? 'down' : f < C_QUIET + 10 ? 'getup' : 'hitL'); setFace(B, f >= F_BEHIND + 4 ? 'surprise' : 'sad');
+    if (f >= C_QUIET + 10) B.obj.position.x += Math.sin(f*.3)*.012;                              // ふらふら
+    if (f >= F_BEHIND){ var slide = outC(seg(f, F_BEHIND, F_BEHIND + 6)); put(api, A, lerp(BX + 1.9, AX2, slide), 0, -1, 1, -.18); api.pose(A, 'bijoW'); setFace(A, 'wink'); aNow = AX2; }
     else A.obj.visible = false;
     cam(api, st, BX - 1.75 + k*.2, 1.12, 3.3 - k*.55, BX + .3, 1.12, 0, 30);
     darkSet(st, '#0d0612', '#120a16');
     st.pool.visible = true; st.pool.position.set(BX + .25, .03, 0); st.pool.scale.setScalar(1.45);
     st.cone.visible = true; st.cone.position.set(BX + .25, 3.5, 0); st.cone.scale.set(1.45, 7, 1.45);
     st.shadow[0].visible = true; st.shadow[0].position.set(BX, .04, 0); if (f >= F_BEHIND){ st.shadow[1].visible = true; st.shadow[1].position.set(A.obj.position.x, .04, -.18); }
-    if (f >= F_BEHIND + 5) api.ui('m_boku', '僕がやっとくから〜', 'line', 64, 22, { scale:1.35 });
-    if (f >= 404) api.ui('m_bq', '!?', 'mid', 36, 30, { color:'#ffffff', rot:-10 });
+    if (f >= F_BEHIND){ api.ui('m_boku', '僕がやっとくから〜', 'line', 64, 22, { scale:1.35 }); api.ui('m_bq', '!?', 'mid', 36, 30, { color:'#ffffff', rot:-10, scale:back(seg(f, F_BEHIND, F_BEHIND + 7)) }); }
     if (f < C_QUIET + 2) api.tint('#000000', 1 - (f - C_QUIET)*.5);
     bar = 1;
   }
-  else if (f < F_HIT){
-    /* --- 決めの構え：薔薇を一輪、頭にそっと置く（スロー） --- */
-    k = ease(seg(f, F_FIN, F_HIT - 1)); aNow = AX2;
-    put(api, B, BX, 0, -1); api.pose(B, 'hitL'); setFace(B, 'surprise');
-    put(api, A, AX2, 0, -1, 1, -.18); api.pose(A, 'roseW', 'roseH', k); setFace(A, 'wink');
-    var hp = roseInHand(A, -1, lerp(.3, 1.25, k), .8), rxp = lerp(hp.x, BX + .06, k), ryp = lerp(hp.y, hbY + .1, k*k);
-    st.rose.position.set(rxp, ryp, lerp(hp.z, .04, k));
-    cam(api, st, BX - .8 + k*.1, hbY + .4, 1.5 - k*.22, BX + .12, hbY + .04, 0, 22);
-    darkSet(st, '#0d0612', '#120a16'); st.cone.visible = true; st.cone.position.set(BX + .25, 3.5, 0); st.cone.scale.set(1.45, 7, 1.45);
-    for (i = 0; i < 3; i++){ var pm2 = st.pet[i]; pm2.visible = true; pm2.position.set(BX - .3 + i*.32, hbY + .55 - ((f - F_FIN + i*9) % 30)*.012, .25); pm2.rotation.set(f*.07 + i, f*.05, i); pm2.scale.set(.05, .032, .05); }
-    if (f >= F_FIN + 8) api.ui('m_so', 'そっ…', 'mid', 26, 30, { color:'#ffd1e3', alpha:seg(f, F_FIN + 8, F_FIN + 12) });
-    roll = 4; bar = 1;
-  }
-  else if (f < C_LAND){
-    /* --- 止め（20F）→ ハート形の爆発 --- */
-    var stop = f < F_REL, kS = seg(f, F_HIT, F_REL), tRel = Math.max(0, (f - F_REL)/60); aNow = AX2;
-    var EX = BX, EY = hbY - .25;
-    put(api, A, AX2, 0, -1, 1, -.18); api.pose(A, stop ? 'roseH' : 'bijoH'); setFace(A, 'wink');
+  else if (f < C_HERO){
+    /* --- 8・9 決め：薔薇を一輪、頭にそっと置く → 止め 20F → ハート形の爆発 → 相手が落ちてきて、背中に薔薇がプスッ --- */
+    var pre = f < F_HIT, stop = !pre && f < F_REL, wide = f >= C_EXP, kS = seg(f, F_HIT, F_REL), tRel = Math.max(0, (f - F_REL)/60); aNow = AX2;
+    var EX = BX, EY = hbY - .25, LX = .55, fallF = F_THUD - 10, thud = f >= F_THUD, stick = f >= F_STICK;
+    // カメラ：8 は相手の斜め前から 1 本（置くあいだ、じわっと寄る。止めの頭でズームの一撃）／9 は引きの絵から、落ちてくる所へ下りて寄る
+    sv = stop ? decay(f, F_HIT, 20, .16) : 0; sh = f >= F_REL ? decay(f, F_REL, 22, .2) : 0;
+    if (!wide){ k2 = ease(seg(f, F_FIN, F_HIT)); cam(api, st, BX - 1.3 + k2*.1, 1.2, 3.5 - k2*.4, BX + .2, 1.15, 0, 32, sv, sh*.4); if (stop){ zoom = 1 + punch(f, F_HIT, 6)*.22; roll = -3; } bar = 1; }
+    else { k2 = ease(seg(f, F_REL + 22, F_THUD + 4)); sv = decay(f, F_THUD, 10, .1) + decay(f, F_STICK, 4, .03);
+      cam(api, st, lerp(.2, LX - .3, k2), lerp(1.9, .45, k2), lerp(9.4, 4.4, k2), lerp(.9, LX + .25, k2), lerp(3.0, .65, k2), 0, lerp(33, 34, k2), sv, sh); }
+    // まほろ：与えた側は小さく震える
+    put(api, A, AX2, 0, -1, 1, wide ? -.5 : -.18); k = ease(seg(f, F_FIN, F_HIT - 1));
+    if (pre) api.pose(A, 'roseW', 'roseH', k); else api.pose(A, stop ? 'roseH' : f < fallF ? 'bijoH' : 'guard');
+    setFace(A, 'wink');
     if (stop && f < F_HIT + 4) A.obj.position.x += ((f % 2) ? .012 : -.012);
-    // 相手：止めの間は大きく震える（大→小）。解放で空へ
+    // 相手：止めの間は大きく震える（大→小）。解放で空へ → 落ちてくる
     var amp = stop ? lerp(.17, .04, kS) : 0, bsx = stop ? ((f % 2) ? 1 : -1)*amp : 0, bsy = stop ? (hs(f, 3) - .5)*amp*.6 : 0;
-    put(api, B, BX + bsx - tRel*3.2, bsy + (stop ? 0 : .3 + tRel*30), -1); api.pose(B, 'hitH'); setFace(B, 'surprise');
-    if (!stop){ B.obj.rotation.z = (f - F_REL)*.7; B.obj.visible = f < F_REL + 22; }
-    // 薔薇：止めの間は頭の上。解放で真上へ
-    var rs = st.rose; rs.visible = true; rs.scale.setScalar(.8);
-    if (stop){ rs.position.set(BX + .06 + bsx, hbY + .1 + bsy, .04); rs.rotation.set(0, 0, 1.25); }
-    else { rs.position.set(BX + .3, hbY + .2 + tRel*22, .04); rs.rotation.set(0, 0, 1.25 + (f - F_REL)*.5); rs.visible = f < F_REL + 20; }
-    // ハート形：止めの間にふくらむ → 閃光 → ハートの輪郭に沿って爆炎 → 煙
-    if (stop){
+    if (f < F_REL){ put(api, B, BX + bsx, bsy, -1); api.pose(B, pre ? 'hitL' : 'hitH'); setFace(B, 'surprise'); }
+    else if (f < fallF){ put(api, B, BX - tRel*3.2, .3 + tRel*30, -1); api.pose(B, 'hitH'); setFace(B, 'surprise'); B.obj.rotation.z = (f - F_REL)*.7; B.obj.visible = f < F_REL + 22; }
+    else if (!thud){ put(api, B, LX, lerp(11, .2, inQ(seg(f, fallF, F_THUD))), -1, 1, .5); api.pose(B, 'hitH'); B.obj.rotation.z = (f - fallF)*.6; }
+    else { q = punch(f, F_THUD, 7); put(api, B, LX, 0, -1, 1, .5); api.pose(B, 'down'); B.obj.position.y += Math.sin(seg(f, F_THUD, F_THUD + 10)*PI)*.12; B.obj.scale.set(1 + q*.18, 1 - q*.4, 1 + q*.18); }
+    // 薔薇：手 → 頭の上 → 真上へ → 落ちてきて背中に刺さる
+    var rs = st.rose;
+    if (pre){ var hp = roseInHand(A, -1, lerp(.3, 1.25, k), .8); rs.position.set(lerp(hp.x, BX + .06, k), lerp(hp.y, hbY + .1, k*k), lerp(hp.z, .04, k)); }
+    else if (stop){ rs.visible = true; rs.scale.setScalar(.8); rs.position.set(BX + .06 + bsx, hbY + .1 + bsy, .04); rs.rotation.set(0, 0, 1.25); }
+    else if (f < F_THUD - 2){ rs.visible = f < F_REL + 20; rs.scale.setScalar(.8); rs.position.set(BX + .3, hbY + .2 + tRel*22, .04); rs.rotation.set(0, 0, 1.25 + (f - F_REL)*.5); }
+    else { rs.visible = true; rs.scale.setScalar(1.25);
+      if (!stick){ rs.position.set(LX - .12, lerp(7.5, .68, inQ(seg(f, F_THUD - 2, F_STICK))), .5); rs.rotation.set(0, 0, .1); }
+      else { rs.position.set(LX - .12, .68 - punch(f, F_STICK, 3)*.04, .5); rs.rotation.set(0, 0, .1 + Math.sin((f - F_STICK)*1.3)*.35*(1 - seg(f, F_STICK, F_STICK + 12))); } }
+    // 背景と光
+    if (pre){
+      darkSet(st, '#0d0612', '#120a16'); st.cone.visible = true; st.cone.position.set(BX + .25, 3.5, 0); st.cone.scale.set(1.45, 7, 1.45);
+      for (i = 0; i < 3; i++){ var pm2 = st.pet[i]; pm2.visible = true; pm2.position.set(BX - .3 + i*.32, hbY + .55 - ((f - F_FIN + i*9) % 30)*.012, .25); pm2.rotation.set(f*.07 + i, f*.05, i); pm2.scale.set(.05, .032, .05); }
+    }
+    else if (stop){
+      // ハート形：止めの間にふくらむ
       var hx1 = st.hx; hx1.visible = true; hx1.position.set(EX, EY + .15, -.45); face(api, hx1); hx1.scale.setScalar(lerp(.7, 1.75, outC(kS)) + (f % 2)*.07);
       var br = st.burst; br.visible = true; br.position.set(EX, EY + .15, -.6); face(api, br, f*.08); br.scale.setScalar(lerp(1.6, 3.2, outC(kS)) + (f % 2)*.12);
       backdrop(api, st, 1.15, f < F_HIT + 8 ? ['#ffffff', '#2a0a1c', '#ffffff', '#ff2f7e'][((f - F_HIT) >> 1) % 4] : '#ff2f7e', f < F_HIT + 8 ? null : '#ffffff', f*.02, .5);
-    } else {
+    }
+    else {
+      // 閃光 → ハートの輪郭に沿って爆炎（煙は下の共通のところ）
       backdrop(api, st, 14, '#ff86b8');
       t = seg(f, F_REL, F_REL + 10); if (t < 1){ var hx2 = st.hx; hx2.visible = true; hx2.position.set(EX, EY + .3, -.7); face(api, hx2); hx2.scale.setScalar(lerp(1.9, 5.2, outC(t))); for (i = 0; i < 4; i++) hx2.userData.parts[i].material.opacity = 1 - t*t; }
       var fl = st.flash, tf = seg(f, F_REL, F_REL + 5); if (tf < 1){ fl.visible = true; fl.position.set(EX, EY + .2, .3); fl.scale.setScalar(lerp(.9, 2.8, outC(tf))*(1 - tf*tf*.6)); }
       for (i = 0; i < st.fire.length; i++){ var fi = st.fire[i], t3 = seg(f, F_REL + 1 + (i % 3), F_REL + 26 + (i % 3)*2); if (t3 <= 0 || t3 >= 1) continue;
         var hp3 = heartPt(i/st.fire.length*PI*2 + .2), R3 = outC(t3)*2.9; fi.visible = true; fi.position.set(EX + hp3[0]*R3, EY + .4 + hp3[1]*R3 + t3*.3, -.3 + (i % 3)*.25);
         fi.scale.setScalar((.26 + hs(i, 2)*.24)*Math.sin(Math.min(1, t3*1.3)*PI*.5)*(1 - inQ(seg(t3, .55, 1)))); }
+      if (f >= fallF - 6) rain(10, 0, 9, 3, 6.5, .26);
+      if (thud) for (i = 0; i < 6; i++){ var d6 = st.dust[i], t6 = seg(f, F_THUD, F_THUD + 16); if (t6 >= 1) break; d6.visible = true; d6.position.set(LX + (i - 2.5)*.36*(1 + t6), .12 + t6*.2 + (i % 2)*.1, .7); d6.scale.setScalar(.22*Math.sin(t6*PI)); }
     }
-    if (f >= F_HIT && f < F_HIT + 8) api.tint(['#ffffff', '#2a0a1c', '#ffffff', '#ff2f7e'][((f - F_HIT) >> 1) % 4], .5);
+    if (!pre && f < F_HIT + 8) api.tint(['#ffffff', '#2a0a1c', '#ffffff', '#ff2f7e'][((f - F_HIT) >> 1) % 4], .5);
     else if (f >= F_REL && f < F_REL + 4) api.tint((f - F_REL) < 2 ? '#ffffff' : '#2a0a1c', .5);
-    // 揺れ：止めは縦、解放は横。ズームの一撃は止めの頭
-    sv = stop ? decay(f, F_HIT, 20, .16) : 0; sh = stop ? 0 : decay(f, F_REL, 22, .2);
-    if (stop){ zoom = 1 + punch(f, F_HIT, 6)*.22; cam(api, st, BX - 1.35, 1.2, lerp(3.5, 3.3, kS), BX + .2, 1.28, 0, 30, sv); roll = -6; }
-    else { var up2 = outC(seg(f, F_REL, C_LAND - 4)); cam(api, st, .2, 1.6 + up2*.5, 8.2 + up2*1.6, .9, 1.9 + up2*2.0, 0, 30 + up2*4, 0, sh); }
+    // 文字
+    if (pre && f >= F_FIN + 2) api.ui('m_so', 'そっ…', 'mid', 26, 30, { color:'#ffd1e3', alpha:seg(f, F_FIN + 2, F_FIN + 6) });
     if (stop) api.ui('m_kyun', 'キュン', 'big', 22, 24, { color:'#ffffff', rot:-10 + ((f % 2) ? 2 : -2), scale:1.2 + punch(f, F_HIT, 5)*.8 });
-    if (stop) bar = 1;
+    if (thud && f < F_THUD + TXT){ q = scr(st, LX - 1.05, .8, .5); api.ui('m_beta', 'べちゃ', 'cue', q[0], q[1], { color:'#ffffff', rot:-8, scale:1 + punch(f, F_THUD, 5)*.8 }); }
+    if (stick){ q = scr(st, LX + .6, 1.15, .5); api.ui('m_pusu', 'プスッ', 'mid', q[0], q[1], { color:'#ffd1e3', rot:8, scale:1 + punch(f, F_STICK, 4)*.7 }); }
   }
-  if (f >= F_REL){
-    /* ハート形の煙：爆発のあと空に残り、ゆっくり上がって薄れる（解放〜最後まで共通） */
+  if (f >= F_REL && f < C_HERO){
+    /* ハート形の煙：爆発のあと空に残り、ゆっくり上がって薄れる */
     var EXs = BX, EYs = hbY + .15;
-    for (i = 0; i < st.smoke.length; i++){ var sm = st.smoke[i], t4 = seg(f, F_REL + 8 + (i % 4)*2, LEN + 30); if (t4 <= 0 || f >= C_HERO) continue;
+    for (i = 0; i < st.smoke.length; i++){ var sm = st.smoke[i], t4 = seg(f, F_REL + 8 + (i % 4)*2, LEN + 30); if (t4 <= 0) continue;
       var hp4 = heartPt(i/st.smoke.length*PI*2), R4 = 2.9 + outC(seg(t4, 0, .25))*.5; sm.visible = true; sm.position.set(EXs + hp4[0]*R4, EYs + hp4[1]*R4 + t4*3.2, -.9 + (i % 3)*.2);
       sm.scale.setScalar((.42 + hs(i, 4)*.3)*outC(seg(t4, 0, .12))*(1 - seg(t4, .2, .75)*.75)); }
     // 花びら：爆発から四方へ
-    if (f < C_LAND) for (i = 0; i < NPET; i++){ var pt = (f - F_REL)/60, pa = hs(i, 61)*PI*2, ps = 3 + hs(i, 62)*6, pmx = st.pet[i]; pmx.visible = true;
+    if (f < F_REL + 44) for (i = 0; i < NPET; i++){ var pt = (f - F_REL)/60, pa = hs(i, 61)*PI*2, ps = 3 + hs(i, 62)*6, pmx = st.pet[i]; pmx.visible = true;
       pmx.position.set(EXs + Math.cos(pa)*ps*pt, Math.max(.05, EYs + Math.sin(pa)*ps*pt + 2*pt - 6*pt*pt), (hs(i, 63) - .5)*3*pt); pmx.rotation.set(f*.3 + i, f*.2, f*.25 + i); pmx.scale.set(.11, .07, .11); }
-  }
-  if (f >= F_REL && f < C_HERO){
     /* 社員は、暗転のあいだもずっとまほろの持ち場の周り（決めのあと、引きの絵に入る） */
     for (j = 0; j < NC; j++) cheer(cw[j], j, AX + SLOT_X[j]*.9 - .6, SLOT_Z[j] - .3);
   }
-  if (f >= C_LAND && f < C_HERO){
-    /* --- 地面すれすれ：相手が落ちてきて、背中に薔薇がプスッ --- */
-    var LX = .55, thud = f >= F_THUD, stick = f >= F_STICK; aNow = AX2;
-    put(api, A, AX2, 0, -1, 1, -.5); api.pose(A, 'guard');
-    if (!thud){ put(api, B, LX, lerp(11, .2, inQ(seg(f, C_LAND, F_THUD))), -1, 1, .5); api.pose(B, 'hitH'); B.obj.rotation.z = (f - C_LAND)*.6; }
-    else { q = punch(f, F_THUD, 7); put(api, B, LX, 0, -1, 1, .5); api.pose(B, 'down'); B.obj.position.y += Math.sin(seg(f, F_THUD, F_THUD + 10)*PI)*.12; B.obj.scale.set(1 + q*.18, 1 - q*.4, 1 + q*.18); }
-    var rr = st.rose; rr.visible = true; rr.scale.setScalar(1.25);
-    if (!stick){ rr.position.set(LX - .12, lerp(7.5, .68, inQ(seg(f, F_THUD - 2, F_STICK))), .5); rr.rotation.set(0, 0, .1); rr.visible = f >= F_THUD - 2; }
-    else { rr.position.set(LX - .12, .68 - punch(f, F_STICK, 3)*.04, .5); rr.rotation.set(0, 0, .1 + Math.sin((f - F_STICK)*1.3)*.35*(1 - seg(f, F_STICK, F_STICK + 12))); }
-    if (thud) for (i = 0; i < 6; i++){ var d6 = st.dust[i], t6 = seg(f, F_THUD, F_THUD + 16); if (t6 >= 1) break; d6.visible = true; d6.position.set(LX + (i - 2.5)*.36*(1 + t6), .12 + t6*.2 + (i % 2)*.1, .7); d6.scale.setScalar(.22*Math.sin(t6*PI)); }
-    sv = decay(f, F_THUD, 10, .13) + decay(f, F_STICK, 4, .03);
-    k = seg(f, C_LAND, C_HERO);
-    cam(api, st, LX - .5 + k*.15, .32, 3.5 - k*.25, LX + .25, .62, 0, 36, sv);
-    backdrop(api, st, 14, '#ff86b8'); rain(10, 0, 9, 3, 6.5, .26);
-    if (thud && f < F_THUD + 14) api.ui('m_beta', 'べちゃ', 'cue', 30, 62, { color:'#ffffff', rot:-8, scale:1 + punch(f, F_THUD, 5)*.8 });
-    if (stick) api.ui('m_pusu', 'プスッ', 'mid', 60, 60, { color:'#ffd1e3', rot:8, scale:1 + punch(f, F_STICK, 4)*.7 });
-    roll = 3;
-  }
-  else if (f >= C_HERO){
-    /* --- 決めポーズ：あおり、花びら、技名 --- */
-    k = seg(f, C_HERO, LEN); aNow = AX2; var HXX = 0;
+  if (f >= C_HERO){
+    /* --- 10 決めポーズ：あおり、花びら、技名 --- */
+    k = seg(f, C_HERO, LEN); var HXX = 0;
     put(api, A, HXX, 0, 1); A.obj.rotation.y = .3; api.pose(A, 'win'); setFace(A, 'wink'); B.obj.visible = false;
     var zz2 = lerp(1.3, 1, outC(seg(f, C_HERO, C_HERO + 5)));
     cam(api, st, HXX + 1.25 - k*.35, .5, (3.5 - k*.2)*zz2, HXX + .62, 1.22, 0, 30);
-    backdrop(api, st, 1.25, '#ff5d9e', '#ffffff', f*.012, .7);
+    backdrop(api, st, 1.25, '#ff5d9e', '#ffffff', f*.008, .7);
     var hb = st.hx2; hb.visible = true; hb.position.set(HXX + .05, 1.45, -.8); face(api, hb); hb.scale.setScalar(1.9*back(seg(f, C_HERO, C_HERO + 8)) + Math.sin(f*.2)*.04);
     petalsFall(NPET, HXX + .3, 5, 3.6, .09);
     t = punch(f, C_HERO + 2, 16); if (t > 0){ var g2 = st.glint2; g2.visible = true; g2.position.set(HXX + .14, faceA + .02, .35); face(api, g2, f*.25); g2.scale.setScalar(.2*Math.sin(Math.min(1, (1 - t)*2.2)*PI*.5)*(.4 + t*.6)); }
-    if (f >= C_HERO + 4) api.ui('m_nya', 'んゃゅょっ゛ー♡', 'cue', 66, 15, { color:'#ffffff', rot:4, scale:1 + punch(f, C_HERO + 4, 6)*.7 });
-    if (f >= C_HERO + 14) api.ui('m_name', name, 'mid', 68, 70, { color:'#ffffff', rot:-2, scale:1.5 });
-    if (f >= C_HERO + 18) api.ui('m_dmg', '-' + dmg, 'big', 68, 86, { color:'#ff3b5c', rot:-4, scale:1.3 + punch(f, C_HERO + 18, 6)*1.2 });
+    if (f >= C_HERO + 2) api.ui('m_nya', 'んゃゅょっ゛ー♡', 'cue', 66, 15, { color:'#ffffff', rot:4, scale:1 + punch(f, C_HERO + 2, 6)*.7 });
+    if (f >= C_HERO + 6) api.ui('m_dmg', name + ' -' + dmg, 'big', 66, 82, { color:'#ffffff', rot:-3, scale:1.1 + punch(f, C_HERO + 6, 6)*.6 });
     if (f < C_HERO + 2) api.tint('#ffffff', .45);
-    roll = -3;
+    roll = -2;
   }
 
   // 人形の小物は毎回しまう。カメラの傾き・ズーム・ぼかし・黒帯をまとめて反映
@@ -608,9 +510,9 @@ function clear(api, st){
 
 (window.FIGHT_CINE = window.FIGHT_CINE || {}).mahoro = {
   name: '全社モテ期',
-  len: LEN,                      // 9.67 秒
-  shortLen: 40 + LEN - F_FIN,    // カットイン 40F ＋ 決め 168F
-  finishF: F_FIN,                // 412：薔薇を置く手元から
+  len: LEN,                      // 9.97 秒
+  shortLen: 40 + LEN - F_FIN,    // カットイン 40F ＋ 決め 178F
+  finishF: F_FIN,                // 420：薔薇を置くところから
   build: build, draw: draw, clear: clear
 };
 })();

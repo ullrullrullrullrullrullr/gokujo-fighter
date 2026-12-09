@@ -1,40 +1,27 @@
 /* pekochi の3本技の演出「特上一周」（SUPER-CONTRACT.md の形で登録する）
-   25 カット・約 8.7 秒。絵コンテ（カットイン → つかみ → 3 段でエスカレート → 無音の溜め → 決め）を骨組みに、カメラで見せる。
+   10 カット・600F（等倍 60fps で 10 秒）。1 カットは 45F 以上。切り替えで見せず、1 カットの中でカメラをゆっくり動かす。
+   絵コンテ（カットイン → つかみ → 3 段でエスカレート → 無音の溜め → 決め）はそのまま。
    ── カットイン（屋上）
-     c1   0〜 13  顔の超アップへドリーイン
-     c2  14〜 26  あおり。(°д° )!! がドン
-     c3  27〜 39  肩ごしに相手を指さす
+     k1    0〜 45  あおりの顔アップへゆっくり寄る。(°д° )!! がドン
    ── つかみ（屋上がレーンになる）
-     c4  40〜 57  床すれすれ。レーンが奥へ走る
-     c5  58〜 75  相手の足もとに大皿。クレーンで上がる
-     c6  76〜 93  照れるぺこちを回り込む（半透明）
-     c7  94〜117  流される相手に並走（流線）
-     c8 118〜131  ウィップパンで空へ → 白く飛ぶ
-   ── 一周（寿司の空間。3 段で速く、高く、赤く）
-     c9 132〜165  真上。回るカメラ。2 発
-     c10 166〜179 相手の目線：ぺこちが振りかぶって🍣が飛んでくる
-     c11 180〜223 真上をもっと低く、逆回り。4 発
-     c12 224〜237 相手の顔から皿の塔をなめ上げる
-     c13 238〜287 真っ赤。レーンに乗ったカメラで相手を正面から。8 発
-     c14 288〜299 クレーンで引いて全景。急ブレーキ
+     k2   45〜105  肩ごし。指さす → レーンが走る → 相手の足もとに大皿。カメラはじわっと上がって引く
+     k3  105〜162  横から。照れるぺこち（半透明）、相手が流されていくのに並走 → 空へ振って白
+   ── 一周（寿司の空間。3 段で速く、低く、赤く）
+     k4  162〜268  真上。ゆっくり回りながら降りていく。1 段目 2 発、2 段目 4 発
+     k5  268〜330  真っ赤。レーンに乗ったカメラで相手を正面から。8 発。最後に引いて全景、急ブレーキ
    ── 無音の溜め（暗転からスポット）
-     c15 300〜323 引きの絵。塔だけがしなる
-     c16 324〜347 相手の顔の前に「お会計」の札
-     c17 348〜371 ぺこちの照れ顔の寄り。¥11,580。相手に影が落ちる
-   ── 決め（finishF = 372。ここからだけで成り立つ）
-     c18 372〜379 相手の目線で真上：巨大🍣が降ってくる
-     c19 380〜385 🍣の上から俯瞰：豆粒の相手へ
-     c20 386〜391 スロー：塔のてっぺんに触れる
-     c21 392〜411 着弾。20F の止め、ズームの一撃、背景の明暗交互、縦→横の揺れ
-     c22 412〜435 皿が飛び散る。カメラは弾かれて引く
-     c23 436〜455 相手がネタになった握りを回り込む
-     c24 456〜475 「へいおまち」
-     c25 476〜519 2 人の引き。「特上一周 -400」(*´艸`)
+     k6  330〜384  引きの 2 人。塔だけがしなり、「お会計」の札が相手の顔の前へ
+     k7  384〜429  ぺこちの照れ顔の寄り。¥11,580。奥で相手に影が落ちる
+   ── 決め（finishF = 429。ここからだけで成り立つ）
+     k8  429〜497  正面の引きで巨大🍣が降ってくる → 453 着弾（20F の止め、ズームの一撃、背景の明暗交互、縦→横の揺れ）→ 皿が飛び散り、カメラは弾かれて引く
+     k9  497〜545  握りになった相手を低く → 高く回り込む。「へいおまち」
+     k10 545〜600  2 人の引き。「特上一周 -400」(*´艸`)
    draw は f だけからすべてを決める。音は api.cross で 1 回だけ。 */
 (function(){
-var PI = Math.PI, LEN = 520, FIN = 372, IMP = 392, REL = 412;
+var PI = Math.PI, LEN = 600, FIN = 429, IMP = 453, REL = 473;
+var F_GRAB = 45, F_FLOW = 105, L0 = 162, F_RED = 268, F_SIL = 330, F_TERE = 384, R9 = 24, R10 = 72;   // カットの頭（R9・R10 は REL からの数）
 var R = 2.7, WY = 40;                          // レーンの半径／寿司の空間の高さ（屋上の真上、別世界）
-var HITS  = [146,160, 186,197,208,218, 244,251,257,263,268,273,278,283];
+var HITS  = [176,190, 216,227,238,248, 274,281,287,293,298,303,308,313];
 var PRICE = [120,120, 240,240,360,480, 600,720,840,960,1200,1500,1800,2400];
 var PCOL  = ['#ffffff','#ffd23f','#ff6b6b','#5bc0eb','#7bd88f'];
 var N = HITS.length, GAP = .13, TOTAL = 11580;
@@ -46,7 +33,7 @@ function eo(t){ return 1 - (1 - t)*(1 - t)*(1 - t); }
 function back(t){ var c = 2.4, u = t - 1; return 1 + (c + 1)*u*u*u + c*u*u; }   // 行き過ぎて戻る
 function rnd(a, b){ var x = Math.sin(a*127.1 + b*311.7)*43758.5453; return x - Math.floor(x); }
 function yen(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
-function lap(f){ var t = k(f, 132, 300); return PI/2 - 2*PI*3*t*t; }   // 3 周して (R, 0, 0) に戻る。だんだん速く
+function lap(f){ var t = k(f, L0, F_SIL); return PI/2 - 2*PI*3*t*t; }   // 3 周して (R, 0, 0) に戻る。だんだん速く
 function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++; return n; }
 
 (window.FIGHT_CINE = window.FIGHT_CINE || {}).pekochi = {
@@ -120,7 +107,7 @@ function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++
     function cam(a, b, c, d, e, g, v){ cx = a; cy = b; cz = c; tx = d; ty = e; tz = g; fov = v; }
     function quake(F0, len, amp, axis){ if (f < F0 || f >= F0 + len) return; var a = amp*(1 - (f - F0)/len)*(.6 + .4*rnd(f, 3))*((f & 1) ? 1 : -1); if (axis === 'y') shy += a; else shx += a; }
     var blink = (f % 6) < 3;                                  // 照れて半透明（ちらつき）
-    var bars = k(f, 0, 6)*(1 - k(f, 500, 512)), focus = 0, focusDark = 0, streak = 0, streakRot = 0;
+    var bars = k(f, 0, 6)*(1 - k(f, LEN - 20, LEN - 8)), focus = 0, focusDark = 0, streak = 0, streakRot = 0;
     var hx, hy, hz;
 
     // 寿司の空間をまとめて置く（ph＝レーンの回り、色は場面ごと）
@@ -136,83 +123,61 @@ function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++
         var p = on(st.plates[j], bx + sway*hh*hh, by + j*GAP + dy - Math.abs(sway)*hh*hh*.25, bz); p.scale.set(2 - sq, sq, 2 - sq); p.rotation.z = -sway*hh*.6; p.rotation.y = j*1.3; }
     }
 
-    /* ================= カットイン（屋上） ================= */
-    if (f < 14){            // c1 顔の超アップへドリーイン
-      api.place(A, -.8, 0, 1); if (f < 1) api.pose(A, 'guard'); else api.pose(A, 'guard', 'hitH', .5 + Math.sin(f*.7)*.03);
+    /* ================= k1 カットイン（屋上）：あおりの顔アップへ寄る ================= */
+    if (f < F_GRAB){
+      api.place(A, -.8, 0, 1); if (f < 4) api.pose(A, 'guard'); else api.pose(A, 'guard', 'hitH', .78 + Math.sin(f*.5)*.02);
       api.place(B, 6, 0, -1); api.pose(B, 'guard'); head(A); hx = st.v.x; hy = st.v.y;
-      t = back(k(f, 0, 7));
-      cam(hx + 2.2 - 1.0*t, hy + .1, 2.6 - 1.45*t - f*.006, hx + .22, hy + .08, 0, 26);
-      focus = .5*k(f, 1, 5);
-      snd(1, function(){ api.sfx('cutin'); api.flash(1); });
-    }
-    else if (f < 27){       // c2 あおり。顔文字がドン
-      api.place(A, -.8, 0, 1); api.pose(A, 'guard', 'hitH', .78 + Math.sin(f*.9)*.03); api.place(B, 6, 0, -1); api.pose(B, 'guard'); head(A); hx = st.v.x; hy = st.v.y;
-      t = k(f, 14, 27);
-      cam(hx + 1.55 - t*.15, hy - .95, 1.75 - t*.15, hx + .42, hy + .22, 0, 40);
-      var ks = f < 20 ? back(k(f, 14, 20)) : 1 + Math.sin(f*.9)*.03;
-      on(st.kao, hx + .7 + (rnd(f, 1) - .5)*.04*(f < 22 ? 1 : 0), hy + .62, -.5).scale.setScalar(ks*1.25); st.kao.userData.rz = .1; late.push(st.kao);
-      focus = .8; focusDark = 1;
-      snd(14, function(){ api.hit('parry'); api.flash(2); });
-      quake(14, 6, .05, 'y');
-    }
-    else if (f < 40){       // c3 肩ごしに相手を指さす
-      api.place(A, -.8, 0, 1); api.pose(A, 'onigW', 'orderH', k(f, 27, 29)); head(A); hy = st.v.y;
-      api.place(B, 1.5, 0, -1); api.pose(B, f < 32 ? 'guard' : 'hitH'); if (f >= 32 && f < 37) B.obj.position.x += (rnd(f, 1) - .5)*.06;
-      t = sm(k(f, 27, 40));
-      cam(-2.25 + t*.25, hy + .2, 1.25 - t*.1, 1.3, 1.0, 0, 34);
-      if (f >= 32){ head(B); on(st.q, st.v.x - .05, st.v.y + .5, .2).scale.setScalar(back(k(f, 32, 37))*.9); late.push(st.q); }
-      snd(28, function(){ api.sfx('harisen_swing'); });
-      snd(32, function(){ api.sfx('cursor'); });
+      var e1 = eo(k(f, 0, 8)); t = k(f, 8, F_GRAB);
+      cam(hx + 1.9 - .35*e1 - t*.15, hy - .95, 2.5 - .75*e1 - t*.2, hx + .42, hy + .22, 0, 40);     // すっと寄って、あとはじわっと
+      if (f >= 4){ var ks = f < 10 ? back(k(f, 4, 10)) : 1 + Math.sin(f*.4)*.02;
+        on(st.kao, hx + .7 + (rnd(f, 1) - .5)*.04*(f < 12 ? 1 : 0), hy + .62, -.5).scale.setScalar(ks*1.25); st.kao.userData.rz = .1; late.push(st.kao); }
+      focus = .6*k(f, 2, 7); focusDark = 1;
+      snd(1, function(){ api.sfx('cutin'); });
+      snd(4, function(){ api.hit('parry'); api.flash(2); });
+      quake(4, 6, .05, 'y');
     }
 
     /* ================= つかみ（屋上がレーンになる） ================= */
-    else if (f < 132){
-      var bw = eo(k(f, 40, 54)), flow = f < 76 ? 0 : Math.pow((f - 76)/42, 2)*7.5, slide = (f - 40)*.02 + flow, bx = 1.5 + flow;
+    else if (f < L0){
+      var s = f - F_GRAB, u = f - F_FLOW, bw = eo(k(s, 12, 26)), flow = u < 10 ? 0 : 4.9*Math.pow((u - 10)/42, 3), slide = Math.max(0, s - 12)*.02 + flow, bx = 1.5 + flow;
       on(st.belt, 0, .03, .05).scale.set(Math.max(.001, bw), 1, 1);
       for (i = 0; i < st.marks.length; i++){ var mx = ((i*1.7 + slide) % 26 + 26) % 26 - 13; if (Math.abs(mx) < 13*bw) on(st.marks[i], mx, .062, .05); }
       for (i = 0; i < 7; i++){ var dx = ((i*3.7 + 1.2 + slide) % 26 + 26) % 26 - 13; if (Math.abs(dx) < 13*bw && Math.abs(dx - bx) > .9){ on(st.deco[i], dx, .08, .05); late.push(st.deco[i].userData.t); } }
-      var hop = f >= 60 && f < 72 ? Math.sin((f - 60)/12*PI)*.3 : 0, ds = f < 60 ? 0 : back(k(f, 60, 68));
+      var hop = s >= 30 && s < 42 ? Math.sin((s - 30)/12*PI)*.3 : 0, ds = s < 30 ? 0 : back(k(s, 30, 38));
       if (ds > 0) on(st.dish, bx, .075, .05).scale.set(ds, 1, ds);
-      api.place(B, bx, .1*Math.min(1, ds) + hop, f < 94 ? -1 : 1); api.pose(B, f < 60 ? 'guard' : f < 76 ? 'hitH' : f < 94 ? 'guard' : ((f >> 2) & 1) ? 'hitL' : 'hitH');
-      if (f >= 94) B.obj.rotation.z = Math.sin(f*.8)*.14;
+      api.place(B, bx, .1*Math.min(1, ds) + hop, u < 14 ? -1 : 1);
+      api.pose(B, s < 5 ? 'guard' : s < 12 ? 'hitH' : s < 30 ? 'guard' : s < 46 ? 'hitH' : u < 14 ? 'guard' : ((f >> 2) & 1) ? 'hitL' : 'hitH');
+      if (s >= 5 && s < 10) B.obj.position.x += (rnd(f, 1) - .5)*.06;
+      if (u >= 14) B.obj.rotation.z = Math.sin(f*.8)*.14;
       api.place(A, -.8, 0, 1);
-      if (f < 76) api.pose(A, 'orderH'); else { api.pose(A, 'laughW'); A.obj.visible = blink; }
+      if (u < 0) api.pose(A, 'onigW', 'orderH', k(s, 0, 2)); else { api.pose(A, 'laughW'); A.obj.visible = blink; }
       head(A); var ahx = st.v.x, ahy = st.v.y;
-      if (f < 58){          // c4 床すれすれ。レーンが奥へ走る
-        t = k(f, 40, 58);
-        cam(-3.4 + t*.9, .18 + t*.06, 1.7, 2.6, .35, -.25, 42);
-        streak = .7*(1 - t); streakRot = 0;
-        snd(41, function(){ api.sfx('harisen_swing'); }); snd(47, function(){ api.sfx('step'); });
-      } else if (f < 76){   // c5 相手の足もとに大皿。クレーンで上がる
-        t = sm(k(f, 58, 76));
-        cam(bx + 1.9 - t*.5, .35 + t*1.25, 3.3 - t*.3, bx, .25 + t*.85, 0, 32);
-        if (f >= 64){ head(B); on(st.q, st.v.x + .05, st.v.y + .5 + Math.sin(f*.4)*.03, .3).scale.setScalar(back(k(f, 64, 70))); late.push(st.q); }
-        snd(60, function(){ api.sfx('elevator_ding'); api.hit('lt'); });
-        quake(60, 5, .04, 'y');
-      } else if (f < 94){   // c6 照れるぺこちを回り込む
-        t = sm(k(f, 76, 94)); var oa = lp(.15, 1.15, t);
-        cam(ahx + Math.sin(oa)*2.0, ahy + .12 - t*.1, Math.cos(oa)*2.0, ahx + .05, ahy - .02, 0, 30);
-        on(st.tere, ahx + .1, ahy + .46 + Math.sin(f*.3)*.02, 0).scale.setScalar(back(k(f, 78, 86))*1.1); late.push(st.tere);
-        snd(77, function(){ api.sfx('chime'); });
-      } else if (f < 118){  // c7 流される相手に並走
-        t = k(f, 94, 118);
-        cam(bx - .9 + t*.5, 1.15, 4.3 - t*.5, bx + .25, 1.0, 0, 30);
-        streak = .9; streakRot = 0;
-        snd(95, function(){ api.sfx('slip'); });
-      } else {              // c8 ウィップパンで空へ → 白
-        t = k(f, 118, 132);
-        cam(bx - .4 + t*1.5, 1.15 + t*t*2, 3.8, bx + .25 + t*3, 1.0 + t*t*14, 0, 30 + t*14);
-        streak = .9*(1 - t); streakRot = PI/2*t;
-        api.tint('#ffffff', k(f, 122, 131));
-        snd(119, function(){ api.sfx('whistle_fall'); });
+      if (u < 0){           // k2 肩ごし。指さす → レーンが走る → 大皿。カメラはじわっと上がって引く
+        t = sm(k(s, 0, 60));
+        cam(-2.25 - t*.2, ahy + .2 + t*.3, 1.25 + t*.3, 1.3, 1.0 - t*.3, 0, 34);
+        if (s >= 5){ head(B); on(st.q, st.v.x - .05, st.v.y + .36 + Math.sin(f*.3)*.02, .2).scale.setScalar(back(k(s, 5, 10))*.9); late.push(st.q); }
+        snd(F_GRAB + 1, function(){ api.sfx('harisen_swing'); });
+        snd(F_GRAB + 5, function(){ api.sfx('cursor'); });
+        snd(F_GRAB + 13, function(){ api.sfx('harisen_swing'); }); snd(F_GRAB + 19, function(){ api.sfx('step'); });
+        snd(F_GRAB + 30, function(){ api.sfx('elevator_ding'); api.hit('lt'); });
+        quake(F_GRAB + 30, 5, .04, 'y');
+      } else {              // k3 横から。照れるぺこち → 流される相手に並走 → 空へ振って白
+        var w3 = k(u, 45, 57);
+        cam(.2 + flow*.8, 1.2 + w3*w3*2, 5.4 + flow*.3, .35 + flow*.8 + w3*3, 1.0 + w3*w3*14, 0, 30 + w3*14);
+        on(st.tere, ahx + .1, ahy + .46 + Math.sin(f*.3)*.02, 0).scale.setScalar(back(k(u, 2, 10))*1.1); late.push(st.tere);
+        streak = .9*k(u, 14, 26)*(1 - w3); streakRot = PI/2*w3;
+        if (u >= 48) api.tint('#ffffff', k(u, 48, 56));
+        snd(F_FLOW + 1, function(){ api.sfx('chime'); });
+        snd(F_FLOW + 14, function(){ api.sfx('slip'); });
+        snd(F_FLOW + 45, function(){ api.sfx('whistle_fall'); });
       }
     }
 
     /* ================= 一周（寿司の空間） ================= */
-    else if (f < 300){
-      var ph = lap(f), bX = Math.sin(ph)*R, bZ = Math.cos(ph)*R, stage = f < 180 ? 1 : f < 238 ? 2 : 3;
+    else if (f < F_SIL){
+      var ph = lap(f), bX = Math.sin(ph)*R, bZ = Math.cos(ph)*R, stage = f < L0 + 48 ? 1 : f < F_RED ? 2 : 3;
       n = hitsAt(f); var last = n ? f - HITS[n - 1] : 99, next = n < N ? HITS[n] - f : 99;
-      var red = stage === 3, pulse = red ? ((f >> 2) & 1) : 0;
+      var red = stage === 3, pulse = red ? ((f >> 3) & 1) : 0;
       world(ph, red ? (pulse ? '#e8434f' : '#c9303f') : '#ffe9b8', red ? '#ffc9bf' : '#fff6dc');
       // 相手：大皿ごと回る。当たったら震える
       var amp = last < 6 ? (.05 + stage*.035)*(1 - last/6) : 0, jx = (rnd(f, 1) - .5)*2*amp, jz = (rnd(f, 2) - .5)*2*amp;
@@ -221,76 +186,56 @@ function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++
       api.pose(B, last < 7 ? ((n & 1) ? 'hitH' : 'hitL') : stage === 3 ? 'hitH' : 'guard');
       if (stage === 3) B.obj.rotation.z = Math.sin(f*.7)*.1;
       // ぺこち：真ん中から投げる。構えは瞬時、投げたあとは余韻
-      var ins10 = f >= 166 && f < 180;
       api.place(A, 0, WY + .04, 1); A.obj.rotation.y = Math.atan2(bX, bZ);
-      if (ins10) api.pose(A, f < 173 ? 'onigW' : 'decoH'); else api.pose(A, next <= 9 && next > 4 ? 'onigW' : (next <= 4 || last < 5) ? 'decoH' : 'guard');
-      head(A); var aX = st.v.x, aY = st.v.y, aZ = st.v.z;
+      api.pose(A, next <= 9 && next > 4 ? 'onigW' : (next <= 4 || last < 5) ? 'decoH' : 'guard');
       head(B); hx = st.v.x; hy = st.v.y + .2; hz = st.v.z;
       // 🍣：当たる瞬間の相手の位置へまっすぐ飛ぶ
-      for (i = 0; i < N; i++){ var h = HITS[i], fl = stage === 3 ? 6 : 9; if (f >= h - fl && f < h){ var hp = lap(h), u = (f - (h - fl))/fl, s3 = st.shots[i % 3]; on(s3, lp(0, Math.sin(hp)*R, u), WY + lp(1.15, hy - WY - .45, u) + Math.sin(u*PI)*.5, lp(0, Math.cos(hp)*R, u)).scale.setScalar(1 + u*.5); late.push(s3); } }
+      for (i = 0; i < N; i++){ var h = HITS[i], fl = stage === 3 ? 6 : 9; if (f >= h - fl && f < h){ var hp = lap(h), uu = (f - (h - fl))/fl, s3 = st.shots[i % 3]; on(s3, lp(0, Math.sin(hp)*R, uu), WY + lp(1.15, hy - WY - .45, uu) + Math.sin(uu*PI)*.5, lp(0, Math.cos(hp)*R, uu)).scale.setScalar(1 + uu*.5); late.push(s3); } }
       tower(n, hx, hy, hz, Math.sin(f*.5)*.05*(stage === 3 ? 2.2 : 1)*(n/N), 1);
-      if (last < 6 && n){ on(st.star, hx, hy + .1 + n*GAP, hz).scale.setScalar(.6 + last*.13 + stage*.12); late.push(st.star);
-        var ym = st.yen[PRICE[n - 1]], yk = stage === 3 ? 1.0 : .55; on(ym, bX*yk, hy + .45 + n*GAP + last*.06, bZ*yk).scale.setScalar(back(k(last, 0, 4))*(1 + stage*.12)); late.push(ym); }
+      if (last < 6 && n){ on(st.star, hx, hy + .1 + n*GAP, hz).scale.setScalar(.6 + last*.13 + stage*.12); late.push(st.star); }
+      if (stage < 3 && n && last < 10){ var ym = st.yen[PRICE[n - 1]]; on(ym, bX*.55, hy + .45 + n*GAP + last*.05, bZ*.55).scale.setScalar(back(k(last, 0, 4))*(1 + stage*.12)); late.push(ym); }   // 値段は次の 1 発まで出しておく（真っ赤の段は合計だけ）
       // カメラ
       var punch = last < 6 ? (1 - last/6)*(.3 + stage*.15) : 0;
-      if (f < 166){         // c9 真上。回るカメラ
-        var r9 = .5 + (f - 132)*.014;
-        cam(Math.sin(r9)*.02, WY + 11 - punch - k(f, 132, 166)*.8, Math.cos(r9)*.02, 0, WY, 0, 40);
-        if (f < 138) api.tint('#ffffff', 1 - k(f, 132, 138));
-        snd(133, function(){ api.sfx('cutin'); });
-      } else if (ins10){    // c10 相手の目線：振りかぶって🍣が飛んでくる
-        var ux = bX/R, uz = bZ/R; t = k(f, 166, 180);
-        cam(ux*(1.9 - t*.3), aY - .55, uz*(1.9 - t*.3), aX, aY + .05, aZ, 36);
-        if (f >= 173){ var u10 = k(f, 173, 180), s10 = st.shots[0]; on(s10, lp(aX + ux*.4, ux*1.55, u10), lp(aY - .1, aY - .5, u10), lp(aZ + uz*.4, uz*1.55, u10)).scale.setScalar(.4 + u10*u10*2.2); late.push(s10); }
-        focus = f >= 173 ? .9 : .4; focusDark = 0;
-        snd(166, function(){ api.sfx('harisen_whiff'); }); snd(173, function(){ api.sfx('harisen_swing'); });
-      } else if (f < 224){  // c11 真上をもっと低く、逆回り。相手の方へ少し寄せる
-        var r11 = 2.4 - (f - 180)*.022;
-        cam(bX*.3 + Math.sin(r11)*.02, WY + 8.6 - punch*1.4 - k(f, 180, 224)*.6, bZ*.3 + Math.cos(r11)*.02, bX*.3, WY, bZ*.3, 40);
-      } else if (f < 238){  // c12 相手の顔から皿の塔をなめ上げる（あおり）
-        var ox = bX/R, oz = bZ/R; t = sm(k(f, 224, 238));
-        cam(bX + ox*1.7 - oz*.5, WY + .75 + t*.25, bZ + oz*1.7 + ox*.5, hx, lp(hy - .25, hy + n*GAP*.75, t), hz, 40);
-        focus = .5;
-      } else if (f < 288){  // c13 真っ赤。レーンに乗ったカメラで相手を正面から。背景が流れる
-        t = k(f, 238, 288); var ra = ph - lp(.8, .55, sm(t)), rr = R + lp(.7, 1.9, sm(t));
-        cam(Math.sin(ra)*rr, WY + 1.2 + t*1.0, Math.cos(ra)*rr, hx, hy - .4 + n*GAP*.22, hz, 50 - punch*8);
-        focus = .9; focusDark = 1; streak = .5;
-      } else {              // c14 クレーンで引いて全景。急ブレーキ
-        t = eo(k(f, 288, 300)); var a14 = 1.0 + t*.5;
-        cam(Math.sin(a14)*(7.5 + t*2), WY + 3.2 + t*2.6, Math.cos(a14)*(7.5 + t*2), 0, WY + 1.6, 0, 36);
+      if (f < F_RED){       // k4 真上。ゆっくり回りながら降りて、相手の方へ少し寄る
+        var t4 = sm(k(f, L0, F_RED)), r4 = .5 + (f - L0)*.006, fol = .35*t4;
+        cam(bX*fol + Math.sin(r4)*.02, WY + lp(11, 8.8, t4) - punch*(1 + .4*t4), bZ*fol + Math.cos(r4)*.02, bX*fol, WY, bZ*fol, 40);
+        if (f < L0 + 6) api.tint('#ffffff', 1 - k(f, L0, L0 + 6));
+        snd(L0 + 1, function(){ api.sfx('cutin'); });
+      } else {              // k5 真っ赤。レーンに乗ったカメラで相手を正面から。最後は引いて全景（急ブレーキ）
+        t = k(f, F_RED, F_SIL); var out = eo(k(f, F_SIL - 14, F_SIL)), ra = ph - lp(.8, .55, sm(t)), rr = R + lp(.7, 1.9, sm(t)) + out*2.6;
+        cam(Math.sin(ra)*rr, WY + 1.2 + t*1.0 + out*1.4, Math.cos(ra)*rr, hx, hy - .4 + n*GAP*.22 + out*.3, hz, 50 - punch*8 - out*6);
+        focus = .9*(1 - out); focusDark = 1; streak = .5;
       }
       if (last < 4){ shx += (rnd(f, 5) - .5)*.05*stage; shy += (rnd(f, 6) - .5)*.05*stage; }
       // 合計の値段（速くなるほど大きく）と、ぺこちの顔文字
       var total = 0; for (i = 0; i < n; i++) total += PRICE[i];
       if (n) api.ui('bill', '¥' + yen(total), 'big', 80, 22, { color: red ? '#ffe14d' : '#ffffff', scale: (last < 5 ? 1.4 - last*.08 : 1)*(red ? 1.25 : 1), rot: -4 });
-      if (!ins10) api.ui('lap', stage === 1 ? '(っ’-‘)╮ =🍣' : stage === 2 ? '(っ’-‘)╮ =🍣🍣' : '(っ’-‘)╮ =🍣🍣🍣!!', 'mid', 21, 22, { rot: -3, scale: red ? 1.15 + Math.sin(f*.9)*.05 : 1 });
+      api.ui('lap', stage === 1 ? '(っ’-‘)╮ =🍣' : stage === 2 ? '(っ’-‘)╮ =🍣🍣' : '(っ’-‘)╮ =🍣🍣🍣!!', 'mid', 21, 22, { rot: -3, scale: red ? 1.15 + Math.sin(f*.5)*.04 : 1 });
       for (i = 0; i < N; i++) (function(i){ snd(HITS[i], function(){ api.hit(i < 6 ? 'lt' : i < 13 ? 'md' : 'hv'); api.sfx('cursor'); }); })(i);
-      snd(238, function(){ api.sfx('alarm'); api.flash(2); });
-      snd(294, function(){ api.sfx('slip'); });
+      snd(F_RED, function(){ api.sfx('alarm'); api.flash(2); });
+      snd(F_SIL - 6, function(){ api.sfx('slip'); });
     }
 
     /* ================= 無音の溜め（暗転からスポット） ================= */
     else if (f < FIN){
-      var q = f - 300, sway = Math.sin(q*.42)*Math.exp(-q/16)*.9 + Math.sin(q*.13)*.05;
+      var q = f - F_SIL, q7 = f - F_TERE, sway = Math.sin(q*.42)*Math.exp(-q/16)*.9 + Math.sin(q*.13)*.05;
       world(PI/2, '#0d101c', '#171b2b', '#2a3042', '#2b2a36', 4);
       flatOn(st.spot[0], R, WY + .06, 0).scale.setScalar(1.25); flatOn(st.spot[1], .6, WY + .06, 0).scale.setScalar(.9);
       on(st.dish, R, WY + .075, 0);
       api.place(B, R, WY + .1, -1); api.pose(B, 'hitH'); B.obj.rotation.z = -sway*.12; head(B); hx = st.v.x; hy = st.v.y + .2;
       tower(N, hx, hy, 0, sway, 0);
-      api.place(A, .6, WY + .04, 1); if (q < 24) api.pose(A, 'guard'); else if (q < 48) api.pose(A, 'orderH'); else { api.pose(A, 'laughW'); A.obj.visible = (f % 4) < 3; }
+      api.place(A, .6, WY + .04, 1); if (q < 6) api.pose(A, 'guard'); else if (q7 < 0) api.pose(A, 'orderH'); else { api.pose(A, 'laughW'); A.obj.visible = (f % 4) < 3; }
       head(A); var sx = st.v.x, sy = st.v.y;
-      if (q >= 62) on(st.shadow, R, WY + .1, 0).scale.setScalar(.3 + k(q, 62, 72)*.5);
-      if (q < 24){          // c15 引き。塔だけがしなる
-        cam(1.6, WY + 2.0, 11.6 - q*.025, 1.6, WY + 1.95, 0, 28);
-      } else if (q < 48){   // c16 相手の顔の前に札
-        t = back(k(q, 24, 33)); var sgx = lp(R - 2.2, R - .78, t);
-        on(st.sign, sgx, hy - .28, .25); st.sign.rotation.z = (1 - t)*.5 - .06;
-        cam(R - 1.75 + (q - 24)*.006, hy - .2, 2.5 - (q - 24)*.012, R - .42, hy - .3, 0, 28);
-      } else {              // c17 ぺこちの照れ顔の寄り。奥で相手に影が落ちる
-        t = k(q, 48, 72);
-        cam(sx - 1.15 + t*.1, sy + .05, 1.55 - t*.12, sx + .35, sy + .02, 0, 30);
-        on(st.tere, sx + .25, sy + .3, -.3).scale.setScalar(back(k(q, 50, 58))*.6); late.push(st.tere);
-        api.ui('bill', '¥' + yen(TOTAL), 'big', 70, 30, { size: 'clamp(40px,7vw,80px)', color: '#ffe14d', rot: -4, alpha: q < 52 ? 0 : 1, scale: q < 52 ? 1 : 1.7 - back(k(q, 52, 60))*.7 });
+      if (q >= 6 && q7 < 0){ t = back(k(q, 6, 15)); on(st.sign, lp(R - 2.4, R - .9, t), hy - .28, .25).scale.setScalar(1.25); st.sign.rotation.z = (1 - t)*.5 - .06; }   // 「お会計」の札（寄りのカットでは相手が隠れるので出さない）
+      if (q7 >= 20) on(st.shadow, R, WY + .1, 0).scale.setScalar(.3 + k(q7, 20, 34)*.5);
+      if (q7 < 0){          // k6 引きの 2 人。塔だけがしなり、札が相手の顔の前へ。じわっと寄る
+        t = q/(F_TERE - F_SIL);
+        cam(lp(1.5, 1.9, t), WY + 2.0, 9.6 - t*1.0, 1.8, WY + 2.0, 0, 28);
+      } else {              // k7 ぺこちの照れ顔の寄り。奥で相手に影が落ちる
+        t = k(f, F_TERE, FIN);
+        cam(sx - 1.15 + t*.2, sy + .05, 1.55 - t*.2, sx + .35, sy + .02, 0, 30);
+        on(st.tere, sx + .25, sy + .3, -.3).scale.setScalar(back(k(q7, 2, 10))*.6); late.push(st.tere);
+        api.ui('bill', '¥' + yen(TOTAL), 'big', 70, 30, { size: 'clamp(40px,7vw,80px)', color: '#ffe14d', rot: -4, alpha: q7 < 4 ? 0 : 1, scale: q7 < 4 ? 1 : 1.7 - back(k(q7, 4, 12))*.7 });
       }
     }
 
@@ -303,7 +248,7 @@ function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++
       api.place(B, R, WY + .1, -1); api.pose(B, 'hitH'); head(B); var base = st.v.y + .2, top = base + N*GAP;
       var yi = WY + .1 + (base - WY - .3)*.58 + .16;                    // つぶれた相手の頭の高さ
       // 巨大🍣の底の高さ：降ってくる → てっぺんに触れる → スローでめり込む → 1F で押しつぶす
-      var yb = f < 380 ? lp(WY + 15, top + 3.2, k(f, FIN, 380)) : f < 386 ? lp(top + 3.2, top + .05, Math.pow(k(f, 380, 386), 2)) : f < IMP ? top + .05 - (f - 386)*.035 : yi;
+      var yb = f < FIN + 12 ? lp(WY + 15, top + 3.2, k(f, FIN, FIN + 12)) : f < FIN + 18 ? lp(top + 3.2, top + .05, Math.pow(k(f, FIN + 12, FIN + 18), 2)) : f < IMP ? top + .05 - (f - FIN - 18)*.035 : yi;
       if (f < IMP) on(st.shadow, R, WY + .1, 0).scale.setScalar(.8 + k(f, FIN, IMP)*1.1);
       // 相手
       var ba = stop ? .17*(1 - g/26) : 0;
@@ -311,7 +256,6 @@ function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++
         on(st.dish, R, WY + .075, 0);
         api.place(B, R + (rnd(f, 1) - .5)*2*ba, WY + .1, -1); api.pose(B, 'hitH');
         if (stop) B.obj.scale.set(1.35, .58, 1.35); else B.obj.rotation.z = Math.sin(f*.9)*.05;
-        if (f < 380) B.obj.visible = false;                              // c18 は相手の目線
       }
       // 皿：つぶされて横へはじける → 止めのあと飛び散る
       for (i = 0; i < N; i++){
@@ -323,7 +267,7 @@ function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++
       }
       // 巨大🍣
       if (!after){
-        var sqs = stop ? 1 - .22*Math.exp(-g/5) : 1, tilt = f < 386 ? .14*(1 - k(f, FIN, 386)) : 0, jj = stop ? (rnd(f, 2) - .5)*.05 : 0;
+        var sqs = stop ? 1 - .22*Math.exp(-g/5) : 1, tilt = f < FIN + 18 ? .14*(1 - k(f, FIN, FIN + 18)) : 0, jj = stop ? (rnd(f, 2) - .5)*.05 : 0;
         on(st.shari, R + jj, yb + .4*sqs, 0).scale.set(2 - sqs, sqs, 2 - sqs); st.shari.rotation.z = tilt;
         on(st.neta, R + jj, yb + .8*sqs + .14, 0).scale.set(2 - sqs, sqs, 2 - sqs); st.neta.rotation.z = tilt;
       } else {
@@ -341,41 +285,32 @@ function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++
       if (after && r < 26) for (i = 0; i < st.smoke.length; i++){ var sa = i*PI*2/9 + rnd(i, 8), sr = eo(k(r, 0, 12))*(1.2 + rnd(i, 9)*1.1), ss = r < 8 ? r/8 : Math.max(0, 1 - (r - 8)/18); on(st.smoke[i], R + Math.cos(sa)*sr, WY + .5 + Math.abs(Math.sin(sa))*sr*.8 + r*.012, .6 + rnd(i, 10)*.5).scale.setScalar(Math.max(.001, ss*(1 + rnd(i, 11)*.6))); }
       // ぺこち
       api.place(A, .6, WY + .04, 1);
-      if (r < 8) api.pose(A, 'block'); else if (r < 44) api.pose(A, 'guard'); else if (r < 84) api.pose(A, 'guard', 'orderH', k(r, 44, 47)); else { api.pose(A, 'laughW'); A.obj.visible = blink || r < 88; }
+      if (r < 8) api.pose(A, 'block'); else if (r < 28) api.pose(A, 'guard'); else if (r < R10 + 14) api.pose(A, 'guard', 'orderH', k(r, 28, 31)); else { api.pose(A, 'laughW'); A.obj.visible = blink || r < R10 + 18; }
       head(A); var px = st.v.x, py = st.v.y;
 
-      if (f < 380){         // c18 相手の目線で真上：巨大🍣が降ってくる
-        t = k(f, FIN, 380);
-        cam(R + .02, WY + 1.0, .55, R, WY + 9, 0, 62 - t*8);
-        focus = .9; focusDark = 1;
-      } else if (f < 386){  // c19 🍣の上から俯瞰：豆粒の相手へ
-        cam(R + .9, yb + 4.2, .9, R, WY, 0, 50);
-        streak = .9; streakRot = PI/2;
-      } else if (f < IMP){  // c20 スロー：塔のてっぺんに触れる
-        t = k(f, 386, IMP);
-        cam(R - .9 + t*.1, top - .1, 3.4 - t*.2, R, top - .25, 0, 30);
-        api.tint('#1b2130', .25);
-      } else if (!after){   // c21 着弾。ズームの一撃（2F で寄って、止めの間にじわっと戻る）
+      if (f < IMP){         // k8 正面の引き：巨大🍣が降ってきて、塔のてっぺんに触れる（最後はスロー）
+        t = k(f, FIN, IMP);
+        cam(R - .5, WY + 2.9 - t*.3, 10 - t*.8, R - .1, WY + 2.9 - t*.3, 0, 32);
+        focus = .6; focusDark = 1;
+        if (f >= FIN + 18) api.tint('#1b2130', .25);
+      } else if (!after){   // 　 着弾。ズームの一撃（2F で寄って、止めの間にじわっと戻る）
         var zp = g < 2 ? 21 : lp(23, 30, eo(k(g, 2, 14)));
         cam(R - .5, WY + 1.2, 6.0 + g*.03, R - .1, WY + 1.15, 0, zp);
         focus = g < 12 ? 1 : 0; focusDark = bright ? 1 : 0;
-      } else if (r < 24){   // c22 皿が飛び散る。カメラは弾かれて引く
+      } else if (r < R9){   // 　 皿が飛び散る。カメラは弾かれて引く
         t = eo(k(r, 0, 14));
         cam(lp(R - .5, 1.5, t), WY + lp(1.2, 1.9, t), lp(6.6, 10.5, t), lp(R - .1, 1.6, t), WY + lp(1.15, 1.3, t), 0, 30);
-      } else if (r < 44){   // c23 握りになった相手を回り込む（低く → 高く）
-        t = sm(k(r, 24, 44)); var a23 = lp(-.75, .45, t);
+      } else if (r < R10){  // k9 握りになった相手を回り込む（低く → 高く）。「へいおまち」
+        t = sm(k(r, R9, R10)); var a23 = lp(-.75, .45, t);
         cam(R + Math.sin(a23)*3.7, WY + lp(.55, 1.9, t), Math.cos(a23)*3.7, R, WY + 1.0, 0, 32);
-        for (i = 0; i < st.glints.length; i++){ var gp = ((r - 24) + i*5) % 20; if (gp < 10){ on(st.glints[i], R + (rnd(i, 12) - .5)*2.0, WY + 1.0 + rnd(i, 13)*.9, .7).scale.setScalar(Math.sin(gp/10*PI)*(.8 + rnd(i, 14)*.6)); late.push(st.glints[i]); } }
-      } else if (r < 64){   // c24 「へいおまち」
-        t = k(r, 44, 64);
-        cam(px - 1.5 + t*.12, py + .02, 2.0 - t*.15, px + .9, py - .12, 0, 32);
-        api.ui('hei', 'へいおまち', 'line', 64, 62, { scale: 2.3 - back(k(r, 46, 53))*.6, rot: -3 });
-      } else {              // c25 2 人の引き。技名
-        t = k(r, 64, 108);
+        for (i = 0; i < st.glints.length; i++){ var gp = ((r - R9) + i*5) % 20; if (gp < 10){ on(st.glints[i], R + (rnd(i, 12) - .5)*2.0, WY + 1.0 + rnd(i, 13)*.9, .7).scale.setScalar(Math.sin(gp/10*PI)*(.8 + rnd(i, 14)*.6)); late.push(st.glints[i]); } }
+        if (r >= R9 + 6) api.ui('hei', 'へいおまち', 'line', 50, 80, { scale: 2.3 - back(k(r, R9 + 6, R9 + 13))*.6, rot: -3 });
+      } else {              // k10 2 人の引き。技名
+        t = k(r, R10, LEN - REL);
         cam(1.6, WY + 1.5, 9.2 - t*.8, 1.6, WY + 1.2, 0, 28);
         var tk = nm + '|' + dmg, tm = st.title[tk]; if (!tm){ tm = st.title[tk] = api.text(nm + '  -' + dmg, .5, '#ffcf3a', '#1b2130'); tm.renderOrder = 13; st.root.add(tm); st.all.push(tm); }
-        if (r >= 68){ on(tm, 1.6, WY + 2.75, .6).scale.setScalar(2 - back(k(r, 68, 76))); tm.userData.rz = .05; late.push(tm); }
-        if (r >= 84){ on(st.tere, px, py + .5 + Math.sin(f*.3)*.03, .3).scale.setScalar(back(k(r, 84, 92))*1.2); late.push(st.tere); }
+        if (r >= R10 + 4){ on(tm, 1.6, WY + 2.75, .6).scale.setScalar(2 - back(k(r, R10 + 4, R10 + 12))); tm.userData.rz = .05; late.push(tm); }
+        if (r >= R10 + 14){ on(st.tere, px, py + .5 + Math.sin(f*.3)*.03, .3).scale.setScalar(back(k(r, R10 + 14, R10 + 22))*1.2); late.push(st.tere); }
       }
       quake(IMP, 10, .16, 'y'); quake(IMP + 10, 16, .13, 'x'); quake(REL, 10, .07, 'y');
       if (stop && g < 16) api.ui('don', 'ドン！！', 'big', 22, 24, { rot: -8, scale: 2.2 - back(k(g, 0, 6))*.9, color: bright ? '#1b2130' : '#ffe14d' });
@@ -384,9 +319,9 @@ function hitsAt(f){ var n = 0; for (var i = 0; i < N; i++) if (HITS[i] <= f) n++
       snd(IMP, function(){ api.hit('hv'); api.sfx('explosion'); api.flash(4); });
       snd(REL, function(){ api.sfx('sword_clang'); api.flash(2); });
       snd(REL + 8, function(){ api.sfx('bounce'); });
-      snd(REL + 24, function(){ api.sfx('stars'); });
-      snd(REL + 46, function(){ api.sfx('elevator_ding'); });
-      snd(REL + 68, function(){ api.sfx('confirm'); });
+      snd(REL + R9, function(){ api.sfx('stars'); });
+      snd(REL + R9 + 6, function(){ api.sfx('elevator_ding'); });
+      snd(REL + R10 + 4, function(){ api.sfx('confirm'); });
     }
 
     /* ---------- カメラを決めてから、カメラに合わせる物を置く ---------- */
