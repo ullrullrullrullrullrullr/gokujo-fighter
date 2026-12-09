@@ -369,7 +369,7 @@ function startMatch(){
   fighters = [makeFighter(G.pick[0], 0), makeFighter(G.pick[1], 1)];
   fighters[0].inp = INP[0]; fighters[1].inp = INP[1];
   G.seed = (Math.random()*2147483647) | 0;
-  if (window.FIGHT_LOG){ FIGHT_LOG.end({ quit:1 }); if (G.mode === 'cpu' || G.mode === 'vs') FIGHT_LOG.begin({ mode:G.mode, pick:G.pick.slice(), seed:G.seed, f0:G.frame, lv:G.mode === 'cpu' ? (window.FIGHT_CPU_LV || '') : '' }); }   // プレイの記録（ボタン入力だけ。あとで試合を再現して CPU の調整に使う）
+  if (window.FIGHT_LOG){ FIGHT_LOG.end({ quit:1 }); if ((G.mode === 'cpu' || G.mode === 'vs') && !G.keiko) FIGHT_LOG.begin({ mode:G.mode, pick:G.pick.slice(), seed:G.seed, f0:G.frame, lv:G.mode === 'cpu' ? (window.FIGHT_CPU_LV || '') : '' }); }   // プレイの記録（ボタン入力だけ。あとで試合を再現して CPU の調整に使う）
   fighters[1].ai = (G.mode === 'cpu' || G.mode === 'demo') ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].ai = G.mode === 'demo' ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].oppo = fighters[1]; fighters[1].oppo = fighters[0];
@@ -420,7 +420,9 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   }
   // 入力（ヒットストップ中も入力は覚える）
   var F0 = fighters[0], F1 = fighters[1];
-  var h1 = F1.ai ? cpuThink(F1, F0) : hum1;
+  var KK = G.keiko && G.mode === 'cpu' && window.FIGHT_KEIKO;
+  var h1 = F1.ai ? (KK ? KK.think(F1, F0) : cpuThink(F1, F0)) : hum1;
+  if (KK) KK.tick(F0, F1);
   if (F0.ai) hum0 = cpuThink(F0, F1);
   if (G.phase !== 'fight'){ hum0 = {}; h1 = {}; }
   if (window.FIGHT_LOG && !ext) FIGHT_LOG.frame(encIn(hum0 || {}), encIn(h1 || {}));
@@ -1851,7 +1853,7 @@ function menuAct(m, v){
     if (m === 'select' && screen === 'result'){ NR.tr.sendR({ t:'tosel' }); NT = null; G.paused = false; toSelect(); return; }
     if (m === 'select' || m === 'title'){ netFail('部屋を出ました'); return; }
   }
-  if (m === 'cpu' || m === 'vs'){ G.mode = m; toSelect(); }
+  if (m === 'cpu' || m === 'vs' || m === 'keiko'){ G.keiko = m === 'keiko' ? { n:0 } : null; G.mode = m === 'keiko' ? 'cpu' : m; toSelect(); }   // keiko：けいこ（fight/keiko.js）。ひとりで遊ぶ形のまま、相手が決まった動きをする
   else if (m === 'help'){ $('keysH').innerHTML = keysHtml(); show('help'); }
   else if (m === 'back'){ show('title'); bgm('title'); }
   else if (m === 'moves'){ $('movesBody').innerHTML = movesHtml(); show('moves'); }
@@ -1909,7 +1911,7 @@ function toSelect(){
   if (window.FIGHT_LOG) FIGHT_LOG.end({ quit:1 });
   clearMenuModels(); clearEnts();
   fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearProj(); clearFx(); clearPops();
-  sel.cur = [0, G.mode === 'cpu' ? 1 + Math.floor(Math.random()*(IDL.length - 1)) : 1]; sel.lock = [false, false];   // ひとりで遊ぶ：自分 → 相手 の順に選ぶ（相手のカーソルは適当な人から）
+  sel.cur = [0, G.mode === 'cpu' ? 1 + Math.floor(Math.random()*(IDL.length - 1)) : 1]; sel.lock = [false, false]; if (G.keiko && window.FIGHT_KEIKO){ sel.cur[1] = Math.max(0, IDL.indexOf(FIGHT_KEIKO.vs)); sel.lock[1] = true; }   // けいこ：相手は決まっている。ひとりで遊ぶ：自分 → 相手 の順に選ぶ（相手のカーソルは適当な人から）
   var box = $('cards'); box.innerHTML = '';
   IDL.forEach(function(id, i){ var d = D.chars[id], c = document.createElement('div'); c.className = 'card';
     c.addEventListener('click', function(){ audioInit(); if (G.mode === 'net'){ var np = NR ? NR.side : 0; if (sel.lock[np]) return; if (sel.cur[np] !== i){ sel.cur[np] = i; sfx('cursor'); drawSel(); netSendSel(); } else netSelKey({ code:'KeyJ' }); return; } var sp = G.mode === 'cpu' && sel.lock[0] ? 1 : 0; if (sel.lock[sp]) return; if (sel.cur[sp] !== i){ sel.cur[sp] = i; sfx('cursor'); drawSel(); } else selKey({ code:'KeyJ' }); }); c.innerHTML = '<span class="tag p1">' + (G.mode === 'net' && NR ? (NR.side === 0 ? 'あなた' : 'あいて') : '1P') + '</span><span class="tag p2">' + (G.mode === 'net' && NR ? (NR.side === 1 ? 'あなた' : 'あいて') : G.mode === 'cpu' ? 'CPU' : '2P') + '</span><div class="nm">' + d.name + '</div><div class="rl">' + d.role + '</div><div class="one">' + d.one + '</div>'; box.appendChild(c); });
@@ -1959,7 +1961,7 @@ function selKey(e){
     else setTimeout(startMatch, 120);
   }
 }
-function toTitle(){ if (window.FIGHT_LOG) FIGHT_LOG.end({ quit:1 }); clearEnts(); fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearMenuModels(); clearProj(); clearFx(); clearPops(); G.phase = 'boot'; show('title'); menuSel.tmenu = 0; drawMenu(); bgm('title'); titleModels(); }
+function toTitle(){ G.keiko = null; if (window.FIGHT_LOG) FIGHT_LOG.end({ quit:1 }); clearEnts(); fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearMenuModels(); clearProj(); clearFx(); clearPops(); G.phase = 'boot'; show('title'); menuSel.tmenu = 0; drawMenu(); bgm('title'); titleModels(); }
 function titleModels(){ titleM.forEach(function(F){ scene.remove(F.obj); }); titleM = [makeFighter('kirari', 0), makeFighter('tanakappa', 1)]; titleM[0].x = -1.0; titleM[1].x = 1.0; titleM[0].dir = 1; titleM[1].dir = -1; }
 function result(){
   var W = fighters.find(function(F){ return F.wins >= CM.winRounds; });
@@ -2406,6 +2408,7 @@ C.ready.then(function(){
 window.__fight = {
   net:function(){ return NT ? { L:NT.L, remLast:NT.remLast, rtt:Math.round(NT.rtt), stat:NT.stat, kind:NR && NR.tr ? NR.tr.kind : '', screen:screen, phase:G.phase } : { screen:screen, room:!!NR, peer:!!(NR && NR.peer) }; }, NETP:NETP,
   G:G, get fighters(){ return fighters; }, D:D,
+  K:{ popAt:popAt, big:big, sfx:sfx, confetti:confetti, toTitle:toTitle, startRound:startRound, hameGlow:hameGlow, hamed:hamed, actionable:actionable, HAME:HAME },   // けいこ用
   start:function(mode, a, b){ G.mode = mode || 'vs'; G.pick = [a || 'kirari', b || 'tanakappa']; startMatch(); },
   step:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } render(DT); },
   sim:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } },   // 描画なしで進める（確認用）

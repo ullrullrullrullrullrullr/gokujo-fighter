@@ -34,10 +34,10 @@
 
   function mode(){ return window.__fight && window.__fight.G ? window.__fight.G.mode : ''; }
   function shown(){ return sel.classList.contains('on'); }
-  setInterval(function(){ if (!shown()) return; var m = mode(); box.style.display = m === 'cpu' ? 'flex' : 'none'; leave.style.display = m === 'net' ? 'block' : 'none'; }, 150);
+  setInterval(function(){ if (!shown()) return; var m = mode(); box.style.display = m === 'cpu' && !window.__fight.G.keiko ? 'flex' : 'none';   /* けいこでは強さを選ばない */ leave.style.display = m === 'net' ? 'block' : 'none'; }, 150);
   // ↑↓（W S）で強さを変える（ひとりで遊ぶときだけ。選手は ← → なのでぶつからない）
   window.addEventListener('keydown', function(e){
-    if (!shown() || mode() !== 'cpu') return;
+    if (!shown() || mode() !== 'cpu' || window.__fight.G.keiko) return;
     var i = ORDER.indexOf(lv);
     if (e.code === 'ArrowUp' || e.code === 'KeyW') set(ORDER[Math.min(ORDER.length - 1, i + 1)]);
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') set(ORDER[Math.max(0, i - 1)]);
