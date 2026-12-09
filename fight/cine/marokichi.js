@@ -60,7 +60,7 @@ function build(api){
   var T = api.T, K = window.GOKUJO_CHARS_GLB || window.GOKUJO_CHARS || {};
   var st = { all:[] };
   function toon(c, o){ return K.toonMat ? K.toonMat(c, o) : new T.MeshLambertMaterial({ color:c }); }
-  function flat(c, op, noDepth){ var m = new T.MeshBasicMaterial({ color:c, side:T.DoubleSide }); if (op != null && op < 1){ m.transparent = true; m.opacity = op; m.depthWrite = false; } if (noDepth){ m.depthTest = false; m.depthWrite = false; m.transparent = true; } return m; }
+  function flat(c, op, noDepth){ var m = new T.MeshBasicMaterial({ color:c, side:T.DoubleSide, fog:false }); if (op != null && op < 1){ m.transparent = true; m.opacity = op; m.depthWrite = false; } if (noDepth){ m.depthTest = false; m.depthWrite = false; m.transparent = true; } return m; }
   function facet(c){ return new T.MeshLambertMaterial({ color:c, flatShading:true, emissive:'#27506e', emissiveIntensity:.35 }); }
   function ol(m, w){ try { if (K.outline) K.outline(m, w || .012); } catch (e){} return m; }
   function M(geo, mat, parent, x, y, z){ var m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); (parent || root).add(m); return m; }
@@ -128,6 +128,7 @@ function build(api){
     var fl = M(new T.BoxGeometry(.5, .28, .01), flat('#e8434f'), g, .27, 4.05, 1.0); var ft = api.text('監査', .2, '#ffffff', '#7a0f18'); ft.position.set(0, 0, .012); fl.add(ft);
     M(new T.SphereGeometry(.09, 10, 8), gold, g, 0, .78, 3.38);
   })();
+  st.ship.traverse(function(q){ if (q.material && !q.material.map){ q.material.fog = false; } });   // 舞台の霧で遠くの船が白く溶けないように（影絵で見せる）
   st.smoke = []; for (i = 0; i < 6; i++) st.smoke.push(reg(M(new T.SphereGeometry(.3, 10, 8), flat('#2b2a2e'), root)));
   // 飛び散る氷のかけら
   st.shards = []; var tet = new T.TetrahedronGeometry(.16);

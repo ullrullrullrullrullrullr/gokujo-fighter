@@ -1689,6 +1689,10 @@ function cineStep(h0, h1){   // 演出中の 1 フレーム：入力は「飛ば
     [h0, h1].forEach(function(h, i){ var p = fighters[i].inp.prev || {}; if (!(am & (1 << i)) && ((h.a && !p.a) || (h.b && !p.b) || (h.c && !p.c) || (h.t && !p.t))) c.skip |= 1 << i; });
     [0, 1].forEach(function(i){ if ((am & (1 << i)) && (c.skip & (1 << (1 - i)))) c.skip |= 1 << i; });   // CPU は人に合わせる
   }
+  if (c.f >= 0){   // 再生の速さ：rate 倍（1 未満でゆっくり）。決め以降は rateFin。進めないフレームは同じ絵のまま
+    var rt = c.f >= I.fin ? (CG.rateFin || 1) : (CG.rate || 1); c.t = (c.t || 0) + 1;
+    if (rt < 1 && Math.floor(c.t*rt) === Math.floor((c.t - 1)*rt)) return;
+  }
   c.f++;
   if (c.f < 0) return;
   if (c.short && c.f >= CG.cutF && c.f < I.fin) c.f = I.fin;                       // 2 回目からは、カットインのあと決めへ
