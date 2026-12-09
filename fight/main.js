@@ -1775,8 +1775,8 @@ function cpuThink(F, O){
   }
   // 飛んでくる星
   var pr = projs.find(function(p){ return p.owner !== F && Math.abs(p.x - F.x) < 1.6 && Math.sign(F.x - p.x) === Math.sign(p.vx); });
-  if (pr && !ai.prSeen){ ai.prSeen = 1; if (R < CP.tsukChance*.8){ press('t'); ai.walk = null; return done(); } }
-  if (pr && actionable(F)){ out[back] = 1; return done(); }
+  if (pr && !ai.prSeen){ ai.prSeen = 1; ai.prG = Math.random() < (CP.projGuard == null ? 1 : CP.projGuard); if (R < CP.tsukChance*.8){ press('t'); ai.walk = null; return done(); } }
+  if (pr && ai.prG && actionable(F)){ out[back] = 1; return done(); }
   if (!pr) ai.prSeen = 0;
   // 対空（1回のジャンプにつき1回だけ判断）
   if (O.y > .4 && dist < 1.7 && O.vx*(F.x - O.x) >= 0 && !ai.aaDone){ ai.aaDone = 1; if (R < CP.antiAir && actionable(F)){ if (canSp('spB')){ press('c'); out.u = 1; } else press('b'); ai.walk = null; return done(); } }
@@ -1787,9 +1787,12 @@ function cpuThink(F, O){
     if (ai.guarding && (actionable(F) || F.st === 'block' || F.st === 'cblock')){ out[back] = 1; if (ai.guardLow) out.d = 1; ai.walk = null; return done(); }
   }
   // コンボ・反撃
-  if (F.st === 'atk' && F.hitAny && F.mv && F.mv.cancel){ var ck = canSp('spC') && (!(F.def.moves.spC.cost > 0) || F.gauge < GA.max - 40) ? 'spC' : canSp('spA') ? 'spA' : null; if (ck){ press('c'); spKey(ck); } return done(); }
+  if (F.st === 'atk' && F.hitAny && F.mv && F.mv.cancel){ if (ai.cnId !== F.mvId){ ai.cnId = F.mvId; ai.cnOk = Math.random() < (CP.combo == null ? 1 : CP.combo); } var ck = !ai.cnOk ? null : canSp('spC') && (!(F.def.moves.spC.cost > 0) || F.gauge < GA.max - 40) ? 'spC' : canSp('spA') ? 'spA' : null; if (ck){ press('c'); spKey(ck); } return done(); }
   var opening = O.st === 'zukko' || O.st === 'parried' || (O.st === 'tsuk' && O.sf > CM.tsuk.s + CM.tsuk.a) || (O.st === 'atk' && O.mf > O.mv.s + O.mv.a && O.mf < O.mv.s + O.mv.a + O.mv.r - 6);
-  if (!opening){ ai.s3No = 0; ai.k2No = 0; }
+  if (!opening){ ai.s3No = 0; ai.k2No = 0; ai.pnSet = 0; }
+  // 人らしさ③：隙は「遅れて見えた姿」で気づく。気づいても取りこぼす（1つの隙につき1回だけ決める）
+  else { var seenOpen = seen.st === 'zukko' || seen.st === 'parried' || (seen.st === 'tsuk' && seen.sf > CM.tsuk.s + CM.tsuk.a) || (seen.st === 'atk' && seen.mv && seen.mf > seen.mv.s + seen.mv.a);
+    if (!seenOpen) opening = false; else { if (!ai.pnSet){ ai.pnSet = 1; ai.pnOk = Math.random() < (CP.punish == null ? 1 : CP.punish); } if (!ai.pnOk) opening = false; } }
   if (opening && actionable(F)){
     // 相手の大きな隙：ゲージが満タンなら 3本技（ハメ返しのずっこけ 60F には確定）、2本あれば 2本技。人らしく、ときどき見送る（1つの隙につき1回だけ判断）
     var left = (O.st === 'zukko' || O.st === 'parried') ? O.stun - O.sf : O.st === 'atk' ? O.mv.s + O.mv.a + O.mv.r - O.mf : 0;
