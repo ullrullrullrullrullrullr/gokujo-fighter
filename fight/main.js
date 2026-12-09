@@ -463,8 +463,8 @@ function hamed(F){ return F.st === 'hit' || F.st === 'gag' || F.st === 'zukko' |
 function hameGlow(F){ return (F.hameT % HAME.cycle) >= HAME.cycle - HAME.glow; }
 function tryEscape(F){
   if (G.phase !== 'fight') return;
-  if (!hamed(F) && !(G.ts && G.ts.o !== F)){ F.hameT = 0; if (actionable(F)){ F.hameDmg = 0; F.hameN = 0; } return; }
-  F.hameT = (F.hameT || 0) + 1;
+  if (!hamed(F) && !(G.ts && G.ts.o !== F)){ F.hameT = 0; F.freeT = (F.freeT || 0) + 1; if (F.freeT > CM.bindFree) F.bindSet = null;   /* 動けるようになって少したつまでは、同じ縛り技は効かないまま（動けた瞬間に重ねる連打も防ぐ） */ if (actionable(F)){ F.hameDmg = 0; F.hameN = 0; } return; }
+  F.hameT = (F.hameT || 0) + 1; F.freeT = 0;
   if (!G.ts && F.hameT % GA.hameEvery === 0) gain(F, GA.hameGain);
   if (F.harisenN > 0 && F.hameT % HAME.cycle === HAME.cycle - HAME.glow - HAME.pre) popAt(F, 'せーの', 'mid', 1, HAME.pre);
   if (hameGlow(F) && F.hameT % HAME.cycle === HAME.cycle - HAME.glow && F.harisenN > 0) popAt(F, '今！', 'cue', 1.15, HAME.glow);
@@ -772,7 +772,12 @@ function contact(A, B, mv, hb, hu, proj){
   if (mv.shrink || mv.gag === 'pulled') sc = 1;
   var dmg = Math.round(mv.d*sc*(counter ? CM.counterMul : 1)*(A.bigT > 0 && !proj ? A.def.bigDmg : 1)*(A.drunkT > 0 ? A.def.drunkDmg : 1)*(A.smallT > 0 ? .6 : 1)*(B.smallT > 0 ? (CM.smallTaken || 1) : 1)*(A.clearT > 0 && !proj && A.def.clearDmg ? A.def.clearDmg : 1)/(B.def.hpMul || 1));
   if (A.clearT > 0 && !proj && A.def.clearDmg){ A.clearT = 0; popAt(A, '不意打ち！', 'mid', 1.5, 40); }   // 透明からの一撃は強い。当てたら姿が見える
-  dcause(B, mvLabel(A, mv, proj), (mv.boke ? 1 : 0) | (proj ? 2 : 0));
+  var lb = mvLabel(A, mv, proj), iid = proj ? 'p' + (proj.uid || (proj.uid = (G.uidc = (G.uidc || 0) + 1))) : 'm' + A.mvId;
+  dcause(B, lb, (mv.boke ? 1 : 0) | (proj ? 2 : 0));
+  /* 同じ縛り技は、1つのハメの中で1回だけ効く。縛られている最中にもう一度当てても、のけぞりは短く、縛りは付かない（1つの技の連打で縛り続けるのを防ぐ。別の技でつなぐハメはそのまま） */
+  var binds = !!(mv.gag || mv.kinteki || (mv.hs || 0) >= CM.bindHs), bs0 = B.bindSet || (B.bindSet = {});
+  if (binds && bs0[lb] && bs0[lb] !== iid && !mv.sp3){ mv = Object.assign({}, mv, { gag:null, kinteki:0, hook:0, hs:CM.bindRepHs }); popAt(B, 'もう効かない', 'mid', 1.4, 34); ev('bindRep'); }
+  else if (binds) bs0[lb] = iid;
   B.hp = Math.max(0, B.hp - dmg); B.combo++; B.hameDmg = (B.hameDmg || 0) + dmg; if (mv.gag || mv.mosaic || mv.shrink) B.hameN = (B.hameN || 0) + 1; B.comboT = 70; B.trailT = 40;
   if (!G.ts){ if (!gmv(A, mv, proj)) gain(A, dmg*GA.hit); gain(B, dmg*GA.hurt); }
   ev('hit'); if (counter){ ev('counter'); popAt(B, 'カウンター', 'mid', 1.9); }

@@ -14,6 +14,7 @@
 window.FIGHT_DATA = {
   common: {
     hp: 1000, roundSec: 60, winRounds: 2,
+    bindHs: 30, bindRepHs: 10, bindFree: 12,   // 【縛り技とみなすのけぞり】30F 以上（ふつうの強は入らない）【同じ縛り技の2回目ののけぞり】10F（1つのハメの中で、同じ縛り技は1回だけ効く）
     smallTaken: 1.25,          // 【縮んだ相手が受けるダメージの倍率】（しわすの「カワイイ」）
     stageHalf: 4.2,            // 【ステージの端】
     maxSep: 4.0,               // 【2人の最大の距離】（画面の外に出ない）
