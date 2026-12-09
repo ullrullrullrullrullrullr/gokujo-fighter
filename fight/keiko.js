@@ -22,7 +22,7 @@
       what:B.back + 'を押している間、相手の攻撃を防ぐ。', when:'相手が殴ってきたら。「！」が出る大技は、ガードよりツッコミが得。', how:'うしろを押しっぱなし', goal:'4回ガードする' },
     { id:'duck', name:'しゃがんでよける', need:4, dummy:'card', vs:'tanakappa',
       what:'高いところを飛ぶ飛び道具（たなかっぱの名刺など）は、しゃがむと頭の上を通り抜ける。', when:'名刺を連打されたら。しゃがんだまま近づいて、しゃがみ弱・しゃがみ強で返す。', how:'↓ を押しっぱなし', goal:'名刺を4枚よける' },
-    { id:'cancel', name:'弱から必殺へつなぐ', need:2, dummy:'still',
+    { id:'cancel', name:'弱から必殺へつなぐ', need:2, dummy:'still', gauge:'full',   /* そのままの必殺がゲージ技の選手もいるので、満タンにしておく */
       what:'弱や強が当たった瞬間に必殺を押すと、すきまなく次の技が出る。', when:'弱が当たったら、すぐ必殺。これがコンボの基本。', how:B.a + ' が当たったら、すぐ ' + B.c, goal:'2回つなぐ' },
     { id:'sp4', ch:'必殺技', name:'必殺技を4つ出す', need:4, dummy:'far', gauge:'full',
       what:'必殺は、方向を押しながら押すと別の技になる。そのまま・前・↑・↓ の4つ。', when:'技の中身は、試合中に一時停止して「技をみる」で確かめられる。', how:B.c + '（そのまま／前／↑／↓ を押しながら）', goal:'4つとも1回ずつ出す' },
@@ -52,7 +52,7 @@
   function markClear(id){ try { var c = cleared(); c[id] = 1; localStorage.setItem(KEY, JSON.stringify(c)); } catch (e){} }
   function mvName(F, k){ var rows = (FT().D.cmds && FT().D.cmds[F.id]) || [], r = rows.filter(function(x){ return x[0] === k; })[0]; return r ? r[1] : (F.def.moves[k] && F.def.moves[k].name) || k; }
   function hameOf(F){ return HAME_OF[F.id] || { k:'spA', t:40 }; }
-  function howOf(q, F){ var h = hameOf(F); return q.id === 'hame1' ? '「' + mvName(F, h.k) + '」（' + IN[h.k] + '）を当てる' : q.id === 'hame2' ? '「' + mvName(F, h.k) + '」→ 近づいて ' + B.a + ' ' + B.b + ' → ' + B.c : q.how; }
+  function howOf(q, F){ var h = hameOf(F); return q.id === 'cancel' && F.def.moves.a5.proj ? 'しゃがみ弱（↓＋' + B.a + '）が当たったら、すぐ ' + B.c : q.id === 'hame1' ? '「' + mvName(F, h.k) + '」（' + IN[h.k] + '）を当てる' : q.id === 'hame2' ? '「' + mvName(F, h.k) + '」→ 近づいて ' + B.a + ' ' + B.b + ' → ' + B.c : q.how; }
   function goalOf(q, F){ return q.id === 'hame2' ? '相手を ' + (hameOf(F).t/60).toFixed(1) + ' 秒、動けなくし続ける' : q.goal; }
 
   // ---- 見た目：一覧・説明のパネルと、練習中の1行 ----
@@ -158,6 +158,7 @@
   function think(F, O){
     var s = S(), out = { u:0, d:0, l:0, r:0, a:0, b:0, c:0, t:0 }, A = FT().K, G = FT().G;
     if (!s || s.got == null || G.phase !== 'fight' || !(s.view === 'play' || s.view === 'demo')) return out;
+    if (s.de > 0) return out;   // お手本が成功したら、相手は手を止める
     var q = Q[s.n], dist = Math.abs(O.x - F.x), fwd = O.x > F.x ? 'r' : 'l', back = fwd === 'r' ? 'l' : 'r';
     if (!A.actionable(F)) return out;
     if (q.dummy === 'card'){ if (dist < 2.0) out[back] = 1; else if (dist > 3.2) out[fwd] = 1; else if (s.cd <= 0 && !s.okT){ out.a = 1; s.cd = 50; } return out; }   // 名刺を投げ続ける
@@ -177,7 +178,8 @@
   function demo(F, O){
     var s = S(); if (!s || !(s.demo || s.auto)) return null;   /* auto：確認用（練習の側も自動で動かす） */
     var f = FT(), A = f.K, G = f.G, q = Q[s.n], out = { u:0, d:0, l:0, r:0, a:0, b:0, c:0, t:0 };
-    if (G.phase !== 'fight' || G.cine || s.de > 0) return out;
+    if (G.phase !== 'fight' || G.cine) return out;
+    if (s.de > 0){ if (q.id === 'duck') out.d = 1; else if (q.id === 'guard') out[O.x > F.x ? 'l' : 'r'] = 1; return out; }   // 成功のあとの余韻：よけ・ガードは続ける（立ち上がって食らうと失敗に見える）
     var dist = Math.abs(O.x - F.x), fwd = O.x > F.x ? 'r' : 'l', bk = fwd === 'r' ? 'l' : 'r', act = A.actionable(F), ev2 = G.frame % 2 === 0;
     var tap = function(k, cool){ if (s.bcd > 0) return false; out[k] = 1; s.bcd = cool; return true; };
     var dirOf = function(k){ if (k === 'spC') out[fwd] = 1; else if (k === 'spB') out.u = 1; else if (k === 'spD') out.d = 1; };
@@ -186,7 +188,8 @@
     if (id === 'hit'){ if (act && dist > .94) out[fwd] = 1; else if (act) tap(s.w < 3 ? 'a' : 'b', 22); }
     else if (id === 'guard'){ if (dist < 1.5) out[bk] = 1; }
     else if (id === 'duck'){ out.d = 1; }
-    else if (id === 'cancel'){ if (act && dist > .94) out[fwd] = 1; else if (act) tap('a', 30); else if (F.st === 'atk' && F.mvKey === 'a5' && F.mf >= F.mv.s && ev2) out.c = 1; }
+    else if (id === 'cancel'){ var low = !!F.def.moves.a5.proj;   // 弱が飛び道具の選手（たなかっぱ）は、しゃがみ弱からつなぐ
+      if (act && dist > .94) out[fwd] = 1; else if (act){ if (low) out.d = 1; tap('a', 30); } else if (F.st === 'atk' && F.hitAny && F.mv.cancel && ev2) out.c = 1; }   /* しゃがみ弱は、↓ を押したまま弱 */
     else if (id === 'sp4'){ var left = ['spA', 'spC', 'spB', 'spD'].filter(function(k){ return !s.sp[k]; }); if (act && left.length && tap('c', 70)) dirOf(left[0]); }
     else if (id === 'gauge'){ if (F.gauge < 100){ if (act && dist > .94) out[fwd] = 1; else if (act) tap(G.frame % 60 < 30 ? 'a' : 'b', 22); }
       else if (act){ var k1 = ['spA', 'spC', 'spB', 'spD'].filter(function(k){ return (F.def.moves[k].cost | 0) === 1; })[0]; if (k1 && tap('c', 80)) dirOf(k1); } }
@@ -231,7 +234,7 @@
     else if (id === 'chain') ok = s3 > 0 && G.frame - s.hbF < T.chainF ? 1 : 0;
     if (fresh){ s.lk = key; s.lid = mid; }   // 最後に出した技（名刺のように、手を離れてから当たる弱もある）
     if (id === 'hit'){ if (ht > 0 && isN(s.lk) && !s.cnt[s.lid]){ s.cnt[s.lid] = 1; var wk = s.lk.charAt(0) === 'a' || s.lk === 'ja'; if (wk && s.w < 3){ s.w++; ok = 1; } else if (!wk && s.st < 2){ s.st++; ok = 1; } } s.sub = '弱 あと' + (3 - s.w) + '／強 あと' + (2 - s.st); }
-    else if (id === 'cancel'){ if (fresh && s.patk && isN(s.pk) && isS(key)) ok = 1; }   // 動けるようになる前に必殺が出た＝つながった
+    else if (id === 'cancel'){ if (fresh && s.patk && s.phit && isN(s.pk) && isS(key)) ok = 1; }   // 動けるようになる前に必殺が出た＝つながった
     else if (id === 'sp4'){ if (fresh && isS(key) && !s.sp[key]){ s.sp[key] = 1; ok = 1; } s.sub = 'のこり：' + (['spA', 'spC', 'spB', 'spD'].filter(function(k){ return !s.sp[k]; }).map(function(k){ return IN[k]; }).join('・') || 'なし'); }
     else if (id === 'gauge'){ if (fresh && isS(key) && (F0.def.moves[key].cost | 0) >= 1) ok = 1; s.sub = F0.gauge >= 100 ? 'ゲージ 1本の技を出す' : 'ハンコ ' + Math.floor(F0.gauge) + '/100'; }
     else if (id === 'hame1'){ var h1 = hameOf(F0); if (fresh && key === h1.k){ s.stF = G.frame; s.stId = mid; }
