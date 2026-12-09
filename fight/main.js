@@ -717,6 +717,10 @@ function contact(A, B, mv, hb, hu, proj){
   }
   if (mv.grab && !onGround(B)) return;
   // アーマー（たなかっぱ：動じない）
+  // 稟議の通った技（ゲージを使う技）は、出るまで殴られても止まらない（ダメージは半分受ける）。止められるのはツッコミ・ガード・よける
+  if (!mv.sp3 && B.st === 'atk' && B.mv.cost >= 1 && CM.gaugeArmor && B.mf < B.mv.s){
+    B.hp = Math.max(1, B.hp - Math.round(mv.d*.5/(B.def.hpMul || 1))); G.stop = 6; B.shake = 6; B.shakeAmp = .04; spark(px, py, 'armor', 1); hitSnd('block'); popAt(B, '決裁中', 'blue', 1.5, 30); return;
+  }
   if (!mv.sp3 && B.st === 'atk' && B.mv.armor && B.mf < B.mv.s && !B.armorUsed){
     B.armorUsed = 1; B.hp -= Math.round(mv.d*.5); G.stop = 8; B.shake = 8; B.shakeAmp = .05; spark(px, py, 'armor', 1); hitSnd('block'); popAt(B, '動じない', 'blue', 1.5); hpCheck(A, B); return;
   }
