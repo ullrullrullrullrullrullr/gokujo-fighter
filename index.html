@@ -234,6 +234,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .mvtx small{display:block;font-size:12px;color:#5b6477;line-height:1.35}
 .mvtx i,.mvnote i{font-style:normal;font-family:var(--disp);color:#d89a00;margin-left:4px}
 .mvnote{font-size:12px;color:#5b6477;margin-top:8px}
+/* 結果の画面の「決まり手」 */
+#resWhy{margin:8px 0 10px;text-align:left;max-width:640px}
+#resWhy:empty{display:none}
+.wyh{font-family:var(--disp);font-size:17px;margin-bottom:4px} .wyh small{font:800 12px var(--body);color:#5b6477;margin-left:10px}
+.wy{display:grid;grid-template-columns:92px 1fr auto;gap:8px;align-items:center;padding:4px 8px;border-bottom:2px dotted #d9d2c0;font:700 13px/1.4 var(--body)}
+.wy .wt{color:#5b6477;font-size:12px;white-space:nowrap} .wy b{font:900 15px var(--body);color:#d8382c;white-space:nowrap}
+.wy.fin{background:#fff2c9;border:3px solid var(--ink);border-radius:8px;margin-top:4px}
+.wyn{font:700 12px/1.5 var(--body);color:#3d4658;margin-top:6px}
 /* 技ごとのゲージの札：使う技は赤、使わない必殺は白 */
 .mvtx .cost,.mvnote .cost{display:inline-block;font-style:normal;font:800 12px/1 var(--body);padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:2px;white-space:nowrap;background:#d8382c;color:#fff;border:2px solid #8f1d15}
 .mvtx .cost.c0,.mvnote .cost.c0{background:#fff;color:#5b6477;border-color:#b9c0cf}
@@ -379,6 +387,7 @@ html,body{touch-action:manipulation}
 <div class="scr" id="result"><div class="panel">
   <h3 id="resTitle"></h3>
   <div class="res-line" id="resLine"></div>
+  <div id="resWhy"></div>
   <div class="menu" id="rmenu">
     <button data-m="again">もう一回</button>
     <button data-m="select">選手をえらびなおす</button>

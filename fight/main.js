@@ -376,7 +376,7 @@ function startMatch(){
   fighters[0].oppo = fighters[1]; fighters[1].oppo = fighters[0];
   G.aiMask = (fighters[0].ai ? 1 : 0) | (fighters[1].ai ? 2 : 0);   // CPU の側（演出を飛ばすとき、CPU は人に合わせる）
   $('nm0').textContent = fighters[0].def.name; $('nm1').textContent = fighters[1].def.name;
-  G.round = 1; fighters.forEach(function(F){ F.wins = 0; });
+  G.round = 1; fighters.forEach(function(F){ F.wins = 0; }); G.dlog = []; G.dc = null;
   G.cine = null; cineBuild(G.pick[0]); cineBuild(G.pick[1]);
   prewarm();
   startRound();
@@ -390,7 +390,7 @@ function startRound(){
     F.healed = 0; F.harisenN = HAME.per; F.hameT = 0; F.hameDmg = 0; F.hameN = 0;
     F.revived = 0; F.bigT = 0; F.bigVis = 1; F.drunkT = 0; F.smallT = 0; F.clearT = 0; F.autoT = 0; F.reproT = 0; F.noriDmg = 0; F.sealed = {}; F.lastSp = null; $('nm' + i).textContent = F.def.name;
     F.paper = F.def.paper || 0; F.scyN = 0; F.scyBroken = false; if (F.scyHold) F.scyHold.visible = true;
-    F.x = i ? 1.35 : -1.35; F.y = 0; F.vx = F.vy = 0; F.dir = i ? -1 : 1; F.hp = CM.hp; F.st = 'idle'; F.sf = 0; F.mv = null; F.stun = 0; F.combo = 0; F.comboT = 0; F.jug = 0; F.faceCam = 0; F.trail = CM.hp; F.trailT = 0;
+    F.x = i ? 1.35 : -1.35; F.y = 0; F.vx = F.vy = 0; F.dir = i ? -1 : 1; F.hp = CM.hp; F.hpPrev = CM.hp; F.st = 'idle'; F.sf = 0; F.mv = null; F.stun = 0; F.combo = 0; F.comboT = 0; F.jug = 0; F.faceCam = 0; F.trail = CM.hp; F.trailT = 0;
     F.inp.at = {}; F.inp.hist = [];
   });
   if (G.tarai){ scene.remove(G.tarai); G.tarai = null; }
@@ -412,6 +412,7 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   G.frame++; G.rc = 0;
   var hum0 = ext ? ext[0] : readHuman(0, G.mode === 'cpu'), hum1 = ext ? ext[1] : G.mode === 'cpu' ? null : readHuman(1, false);
   if (G.paused) return;
+  dmgLog();
   if (G.defer && G.defer.length){ var dq = G.defer; G.defer = []; dq.forEach(function(d){ if (d.k === 'break') breakScythe(fighters[d.s]); }); }
   // 進行
   G.phaseF++;
@@ -481,7 +482,7 @@ function tryEscape(F){
   spark(F.x + F.dir*.4, F.y + F.H*.7, 'parry', perfect ? 2.6 : 1.6); sfx('harisen'); hitSnd('parry');
   if (perfect){
     var back = Math.max(HAME.min, Math.round((F.hameDmg || 0)*2));
-    A.hp = Math.max(0, A.hp - back); A.trailT = 40;
+    dcause(A, 'ハメ返し', 8); A.hp = Math.max(0, A.hp - back); A.trailT = 40;
     gain(F, GA.hameBack); big('ハメ返し！'); line(F, pick(F.def.tsukLine)); popAt(A, '-' + back, 'big', 1.2, 60);
     G.stop = 24; G.slow = 40; lines(1.3); flash(3); shakeCam(.1, 20); ev('hameBack');
     hpCheck(F, A);
@@ -698,6 +699,17 @@ function resolveHits(){
 }
 window.__ev = {};
 function ev(k){ window.__ev[k] = (window.__ev[k] || 0) + 1; }
+/* ---- ふりかえり用の記録：だれが・どの技で・いくつ減らしたか（結果の画面の「決まり手」に使う） ----
+   体力が減った原因は dcause で札を付け、減った量は毎フレーム体力の差から拾う（どこで減っても漏れない）。fl：1 ボケ 2 飛び道具 4 3本技 8 ハメ返し 16 ツッコミ 32 じわじわ */
+var NORM_NAME = { a5:'弱', a2:'しゃがみ弱', b5:'強', b2:'しゃがみ強', ja:'ジャンプ弱', jb:'ジャンプ強' };
+function mvLabel(A, mv, proj){ var k = A.mvKey; if (NORM_NAME[k] && !(proj && proj.mv && proj.mv.name)) return NORM_NAME[k]; if (proj && proj.mv && proj.mv.name) return proj.mv.name;
+  var r = ((D.cmds && D.cmds[A.id]) || []).filter(function(x){ return x[0] === k; })[0]; return (r ? r[1] : (mv && mv.name) || '必殺') + (k === 'sp3' ? '（3本技）' : ''); }
+function dcause(V, name, fl){ if (!G.dc) G.dc = [null, null]; G.dc[V.side] = { n:name, f:G.frame, fl:fl | 0 }; }
+function dmgLog(){ if (!fighters.length) return; var L = G.dlog || (G.dlog = []);
+  fighters.forEach(function(F){ var p = F.hpPrev == null ? F.hp : F.hpPrev;
+    if (F.hp < p){ var c = G.dc && G.dc[F.side], O = F.oppo, ok = c && G.frame - c.f <= 3;
+      L.push({ r:G.round, t:Math.ceil(G.timer/60), f:G.frame, v:F.side, n:ok ? c.n : (O && O.st === 'atk' && O.mv ? mvLabel(O, O.mv, null) : 'その他'), fl:ok ? c.fl : 0, d:p - F.hp, h:F.hp }); if (L.length > 240) L.shift(); }
+    F.hpPrev = F.hp; }); }
 function contact(A, B, mv, hb, hu, proj){
   if (!mv) return;
   if (proj && proj.kind === 'boomerang' && mv.ret && Math.sign(proj.vx) !== proj.dir0){ mv = Object.assign({}, mv, mv.ret); if (mv.pullTo != null) mv.kb = Math.max(0, Math.abs(B.x - A.x) - mv.pullTo)*5.06; }
@@ -760,6 +772,7 @@ function contact(A, B, mv, hb, hu, proj){
   if (mv.shrink || mv.gag === 'pulled') sc = 1;
   var dmg = Math.round(mv.d*sc*(counter ? CM.counterMul : 1)*(A.bigT > 0 && !proj ? A.def.bigDmg : 1)*(A.drunkT > 0 ? A.def.drunkDmg : 1)*(A.smallT > 0 ? .6 : 1)*(B.smallT > 0 ? (CM.smallTaken || 1) : 1)*(A.clearT > 0 && !proj && A.def.clearDmg ? A.def.clearDmg : 1)/(B.def.hpMul || 1));
   if (A.clearT > 0 && !proj && A.def.clearDmg){ A.clearT = 0; popAt(A, '不意打ち！', 'mid', 1.5, 40); }   // 透明からの一撃は強い。当てたら姿が見える
+  dcause(B, mvLabel(A, mv, proj), (mv.boke ? 1 : 0) | (proj ? 2 : 0));
   B.hp = Math.max(0, B.hp - dmg); B.combo++; B.hameDmg = (B.hameDmg || 0) + dmg; if (mv.gag || mv.mosaic || mv.shrink) B.hameN = (B.hameN || 0) + 1; B.comboT = 70; B.trailT = 40;
   if (!G.ts){ if (!gmv(A, mv, proj)) gain(A, dmg*GA.hit); gain(B, dmg*GA.hurt); }
   ev('hit'); if (counter){ ev('counter'); popAt(B, 'カウンター', 'mid', 1.9); }
@@ -800,7 +813,7 @@ function parry(A, B, mv, proj, px, py){
   if (mv.boke){
     var tier = mv.cost != null ? mv.cost | 0 : (A.st === 'atk' && A.mv ? A.mv.cost | 0 : 0), pen = tier >= 3 ? GA.tsuk3 : tier === 2 ? GA.tsuk2 : null;   // 大きい技ほど、ツッコまれたときの罰が重い
     gain(B, GA.zukko + (pen ? pen.gain : 0));
-    A.st = 'zukko'; A.sf = 0; A.stun = pen ? pen.zukko : ts.zukko; A.mv = null; A.vx = -B.dir*1.2; A.hp = Math.max(1, A.hp - ts.d); A.combo = 1; A.comboT = 90;
+    dcause(A, 'ツッコミ', 16); A.st = 'zukko'; A.sf = 0; A.stun = pen ? pen.zukko : ts.zukko; A.mv = null; A.vx = -B.dir*1.2; A.hp = Math.max(1, A.hp - ts.d); A.combo = 1; A.comboT = 90;
     B.stun = ts.myRec;
     G.stop = ts.stopOK; B.shake = 6; B.shakeAmp = .012; A.shake = ts.stopOK; A.shakeAmp = .07;
     spark(px, py, 'parry', 2.2); sfx('harisen'); hitSnd('parry'); if (once('zk')) setTimeout(function(){ sfx('stars'); sfx('slip'); }, 160);
@@ -1309,7 +1322,7 @@ function hearts(F, mv){
 function passiveAura(F){
   var P2 = F.def.passive; if (!P2 || G.phase !== 'fight' || F.st === 'gag' || F.st === 'ko' || F.st === 'down') return;
   var O = F.oppo; if (Math.abs(O.x - F.x) > P2.range || G.frame % P2.every !== 0 || invuln(O)) return;
-  O.hp = Math.max(0, O.hp - P2.d); O.trailT = 20; trailDot(O.x + (Math.random()-.5)*.4, O.y + O.H*(.5 + Math.random()*.4), '#fff6c8'); if (G.frame % (P2.every*3) === 0) popAt(O, 'キラッ', 'mid', 1.1, 24); hpCheck(F, O);
+  dcause(O, 'キラキラ', 32); O.hp = Math.max(0, O.hp - P2.d); O.trailT = 20; trailDot(O.x + (Math.random()-.5)*.4, O.y + O.H*(.5 + Math.random()*.4), '#fff6c8'); if (G.frame % (P2.every*3) === 0) popAt(O, 'キラッ', 'mid', 1.1, 24); hpCheck(F, O);
 }
 function petals(F){
   for (var i = 0; i < 10; i++) (function(i){ var m = new T.Mesh(GEO.confetti, bmat(pick(['#d8203a','#ff6f9c','#ff9ccf']))); m.material.depthTest = true; var a = (Math.random()-.5)*.8, sp = 3 + Math.random()*2;
@@ -1717,6 +1730,7 @@ function cineStep(h0, h1){   // 演出中の 1 フレーム：入力は「飛ば
 function cineEnd(){
   var c = G.cine, A = fighters[c.a], B = fighters[1 - c.a]; G.cine = null;
   gain(B, c.d*GA.hurt);   // 殴られた側は溜まる（撃った側はゲージ技なので溜まらない）
+  dcause(B, ((window.FIGHT_CINE && FIGHT_CINE[c.id] && FIGHT_CINE[c.id].name) || '3本技') + '（3本技）', 4);
   B.hp = Math.max(0, B.hp - c.d); B.trailT = 40; B.combo = 0; B.hameDmg = 0; B.hameN = 0; B.hameT = 0; A.combo = 0;
   if (B.def.revive && !B.revived && B.hp > 0 && B.hp < B.def.revive.under){ B.revived = 1; B.hp += B.def.revive.heal; line(B, B.def.revive.line); sfx('chime'); }
   // 位置：撃った側はその場、受けた側は少し離れてダウン
@@ -1975,7 +1989,21 @@ function result(){
   var W = fighters.find(function(F){ return F.wins >= CM.winRounds; });
   $('resTitle').textContent = W ? (G.mode === 'net' && NR ? (W.side === NR.side ? 'かち！' : 'まけ…') : G.mode === 'cpu' ? (W.side === 0 ? 'かち！' : 'まけ…') : (W.side === 0 ? '1P' : '2P') + ' の勝ち') + '（' + W.def.name + '）' : 'ひきわけ';
   $('resLine').textContent = W ? '「' + pick(W.def.winLine) + '」' : '';
+  var wy = $('resWhy'); if (wy) wy.innerHTML = whyHtml(W);
   menuSel.rmenu = 0; show('result'); drawMenu(); bgm('result');
+}
+/* 結果の画面の「決まり手」：負けた側が最後に続けて受けた攻撃（コンボごと）と、その前に大きかったもの */
+function whyHtml(W){
+  if (!W || !G.dlog) return ''; var Lz = W.oppo, strs = [], cur = null;
+  G.dlog.filter(function(e){ return e.v === Lz.side; }).forEach(function(e){
+    if (!cur || cur.r !== e.r || e.f - cur.f1 > 100){ cur = { r:e.r, t:e.t, f0:e.f, f1:e.f, d:0, h0:e.h + e.d, h1:e.h, items:[], fl:0, n:0 }; strs.push(cur); }
+    cur.f1 = e.f; cur.d += e.d; cur.h1 = e.h; cur.fl |= e.fl; cur.n++; var la = cur.items[cur.items.length - 1]; if (la && la.n === e.n) la.c++; else cur.items.push({ n:e.n, c:1 }); });
+  if (!strs.length) return '';
+  var fin = strs[strs.length - 1], rest = strs.slice(0, -1).filter(function(s){ return s.d >= 120 && s.r === strs[strs.length - 1].r; }).sort(function(a, b){ return b.d - a.d; }).slice(0, 2).sort(function(a, b){ return a.f0 - b.f0; });
+  var row = function(s, cls){ return '<div class="wy ' + cls + '"><span class="wt">' + s.r + 'R 残り' + s.t + '秒</span><span class="wc">' + s.items.map(function(it){ return esc(it.n) + (it.c > 1 ? ' ×' + it.c : ''); }).join(' → ') + '</span><b>-' + s.d + '</b></div>'; };
+  var tip = fin.fl & 4 ? '相手のハンコが3つ揃うと3本技が来る。特大の「！！！」が出たら、ツッコミで却下できる。' : fin.fl & 8 ? 'ハメている最中にハメ返された。相手のハリセンが光る前に、手を止めるか離れる。' : fin.f1 - fin.f0 > 90 && fin.n >= 3 ? '続けて殴られている間は、ツッコミで抜けられる（ハリセンは1ラウンド3枚）。' : fin.fl & 1 ? '「！」が出る大技が入っている。出る前にツッコめば、相手がずっこける。' : fin.fl & 2 ? '飛び道具は、当たる直前のツッコミで打ち返せる。' : '';
+  var mine = G.mode === 'net' && NR ? Lz.side === NR.side : G.mode === 'cpu' ? Lz.side === 0 : false;
+  return '<div class="wyh">' + (mine ? 'なぜ負けた？' : '決まり手') + '<small>' + esc(Lz.def.name) + ' が受けた攻撃</small></div>' + (rest.length ? rest.map(function(s){ return row(s, ''); }).join('') : '') + row(fin, 'fin') + '<div class="wyn">最後は体力 ' + fin.h0 + ' → ' + fin.h1 + '。' + (mine && tip ? tip : '') + '</div>';
 }
 /* パッドでもメニューを動かす */
 var padPrev = {};
