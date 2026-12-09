@@ -255,7 +255,7 @@ window.FIGHT_DATA = {
         a2: { s:5, a:3, r:8, d:30, hs:12, bs:9, stop:6, kb:.5, low:1, hb:[.1,.7,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[4,'lowJabH'],[9,'lowJabH'],[16,'crouch']] },
         /* 強：コントローラーで上から叩く */
-        b5: { s:10, a:4, r:24, d:92, hs:20, bs:14, stop:12, kb:1.1, hb:[0,1.0,.5,2.0], go:[4,10,5], cancel:1, sfx:'md', name:'なんでやねん', reproUnblock:1,   // go：半歩（0.5m）踏み込んで叩く。届く距離はおよそ 1.5m。そのぶん空振りの隙は長い（24F）
+        b5: { s:10, a:4, r:24, d:92, hs:26, bs:14, stop:12, kb:1.1, hb:[0,1.0,.5,2.0], go:[4,10,5], cancel:1, sfx:'md', name:'なんでやねん', reproUnblock:1,   // go：半歩（0.5m）踏み込んで叩く。届く距離はおよそ 1.5m。そのぶん空振りの隙は長い（24F）
                 // 相手が再現待ちのあいだはガードできない（固まるのもボケ）
              
               k:[[0,'ctrlW'],[9,'ctrlH'],[14,'ctrlH'],[37,'guard']] },
