@@ -2460,7 +2460,8 @@ C.ready.then(function(){
 window.__fight = {
   net:function(){ return NT ? { L:NT.L, remLast:NT.remLast, rtt:Math.round(NT.rtt), stat:NT.stat, kind:NR && NR.tr ? NR.tr.kind : '', screen:screen, phase:G.phase } : { screen:screen, room:!!NR, peer:!!(NR && NR.peer) }; }, NETP:NETP,
   G:G, get fighters(){ return fighters; }, D:D,
-  K:{ popAt:popAt, big:big, sfx:sfx, confetti:confetti, toTitle:toTitle, startRound:startRound, hameGlow:hameGlow, hamed:hamed, actionable:actionable, HAME:HAME, projs:function(){ return projs; }, onGround:onGround },   // けいこ用
+  K:{ popAt:popAt, big:big, sfx:sfx, confetti:confetti, toTitle:toTitle, startRound:startRound, hameGlow:hameGlow, hamed:hamed, actionable:actionable, HAME:HAME, projs:function(){ return projs; }, onGround:onGround, crouching:crouching,
+       ready:function(id){ return needIds(id).every(loaded); }, load:function(id){ return Promise.all(needIds(id).filter(function(x){ return !loaded(x); }).map(function(x){ return C.load(x); })); } },   // けいこ用
   start:function(mode, a, b){ G.mode = mode || 'vs'; G.pick = [a || 'kirari', b || 'tanakappa']; startMatch(); },
   step:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } render(DT); },
   sim:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } },   // 描画なしで進める（確認用）

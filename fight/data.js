@@ -104,9 +104,9 @@ window.FIGHT_DATA = {
       grow:.28, growMax:3.0,   // 【大鎌の伸び】強を出すたびに伸びる
       tsukLine:['たなかはそうは思わないです','なるほど（なるほどではない）'], winLine:['おもろい','あ、どうも。極上さんの…誰でしたっけ','たなかはそう思います'],
       moves: {
-        a5: { s:6, a:1, r:12, d:40, hs:14, bs:10, stop:7, kb:.6, cancel:1, sfx:'lt',
+        a5: { s:6, a:1, r:19, d:40, hs:14, bs:10, stop:7, kb:.6, cancel:1, sfx:'lt',   // r 12→19：当てたあと、次の名刺まで 12F の間が空く（連打で一方的に削れない）
               proj:{ kind:'card', v:9, r:.14, y:1.3, life:26 },
-              k:[[0,'cardW'],[5,'cardH'],[12,'cardH'],[19,'sIdle']] },
+              k:[[0,'cardW'],[5,'cardH'],[14,'cardH'],[26,'sIdle']] },
         a2: { s:5, a:3, r:9, d:30, hs:12, bs:9, stop:6, kb:.5, low:1, hb:[.1,.72,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[4,'lowJabH'],[9,'lowJabH'],[17,'crouch']] },
         b5: { s:13, a:5, r:22, d:110, hs:41, bs:15, stop:11, kb:1.3, hook:6, boke:1, blade:1, grows:1, hb:[.25,1.55,.6,1.5], cancel:1, sfx:'blade', name:'大鎌',

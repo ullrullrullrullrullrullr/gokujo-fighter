@@ -20,6 +20,8 @@
       what:'弱は速くて軽い攻撃。強は遅いけれど重い攻撃。', when:'近づいたら、まず弱。', how:B.a + ' と ' + B.b, goal:'弱を3回、強を2回当てる' },
     { id:'guard', name:'ガードする', need:4, dummy:'atk',
       what:B.back + 'を押している間、相手の攻撃を防ぐ。', when:'相手が殴ってきたら。「！」が出る大技は、ガードよりツッコミが得。', how:'うしろを押しっぱなし', goal:'4回ガードする' },
+    { id:'duck', name:'しゃがんでよける', need:4, dummy:'card', vs:'tanakappa',
+      what:'高いところを飛ぶ飛び道具（たなかっぱの名刺など）は、しゃがむと頭の上を通り抜ける。', when:'名刺を連打されたら。しゃがんだまま近づいて、しゃがみ弱・しゃがみ強で返す。', how:'↓ を押しっぱなし', goal:'名刺を4枚よける' },
     { id:'cancel', name:'弱から必殺へつなぐ', need:2, dummy:'still',
       what:'弱や強が当たった瞬間に必殺を押すと、すきまなく次の技が出る。', when:'弱が当たったら、すぐ必殺。これがコンボの基本。', how:B.a + ' が当たったら、すぐ ' + B.c, goal:'2回つなぐ' },
     { id:'sp4', ch:'必殺技', name:'必殺技を4つ出す', need:4, dummy:'far', gauge:'full',
@@ -109,9 +111,13 @@
     panel.style.display = 'flex';
   }
   function begin(s, demo){
-    var f = FT(), G = f.G, A = f.K; closePanel(); pause(false);
+    var f = FT(), G = f.G, A = f.K, q = Q[s.n], want = q.vs || VS;
+    if (f.fighters[1].id !== want){   // このクエストの相手役に入れ替える（読み込みがまだなら待つ）
+      var swap = function(){ if (S() !== s) return; f.start('cpu', G.pick[0], want); G.keiko = s; begin(s, demo); };
+      if (A.ready(want)) return swap(); box.innerHTML = '<h3>相手を呼んでいます…</h3>'; A.load(want).then(swap); return; }
+    closePanel(); pause(false);
     A.startRound(); G.phase = 'fight'; A.big('');
-    var F0 = f.fighters[0], q = Q[s.n];
+    var F0 = f.fighters[0];
     s.view = demo ? 'demo' : 'play'; s.demo = demo ? 1 : 0; s.got = 0; s.cd = 50; s.okT = 0; s.hbF = -9999; s.open = 0; s.dt = 0; s.de = 0; s.bcd = 20;
     s.w = 0; s.st = 0; s.cnt = {}; s.sp = {}; s.pid = null; s.patk = 0; s.gPrev = 0; s.stF = -9999; s.stId = null; s.hmOk = 0; s.sub = '';
     s.e = { parryBoke:EV('parryBoke'), hameOut:EV('hameOut'), hameBack:EV('hameBack'), sp3hit:EV('sp3hit'), block:EV('block'), hit:EV('hit') };
@@ -154,6 +160,7 @@
     if (!s || s.got == null || G.phase !== 'fight' || !(s.view === 'play' || s.view === 'demo')) return out;
     var q = Q[s.n], dist = Math.abs(O.x - F.x), fwd = O.x > F.x ? 'r' : 'l', back = fwd === 'r' ? 'l' : 'r';
     if (!A.actionable(F)) return out;
+    if (q.dummy === 'card'){ if (dist < 2.0) out[back] = 1; else if (dist > 3.2) out[fwd] = 1; else if (s.cd <= 0 && !s.okT){ out.a = 1; s.cd = 50; } return out; }   // 名刺を投げ続ける
     if (q.dummy === 'far' || q.dummy === 'proj'){ if (dist < 2.7) out[back] = 1; else if (dist > 3.5) out[fwd] = 1; if (q.dummy === 'far' || out[back] || out[fwd]) return out; }
     else if (q.dummy === 'atk'){ if (dist > .95){ out[fwd] = 1; return out; } }
     else { if (dist > (q.dummy === 'still' ? 2.6 : T.far)){ out[fwd] = 1; return out; } if (dist < T.tooNear && q.dummy === 'erachi'){ out[back] = 1; return out; } }   // still：ほぼ動かない（離れて出す技の練習のじゃまをしない）
@@ -178,6 +185,7 @@
     var id = q.id;
     if (id === 'hit'){ if (act && dist > .94) out[fwd] = 1; else if (act) tap(s.w < 3 ? 'a' : 'b', 22); }
     else if (id === 'guard'){ if (dist < 1.5) out[bk] = 1; }
+    else if (id === 'duck'){ out.d = 1; }
     else if (id === 'cancel'){ if (act && dist > .94) out[fwd] = 1; else if (act) tap('a', 30); else if (F.st === 'atk' && F.mvKey === 'a5' && F.mf >= F.mv.s && ev2) out.c = 1; }
     else if (id === 'sp4'){ var left = ['spA', 'spC', 'spB', 'spD'].filter(function(k){ return !s.sp[k]; }); if (act && left.length && tap('c', 70)) dirOf(left[0]); }
     else if (id === 'gauge'){ if (F.gauge < 100){ if (act && dist > .94) out[fwd] = 1; else if (act) tap(G.frame % 60 < 30 ? 'a' : 'b', 22); }
@@ -229,6 +237,7 @@
     else if (id === 'hame1'){ var h1 = hameOf(F0); if (fresh && key === h1.k){ s.stF = G.frame; s.stId = mid; }
       if (s.stId != null && G.frame - s.stF < 170 && F1.hameT >= 12 && !s.cnt[s.stId]){ s.cnt[s.stId] = 1; ok = 1; } }
     else if (id === 'hame2'){ var tt = hameOf(F0).t; if (F1.hameT >= tt && !s.hmOk){ s.hmOk = 1; ok = 1; } if (F1.hameT < 3) s.hmOk = 0; s.sub = 'しばり ' + (Math.min(tt, F1.hameT)/60).toFixed(1) + '/' + (tt/60).toFixed(1) + ' 秒'; }
+    else if (id === 'duck'){ A.projs().forEach(function(p){ if (p.owner === F1 && !p._kk && Math.abs(p.x - F0.x) < .3 && A.crouching(F0)){ p._kk = 1; ok++; } }); }
     else if (id === 'reflect'){ A.projs().forEach(function(p){ if (p.reflected && p.owner === F0 && !p._kk){ p._kk = 1; ok++; } }); }
     if (atk){ s.pid = mid; s.pk = key; s.phit = F0.hitAny; s.patk = 1; } else if (A.actionable(F0)) s.patk = 0;
     // お手本：1回成功するか、時間切れで説明へ戻る
