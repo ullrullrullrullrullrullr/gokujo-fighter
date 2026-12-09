@@ -458,5 +458,14 @@ window.FIGHT_DATA = {
   cpu: { react:12, reactVar:18, miss:.06, bokeDare:1, tsukChance:.3, guardChance:.6, antiAir:.45, jumpIn:.006, approach:.8,
          sp3Punish:.85, sp3Raw:.006, sp2Punish:.5, sp1Mix:.45, sp1Save:.2, glowFull:.3 }   // reactVar：反応の遅れのばらつき（12〜30F）miss：押し損じ bokeDare：大技を出す度胸（大きいほど返されても出す）
 };
+/* CPU の強さ（ひとりで遊ぶ）。つよい＝上の cpu そのまま。react は反応の遅れ、miss は押し損じ、aggr は手数、escape はハメ抜けの頻度 */
+(function(D){ var c = D.cpu;
+  D.cpuLv = {
+    easy:   Object.assign({}, c, { react:24, reactVar:22, miss:.22, tsukChance:.08, guardChance:.25, antiAir:.12, aggr:.5,  escape:.35, sp3Punish:.25, sp3Raw:.002, sp2Punish:.15, sp1Mix:.25, glowFull:.08 }),
+    normal: Object.assign({}, c, { react:17, reactVar:20, miss:.12, tsukChance:.18, guardChance:.42, antiAir:.28, aggr:.75, escape:.7,  sp3Punish:.55, sp3Raw:.004, sp2Punish:.35, sp1Mix:.35, glowFull:.18 }),
+    hard:   c
+  };
+  D.cpuLvName = { easy:'よわい', normal:'ふつう', hard:'つよい' };
+})(window.FIGHT_DATA);
 /* 3本技の始動を全員に配る */
 (function(D){ Object.keys(D.chars).forEach(function(id){ D.chars[id].moves.sp3 = Object.assign({}, D.common.sp3, { name:D.sp3Name[id] || '決裁' }, D.chars[id].sp3 || {}); }); })(window.FIGHT_DATA);

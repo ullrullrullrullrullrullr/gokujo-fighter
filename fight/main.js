@@ -369,7 +369,7 @@ function startMatch(){
   fighters = [makeFighter(G.pick[0], 0), makeFighter(G.pick[1], 1)];
   fighters[0].inp = INP[0]; fighters[1].inp = INP[1];
   G.seed = (Math.random()*2147483647) | 0;
-  if (window.FIGHT_LOG){ FIGHT_LOG.end({ quit:1 }); if (G.mode === 'cpu' || G.mode === 'vs') FIGHT_LOG.begin({ mode:G.mode, pick:G.pick.slice(), seed:G.seed, f0:G.frame }); }   // プレイの記録（ボタン入力だけ。あとで試合を再現して CPU の調整に使う）
+  if (window.FIGHT_LOG){ FIGHT_LOG.end({ quit:1 }); if (G.mode === 'cpu' || G.mode === 'vs') FIGHT_LOG.begin({ mode:G.mode, pick:G.pick.slice(), seed:G.seed, f0:G.frame, lv:G.mode === 'cpu' ? (window.FIGHT_CPU_LV || '') : '' }); }   // プレイの記録（ボタン入力だけ。あとで試合を再現して CPU の調整に使う）
   fighters[1].ai = (G.mode === 'cpu' || G.mode === 'demo') ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].ai = G.mode === 'demo' ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].oppo = fighters[1]; fighters[1].oppo = fighters[0];
@@ -1737,12 +1737,12 @@ function cineTest(id, vs, at, opt){
 /* ================= CPU ================= */
 function spDir(out, fwd){ var r = Math.random(); if (r < .28) return; if (r < .52) out[fwd] = 1; else if (r < .74) out.u = 1; else out.d = 1; }
 function cpuThink(F, O){
-  var ai = F.ai, CP = D.cpu, out = { u:0, d:0, l:0, r:0, a:0, b:0, c:0, t:0 };
+  var ai = F.ai, CP = (G.mode === 'cpu' && D.cpuLv && D.cpuLv[window.FIGHT_CPU_LV]) || D.cpu, out = { u:0, d:0, l:0, r:0, a:0, b:0, c:0, t:0 };   // ひとりで遊ぶときは、選んだ強さ（よわい・ふつう・つよい）
   ai.hist.push({ st:O.st, mv:O.mv, mf:O.mf, id:O.mvId, x:O.x, y:O.y, vy:O.vy, sf:O.sf }); if (ai.hist.length > 40) ai.hist.shift();
   if (G.phase !== 'fight'){ ai.walk = null; return out; }
   // ハメ抜け：大きなハメを食らっていて、ハリセンが残っていれば、ときどき抜ける（光っている時を少し狙う）
   if (hamed(F) && F.harisenN > 0 && F.hameT > 18 && (F.st === 'gag' || F.combo >= 3 || F.hameDmg > 150)){
-    var full = F.gauge >= GA.max - 60, want = hameGlow(F) ? (full ? CP.glowFull : .12) : (full ? .008 : .025);   /* ゲージが貯まっていたら、光った瞬間を待つ（ハメ返し → 3本技） */ if (Math.random() < want && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }
+    var full = F.gauge >= GA.max - 60, want = hameGlow(F) ? (full ? CP.glowFull : .12) : (full ? .008 : .025);   /* ゲージが貯まっていたら、光った瞬間を待つ（ハメ返し → 3本技） */ if (Math.random() < want*(CP.escape || 1) && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }
   }
   // 人らしさ①：反応の遅れは毎回ばらつく（20F ごとに引き直す）
   if (!(ai.rT > 0)){ ai.react = CP.react + Math.floor(Math.random()*((CP.reactVar || 0) + 1)); ai.rT = 20; } ai.rT--;
@@ -1751,7 +1751,7 @@ function cpuThink(F, O){
   if (F.st === 'zukko' && F.mvKey && ai.zkId !== F.mvId){ ai.zkId = F.mvId; (mem[F.mvKey] = mem[F.mvKey] || { ok:0, bad:0 }).bad++; }
   if (F.st === 'atk' && F.mv && F.hitAny && ai.okId !== F.mvId){ ai.okId = F.mvId; (mem[F.mvKey] = mem[F.mvKey] || { ok:0, bad:0 }).ok++; }
   var seen = ai.hist[Math.max(0, ai.hist.length - 1 - (ai.react || CP.react))], dist = Math.abs(O.x - F.x), fwd = O.x > F.x ? 'r' : 'l', back = fwd === 'r' ? 'l' : 'r';
-  var R = Math.random(), me = F.id;
+  var R = Math.random()/(CP.aggr || 1), me = F.id;   // aggr：手数（小さいほど攻めも反応も減る）
   var press = function(k){ if (!ai.last || !ai.last[k]) out[k] = 1; };
   var done = function(){ if (CP.miss && (out.a || out.b || out.c || out.t) && Math.random() < CP.miss){ out.a = out.b = out.c = out.t = 0; } ai.last = out; return out; };   // ときどき押し損じる
   // 大技（ボケ）を出す前に、ツッコまれそうかを見る。返された回数が多い技ほど控える
