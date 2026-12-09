@@ -280,6 +280,7 @@ function orientScythe(F, P){
   if (!F.scythe) return;
   var tl = F.def.tool, show = !!(!F.scyBroken && !(F.st === 'tsuk' || F.st === 'tsukOK' || F.autoT > 0) && (!tl || tl.always || (F.st === 'atk' && F.mv && F.mv.prop)));   // three.js は visible === false の時だけ隠すので、必ず真偽値にする
   F.scyHold.visible = show; if (!show) return;
+  F.scythe.visible = true;   // 3本技の演出が道具そのものを隠したままにしても、ここで必ず戻す（たなかっぱの大鎌が消えたままになる不具合）
   F.obj.updateMatrixWorld(true);
   var a = P.sc != null ? P.sc : .35;
   F.g.getWorldQuaternion(qA);
@@ -424,6 +425,7 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   var h1 = F1.ai ? (KK ? KK.think(F1, F0) : cpuThink(F1, F0)) : hum1;
   if (KK) KK.tick(F0, F1);
   if (F0.ai) hum0 = cpuThink(F0, F1);
+  if (KK && KK.demo){ var kd = KK.demo(F0, F1); if (kd) hum0 = kd; }   // けいこのお手本：その間だけ、決まった入力で動かして見せる
   if (G.phase !== 'fight'){ hum0 = {}; h1 = {}; }
   if (window.FIGHT_LOG && !ext) FIGHT_LOG.frame(encIn(hum0 || {}), encIn(h1 || {}));
   feed(F0.inp, hum0, F0.dir); feed(F1.inp, h1, F1.dir);
@@ -2414,7 +2416,7 @@ C.ready.then(function(){
 window.__fight = {
   net:function(){ return NT ? { L:NT.L, remLast:NT.remLast, rtt:Math.round(NT.rtt), stat:NT.stat, kind:NR && NR.tr ? NR.tr.kind : '', screen:screen, phase:G.phase } : { screen:screen, room:!!NR, peer:!!(NR && NR.peer) }; }, NETP:NETP,
   G:G, get fighters(){ return fighters; }, D:D,
-  K:{ popAt:popAt, big:big, sfx:sfx, confetti:confetti, toTitle:toTitle, startRound:startRound, hameGlow:hameGlow, hamed:hamed, actionable:actionable, HAME:HAME },   // けいこ用
+  K:{ popAt:popAt, big:big, sfx:sfx, confetti:confetti, toTitle:toTitle, startRound:startRound, hameGlow:hameGlow, hamed:hamed, actionable:actionable, HAME:HAME, projs:function(){ return projs; }, onGround:onGround },   // けいこ用
   start:function(mode, a, b){ G.mode = mode || 'vs'; G.pick = [a || 'kirari', b || 'tanakappa']; startMatch(); },
   step:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } render(DT); },
   sim:function(n){ for (var i = 0; i < (n || 1); i++){ step(); fxTick(); } },   // 描画なしで進める（確認用）

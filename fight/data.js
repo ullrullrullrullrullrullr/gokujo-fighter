@@ -178,7 +178,7 @@ window.FIGHT_DATA = {
       bigF:300, bigScale:1.5, bigDmg:1.6,
       tsukLine:['こわ！','わかる'], winLine:['WWWWWWWW','なーと申します。美女です。','くやし…くないわ！'],
       moves: {
-        a5: { s:3, a:2, r:8, d:34, hs:13, bs:9, stop:7, kb:.4, hb:[.1,.62,1.15,1.5], cancel:1, sfx:'lt', name:'デコピン',
+        a5: { s:3, a:2, r:8, d:34, hs:13, bs:9, stop:7, kb:.4, hb:[.1,.82,1.15,1.5], cancel:1, sfx:'lt', name:'デコピン',
               k:[[0,'decoW'],[2,'decoH'],[6,'decoH'],[12,'guard']] },
         a2: { s:4, a:3, r:8, d:28, hs:12, bs:9, stop:6, kb:.4, low:1, hb:[.1,.6,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[3,'lowJabH'],[8,'lowJabH'],[15,'crouch']] },
@@ -292,7 +292,7 @@ window.FIGHT_DATA = {
       clearDmg:1.5, walkF:2.0, walkB:1.8, jumpV:7.6, jumpVx:2.6, hpMul:.9, H:1.54, gUp:15, gDown:10,
       tsukLine:['そなの！？','(°д° )!!','な、なんで？'], winLine:['(*´艸`)','(´∀`*)ヶﾗヶﾗ','あ、あの…勝ちました…'],
       moves: {
-        a5: { s:4, a:3, r:8, d:28, hs:13, bs:10, stop:6, kb:.6, hb:[.1,.62,.9,1.4], cancel:1, sfx:'lt', name:'あ、あの…',
+        a5: { s:4, a:3, r:8, d:28, hs:13, bs:10, stop:6, kb:.6, hb:[.1,.8,.9,1.4], cancel:1, sfx:'lt', name:'あ、あの…',
               k:[[0,'jabW'],[3,'jabH'],[8,'jabH'],[14,'guard']] },
         a2: { s:5, a:3, r:8, d:30, hs:12, bs:9, stop:6, kb:.5, low:1, hb:[.1,.7,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[4,'lowJabH'],[9,'lowJabH'],[16,'crouch']] },
@@ -370,7 +370,7 @@ window.FIGHT_DATA = {
       walkF:1.8, walkB:1.6, jumpV:7.2, jumpVx:2.5, hpMul:.9, H:1.55, tool:{ kind:'bag', always:1 },
       tsukLine:['しらんけど','草'], winLine:['うれち','えらちぃ','あたしの勝ちなんや'],
       moves: {
-        a5: { s:5, a:3, r:9, d:26, hs:12, bs:9, stop:6, kb:.5, hb:[.1,.6,1.0,1.45], cancel:1, sfx:'lt', name:'えいっ',
+        a5: { s:5, a:3, r:9, d:26, hs:12, bs:9, stop:6, kb:.5, hb:[.1,.8,1.0,1.45], cancel:1, sfx:'lt', name:'えいっ',
               k:[[0,'decoW'],[4,'decoH'],[9,'decoH'],[16,'guard']] },
         a2: { s:5, a:3, r:8, d:30, hs:12, bs:9, stop:6, kb:.5, low:1, hb:[.1,.7,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[4,'lowJabH'],[9,'lowJabH'],[16,'crouch']] },
