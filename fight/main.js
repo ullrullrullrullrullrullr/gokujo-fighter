@@ -696,7 +696,8 @@ window.__ev = {};
 function ev(k){ window.__ev[k] = (window.__ev[k] || 0) + 1; }
 function contact(A, B, mv, hb, hu, proj){
   if (!mv) return;
-  if (proj && proj.kind === 'boomerang' && mv.ret && Math.sign(proj.vx) !== proj.dir0){ mv = Object.assign({}, mv, mv.ret); if (mv.pullTo != null) mv.kb = Math.max(0, Math.abs(B.x - A.x) - mv.pullTo)*5.06; }   // pullTo：のけぞりの滑りで、持ち主の前 pullTo m に止まる（減速 .82/F から逆算）   // 戻りのコントローラー：持ち主のほうへ引き寄せる
+  if (proj && proj.kind === 'boomerang' && mv.ret && Math.sign(proj.vx) !== proj.dir0){ mv = Object.assign({}, mv, mv.ret); if (mv.pullTo != null) mv.kb = Math.max(0, Math.abs(B.x - A.x) - mv.pullTo)*5.06; }
+  else if (proj && proj.kind === 'boomerang' && mv.out && Math.sign(proj.vx) === proj.dir0){ mv = Object.assign({}, mv, mv.out, { pullIn:1 }); if (mv.pullTo != null) mv.kb = Math.max(0, Math.abs(B.x - A.x) - mv.pullTo)*5.06; }   // 行きのコントローラー：これも巻き取る（飛ぶ向きと逆へ引く）   // pullTo：のけぞりの滑りで、持ち主の前 pullTo m に止まる（減速 .82/F から逆算）   // 戻りのコントローラー：持ち主のほうへ引き寄せる
   // 当てた側の記録
   if (!proj){ A.hitN++; A.lastHit = A.mf; A.hitAny = 1; }
   var px = (Math.max(hb[0], hu[0]) + Math.min(hb[1], hu[1]))/2, py = (Math.max(hb[2], hu[2]) + Math.min(hb[3], hu[3]))/2;
@@ -727,7 +728,7 @@ function contact(A, B, mv, hb, hu, proj){
   if (!mv.sp3 && B.st === 'atk' && B.mv.armor && B.mf < B.mv.s && !B.armorUsed){
     B.armorUsed = 1; B.hp -= Math.round(mv.d*.5); G.stop = 8; B.shake = 8; B.shakeAmp = .05; spark(px, py, 'armor', 1); hitSnd('block'); popAt(B, '動じない', 'blue', 1.5); hpCheck(A, B); return;
   }
-  var dirAB = A.x <= B.x ? 1 : -1; if (proj) dirAB = proj.vx > 0 ? 1 : -1;
+  var dirAB = A.x <= B.x ? 1 : -1; if (proj) dirAB = proj.vx > 0 ? 1 : -1; if (mv.pullIn) dirAB = -dirAB;
   var held = B.inp.held, back = dirAB > 0 ? held.r : held.l;
   var canBlock = !mv.unblock && !(mv.reproUnblock && B.reproT > 0) && onGround(B) && (actionable(B) || B.st === 'block' || B.st === 'cblock' || B.st === 'guard') && back;
   if (!proj && mv.blade && !A.paperUsed){ A.paperUsed = 1; paperHit(A); }   // 大鎌の耐久は1技につき1だけ減る（連打でも1）
@@ -1883,14 +1884,15 @@ function onMenuKey(e){
 /* 技の一覧（ひと休み →「技をみる」）。いま戦っている2人の技を、入力・技名・ひとことで並べる。ボケ（ツッコミで返せる大技）には ！ を付ける */
 var CMD_IN = { a5:'弱', b5:'強', spA:'必殺', spC:'前 ＋ 必殺', spB:'↑ ＋ 必殺', spD:'↓ ＋ 必殺', sp3:'弱 ＋ 強' };
 function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
-function movesHtml(){
-  return fighters.map(function(F, i){
-    var rows = (D.cmds && D.cmds[F.id]) || [];
-    return '<div class="mvcol"><div class="mvhead p' + (i + 1) + '">' + (G.mode === 'net' && NR ? (i === NR.side ? 'あなた' : 'あいて') : G.mode === 'cpu' ? (i ? 'CPU' : 'あなた') : (i + 1) + 'P') + '　' + esc(F.def.name) + '</div>' + rows.map(function(r){
-      var mv = r[0] && F.def.moves[r[0]], boke = mv && mv.boke, cs = mv && mv.cost | 0;
-      return '<div class="mvrow"><span class="mvin' + (r[0] ? '' : ' tip0') + '">' + (r[0] ? CMD_IN[r[0]] : 'コツ') + '</span><span class="mvtx"><b>' + esc(r[1]) + (boke ? '<i>！</i>' : '') + (cs ? '<em class="cost c' + cs + '">ゲージ ' + cs + '本</em>' : r[0] && r[0].indexOf('sp') === 0 ? '<em class="cost c0">ゲージなし</em>' : '') + '</b><small>' + esc(r[2]) + '</small></span></div>';
-    }).join('') + '</div>';
-  }).join('');
+function movesHtml(){   // 2人ぶんを同じ行どうしで横に並べる（行の高さがそろう）。全員、コツ・弱・強・必殺4つ・3本技の 8 行
+  var who = function(i){ return G.mode === 'net' && NR ? (i === NR.side ? 'あなた' : 'あいて') : G.mode === 'cpu' ? (i ? 'CPU' : 'あなた') : (i + 1) + 'P'; };
+  var cell = function(F, r){ if (!r) return '<div class="mvrow"></div>';
+    var mv = r[0] && F.def.moves[r[0]], boke = mv && mv.boke, cs = mv && mv.cost | 0;
+    return '<div class="mvrow"><span class="mvin' + (r[0] ? '' : ' tip0') + '">' + (r[0] ? CMD_IN[r[0]] : 'コツ') + '</span><span class="mvtx"><b>' + esc(r[1]) + (boke ? '<i>！</i>' : '') + (cs ? '<em class="cost c' + cs + '">ゲージ ' + cs + '本</em>' : r[0] && r[0].indexOf('sp') === 0 ? '<em class="cost c0">ゲージなし</em>' : '') + '</b><small>' + esc(r[2]) + '</small></span></div>'; };
+  var rows = fighters.map(function(F){ return (D.cmds && D.cmds[F.id]) || []; }), n = Math.max(rows[0].length, rows[1].length), h = '';
+  fighters.forEach(function(F, i){ h += '<div class="mvhead p' + (i + 1) + '">' + who(i) + '　' + esc(F.def.name) + '</div>'; });
+  for (var k = 0; k < n; k++) fighters.forEach(function(F, i){ h += cell(F, rows[i][k]); });
+  return h;
 }
 function keysHtml(){
   return '<div class="keys"><span></span><b>1P</b><b>2P</b>' +
