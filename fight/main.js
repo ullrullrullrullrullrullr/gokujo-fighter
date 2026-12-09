@@ -451,7 +451,7 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
 /* ---- ハメ抜けツッコミ ----
    食らい中・ギャグ中・ダウン前の吹っ飛び中でも、ハリセンが残っていれば Space で必ず抜けられる（タイミングは問わない）。
    ハリセンのアイコンが光っている間に押すと「ハメ返し」：ハメ中に受けたダメージの2倍を返す */
-var HAME = { per:3, cycle:50, glow:16, min:60 };
+var HAME = { per:3, cycle:64, glow:28, pre:18, min:60 };   // 光るのは 36F 目から 28F 間（約0.47秒）。その 18F 前に「せーの」で合図
 function hamed(F){ return F.st === 'hit' || F.st === 'gag' || F.st === 'zukko' || F.st === 'fall' || F.st === 'parried' || (F.st === 'atk' && G.ts && G.ts.o !== F); }
 function hameGlow(F){ return (F.hameT % HAME.cycle) >= HAME.cycle - HAME.glow; }
 function tryEscape(F){
@@ -459,6 +459,7 @@ function tryEscape(F){
   if (!hamed(F) && !(G.ts && G.ts.o !== F)){ F.hameT = 0; if (actionable(F)){ F.hameDmg = 0; F.hameN = 0; } return; }
   F.hameT = (F.hameT || 0) + 1;
   if (!G.ts && F.hameT % GA.hameEvery === 0) gain(F, GA.hameGain);
+  if (F.harisenN > 0 && F.hameT % HAME.cycle === HAME.cycle - HAME.glow - HAME.pre) popAt(F, 'せーの', 'mid', 1, HAME.pre);
   if (hameGlow(F) && F.hameT % HAME.cycle === HAME.cycle - HAME.glow && F.harisenN > 0) popAt(F, '今！', 'cue', 1.15, HAME.glow);
   if (!(F.inp.at.t && F.inp.frame - F.inp.at.t <= 24) || F.harisenN <= 0) return;   // ヒットストップ中に押しても効くよう、受付は長め
   consume(F.inp, 't');
@@ -1742,7 +1743,7 @@ function cpuThink(F, O){
   if (G.phase !== 'fight'){ ai.walk = null; return out; }
   // ハメ抜け：大きなハメを食らっていて、ハリセンが残っていれば、ときどき抜ける（光っている時を少し狙う）
   if (hamed(F) && F.harisenN > 0 && F.hameT > 18 && (F.st === 'gag' || F.combo >= 3 || F.hameDmg > 150)){
-    var full = F.gauge >= GA.max - 60, want = hameGlow(F) ? (full ? CP.glowFull : .12) : (full ? .008 : .025);   /* ゲージが貯まっていたら、光った瞬間を待つ（ハメ返し → 3本技） */ if (Math.random() < want*(CP.escape || 1) && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }
+    var full = F.gauge >= GA.max - 60, want = hameGlow(F) ? (full ? CP.glowFull : .07) : (full ? .008 : .025);   /* ゲージが貯まっていたら、光った瞬間を待つ（ハメ返し → 3本技） */ if (Math.random() < want*(CP.escape || 1) && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }
   }
   // 人らしさ①：反応の遅れは毎回ばらつく（20F ごとに引き直す）
   if (!(ai.rT > 0)){ ai.react = CP.react + Math.floor(Math.random()*((CP.reactVar || 0) + 1)); ai.rT = 20; } ai.rT--;
