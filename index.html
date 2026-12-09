@@ -234,6 +234,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .mvtx small{display:block;font-size:12px;color:#5b6477;line-height:1.35}
 .mvtx i,.mvnote i{font-style:normal;font-family:var(--disp);color:#d89a00;margin-left:4px}
 .mvnote{font-size:12px;color:#5b6477;margin-top:8px}
+/* 技ごとのゲージの札：使う技は赤、使わない必殺は白 */
+.mvtx .cost,.mvnote .cost{display:inline-block;font-style:normal;font:800 12px/1 var(--body);padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:2px;white-space:nowrap;background:#d8382c;color:#fff;border:2px solid #8f1d15}
+.mvtx .cost.c0,.mvnote .cost.c0{background:#fff;color:#5b6477;border-color:#b9c0cf}
+.mvnote .cost{margin:0 4px 0 0;vertical-align:0}
 .mvnote i{margin:0 2px 0 0}
 /* ハンコが要る技の印（技の一覧で、技名のうしろに本数ぶん並べる） */
 .han{display:inline-block;font-style:normal;font-family:var(--body);font-weight:800;font-size:11px;line-height:15px;width:19px;height:19px;text-align:center;color:#e2421f;background:#fff;border:2px solid #e2421f;border-radius:50%;transform:rotate(-9deg);margin:0 1px 0 3px;vertical-align:2px}
@@ -357,7 +361,7 @@ html,body{touch-action:manipulation}
 <div class="scr" id="moves"><div class="panel wide">
   <div class="mvtop"><h3>技をみる</h3><button class="mvback" data-m="movesBack">もどる</button></div>
   <div class="mvwrap" id="movesBody"></div>
-  <div class="mvnote"><i>！</i> はボケ（大技）。ツッコミを合わせると返せる。必殺は、方向を押しながら必殺ボタン。<br><em class="han">印</em> はハンコが要る技（押した時にハンコを使う。足りないと「却下」）。ハンコが3つ揃ったら、弱と強を同時に押すと決め技。</div>
+  <div class="mvnote"><i>！</i> はボケ（大技）。ツッコミを合わせると返せる。必殺は、方向を押しながら必殺ボタン。<br><em class="cost c1">ゲージ ○本</em> は、体力バーの下のハンコをその数だけ使う技（押した時に使う。足りないと「却下」）。<em class="cost c0">ゲージなし</em> は何度でも出せる。ハンコが3つ揃ったら、弱と強を同時に押すと決め技。</div>
 </div></div>
 
 <div class="scr" id="help"><div class="panel">

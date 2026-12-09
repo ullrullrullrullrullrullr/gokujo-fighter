@@ -1888,7 +1888,7 @@ function movesHtml(){
     var rows = (D.cmds && D.cmds[F.id]) || [];
     return '<div class="mvcol"><div class="mvhead p' + (i + 1) + '">' + (G.mode === 'net' && NR ? (i === NR.side ? 'あなた' : 'あいて') : G.mode === 'cpu' ? (i ? 'CPU' : 'あなた') : (i + 1) + 'P') + '　' + esc(F.def.name) + '</div>' + rows.map(function(r){
       var mv = r[0] && F.def.moves[r[0]], boke = mv && mv.boke, cs = mv && mv.cost | 0;
-      return '<div class="mvrow"><span class="mvin' + (r[0] ? '' : ' tip0') + '">' + (r[0] ? CMD_IN[r[0]] : 'コツ') + '</span><span class="mvtx"><b>' + esc(r[1]) + (boke ? '<i>！</i>' : '') + '</b><small>' + (cs ? '【ゲージ' + cs + '本】' : '') + esc(r[2]) + '</small></span></div>';
+      return '<div class="mvrow"><span class="mvin' + (r[0] ? '' : ' tip0') + '">' + (r[0] ? CMD_IN[r[0]] : 'コツ') + '</span><span class="mvtx"><b>' + esc(r[1]) + (boke ? '<i>！</i>' : '') + (cs ? '<em class="cost c' + cs + '">ゲージ ' + cs + '本</em>' : r[0] && r[0].indexOf('sp') === 0 ? '<em class="cost c0">ゲージなし</em>' : '') + '</b><small>' + esc(r[2]) + '</small></span></div>';
     }).join('') + '</div>';
   }).join('');
 }
