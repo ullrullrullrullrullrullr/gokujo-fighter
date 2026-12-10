@@ -69,7 +69,7 @@ window.FIGHT_DATA = {
       moves: {
         a5: { s:5, a:5, r:9, d:40, hs:14, bs:10, stop:7, kb:.6, hb:[.1,1.0,1.1,1.55], cancel:1, sfx:'lt', www:1,
               k:[[0,'laughW'],[4,'laughH'],[10,'laughH'],[18,'guard']] },
-        a2: { s:5, a:3, r:8, d:30, hs:12, bs:9, stop:6, kb:.5, low:1, hb:[.1,.66,0,.36], cancel:1, sfx:'lt', crouch:1,
+        a2: { s:5, a:3, r:8, d:30, hs:12, bs:9, stop:6, kb:.5, low:1, hb:[.1,.74,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[4,'lowJabH'],[9,'lowJabH'],[16,'crouch']] },
         b5: { s:9, a:4, r:18, d:90, hs:20, bs:14, stop:12, kb:1.1, hb:[.1,1.1,.8,1.75], cancel:1, sfx:'md', name:'👏', bigHand:2.8,
               k:[[0,'clpW'],[8,'clpH'],[14,'clpH'],[31,'guard']] },
@@ -165,11 +165,11 @@ window.FIGHT_DATA = {
         spC:{ cost:1, s:24, a:1, r:24, boke:1, cut:.25, name:'給料カット',
               k:[[0,'orderW'],[16,'orderH'],[40,'orderH'],[50,'guard']] },
         /* ↓必殺：おやすぅー。寝る。寝ている間は回復、殴られると寝返りで反撃 */
-        spD:{ s:10, a:120, r:20, boke:1, sleep:1, heal:1, name:'おやすぅー',
+        spD:{ s:10, a:120, r:20, boke:1, sleep:1, heal:1, healEvery:2, name:'おやすぅー',
               k:[[0,'sleepW'],[10,'sleep'],[130,'sleep'],[140,'getup'],[150,'guard']] }
       },
       cutMv: { d:0, hs:24, bs:0, stop:20, kb:.4, boke:1, unblock:1, sfx:'hv' },
-      roll: { d:110, hs:20, bs:0, stop:14, kb:2, unblock:1, gag:'fly', sfx:'hv' }
+      roll: { d:70, hs:20, bs:0, stop:14, kb:2, unblock:1, gag:'fly', sfx:'hv' }
     },
 
     /* なー：見た目は可憐、中身は豪快。前を2回押すとダッシュ。寄って、投げる */
@@ -181,7 +181,7 @@ window.FIGHT_DATA = {
       moves: {
         a5: { s:3, a:2, r:8, d:34, hs:13, bs:9, stop:7, kb:.4, hb:[.1,.82,1.15,1.5], cancel:1, sfx:'lt', name:'デコピン',
               k:[[0,'decoW'],[2,'decoH'],[6,'decoH'],[12,'guard']] },
-        a2: { s:4, a:3, r:8, d:28, hs:12, bs:9, stop:6, kb:.4, low:1, hb:[.1,.6,0,.36], cancel:1, sfx:'lt', crouch:1,
+        a2: { s:4, a:3, r:8, d:28, hs:12, bs:9, stop:6, kb:.4, low:1, hb:[.1,.74,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[3,'lowJabH'],[8,'lowJabH'],[15,'crouch']] },
         b5: { s:10, a:5, r:18, d:100, hs:20, bs:14, stop:12, kb:1.6, hb:[0,1.15,.95,1.6], cancel:1, sfx:'hv', name:'ラリアット',
               k:[[0,'lariW'],[9,'lariH'],[15,'lariH'],[33,'guard']] },

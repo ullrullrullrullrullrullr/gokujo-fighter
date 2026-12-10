@@ -628,7 +628,7 @@ function atkTick(F){
   if (mv.nori && F.noriDmg > 0){ F.noriT = (F.noriT || 22) - 1; if (F.noriT <= 0 || F.mf >= mv.s + mv.a){ noriBack(F); } }
   if (mv.proj && mv.proj.multi && F.mf > mv.s && mv.proj.multi.indexOf(F.mf - mv.s) >= 0) spawnProj(F, mv);
   if (mv.counter && F.mf === mv.s && mv.reflect) { var kt = textPlane('(°д° )!!', .7, '#ffffff', '#1b2130'); kt.position.set(F.x + F.dir*.55, 1.1, .4); addFx(kt, mv.a, function(f, L){ kt.position.x = F.x + F.dir*.55; kt.scale.setScalar(1 + Math.sin(f*.3)*.05); }); }
-  if (mv.sleep && F.mf >= mv.s && F.mf < mv.s + mv.a){ if (mv.heal) heal(F, 1); if ((F.mf - mv.s) % 36 === 0) popAt(F, 'Zzz', 'mid', .45, 34); }
+  if (mv.sleep && F.mf >= mv.s && F.mf < mv.s + mv.a){ if (mv.heal && (F.mf - mv.s) % (mv.healEvery || 1) === 0) heal(F, 1); if ((F.mf - mv.s) % 36 === 0) popAt(F, 'Zzz', 'mid', .45, 34); }
   if (mv.summon === 'kunchi' && F.mf === 6) line(F, '社長命令です');
   if (mv.qmark && F.mf === 3) spawnQ(F);
   if (mv.omoroi){ if (F.mf === mv.s - 12) line(F, 'おもろい'); if (F.mf === mv.s){ var O = F.oppo, hu = hurtBoxes(O); if (hu.length && G.phase === 'fight'){ F.hitN++; contact(F, O, mv, hu[0], hu[0], null); } } }
@@ -745,7 +745,7 @@ function contact(A, B, mv, hb, hu, proj){
     B.armorUsed = 1; B.hp -= Math.round(mv.d*.5); G.stop = 8; B.shake = 8; B.shakeAmp = .05; spark(px, py, 'armor', 1); hitSnd('block'); popAt(B, '動じない', 'blue', 1.5); hpCheck(A, B); return;
   }
   var dirAB = A.x <= B.x ? 1 : -1; if (proj) dirAB = proj.vx > 0 ? 1 : -1; if (mv.pullIn) dirAB = -dirAB;
-  var held = B.inp.held, back = dirAB > 0 ? held.r : held.l;
+  var held = B.inp.held, back = dirAB > 0 ? held.r : held.l; if (proj && proj.kind === 'boomerang') back = A.x <= B.x ? held.r : held.l;   // コントローラー投げは行きも戻りも、持ち主から離れる向きでガードできる
   var canBlock = !mv.unblock && !(mv.reproUnblock && B.reproT > 0) && onGround(B) && (actionable(B) || B.st === 'block' || B.st === 'cblock' || B.st === 'guard') && back;
   if (!proj && mv.blade && !A.paperUsed){ A.paperUsed = 1; paperHit(A); }   // 大鎌の耐久は1技につき1だけ減る（連打でも1）
   var low = !!mv.low, over = !!mv.over;
@@ -1837,6 +1837,12 @@ function cpuThink(F, O){
   if (F.def.debugMv && actionable(F) && dist > 1.8 && dist < 2.9 && R < .025){ press('c'); out[fwd] = 1; return done(); }   // コントローラー投げ
   if (F.gauge >= GA.max && dist > .9 && dist < 2.2 && R > 1 - CP.sp3Raw){ s3Press(); ai.walk = null; return done(); }   // ごくたまに、いきなり 3本技（返されるリスクを負う）
   if (dist > 2.6 && R > .98 && R <= 1 - CP.sp3Raw && F.gauge < GA.max - 40){ var kf = costOf(2)[0]; if (kf){ press('c'); spKey(kf); ai.walk = null; return done(); } }   // 離れているときに 2本技で場を作る
+  if (F.def.dash){   // なー：ダッシュ（前を2回）で寄って、密着で投げる
+    if (ai.dq > 0){ ai.dq--; if (ai.dq === 2 || ai.dq === 0) out[fwd] = 1; ai.walk = null; ai.last = out; return out; }
+    if (F.st === 'dash'){ if (dist < 1.0) press('c'); ai.last = out; return out; }
+    if (dist > 1.7 && dist < 4.2 && R < .035){ ai.dq = 4; ai.walk = null; ai.last = out; return out; }
+    if (dist < .98 && R < .06){ press('c'); ai.walk = null; return done(); }
+  }
   // 立ち回り：攻撃は確率、歩きは続ける
   if (F.def.ai !== 'keep'){
     if (dist > 2.5){ if (R < .022){ spPress(); } }
