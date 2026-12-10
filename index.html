@@ -58,6 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .menu{margin-top:34px;display:flex;flex-direction:column;gap:10px;min-width:min(340px,80vw)}
 .menu button{font-family:var(--disp);font-size:22px;padding:10px 18px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);box-shadow:4px 4px 0 var(--ink);text-align:left;display:flex;gap:12px;align-items:baseline;cursor:pointer;color:var(--ink)}
 .menu button small{font-family:var(--body);font-size:13px;color:#5b6477}
+.menu button[hidden]{display:none}
 .menu button.sel{background:var(--gold);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-size:13px;opacity:.85;text-shadow:0 1px 2px #000}
 /* キャラ選択 */
@@ -67,7 +68,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .card{width:min(176px,18vw);min-width:120px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;position:relative}
 .card .nm{font-family:var(--disp);font-size:22px}
 .card .rl{font-size:12px;color:#5b6477}
-.card .one{margin-top:4px;font-size:11px;line-height:1.45}
+.card .one{margin-top:4px;font-size:12px;line-height:1.45}
+.card .stp{position:absolute;top:7px;right:7px;display:flex;gap:2px}
+.card .stp i{font:800 11px/15px var(--body);font-style:normal;width:19px;height:19px;text-align:center;border:2px solid #d3ccba;color:#d3ccba;border-radius:50%;transform:rotate(-9deg)}
+.card .stp i.on{border-color:#e2421f;color:#e2421f;background:#fff}
 .card .tag{position:absolute;top:-14px;font-family:var(--disp);font-size:16px;padding:2px 10px;border:3px solid var(--ink);border-radius:8px;color:#fff;display:none}
 .card .tag.p1{left:10px;background:var(--p1)} .card .tag.p2{right:10px;background:var(--p2)}
 .card .tag.on{display:block}
@@ -94,7 +98,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .lb.r .rw{flex-direction:row-reverse}
 .lb .hs{display:flex;gap:4px}
 .lb.r .hs{justify-content:flex-end}
-.lb .hs i{width:22px;height:16px;background:#3a3f52;border:2px solid var(--ink);clip-path:polygon(0 100%,35% 0,65% 0,100% 100%);opacity:.5}
+.lb .hs i{width:26px;height:19px;background:#3a3f52;border:2px solid var(--ink);clip-path:polygon(0 100%,35% 0,65% 0,100% 100%);opacity:.5}
 .lb .hs i.on{background:linear-gradient(#fffaf0,#ffcf3a);opacity:1}
 .lb .hs.glow i.on{animation:hsGlow .25s ease-in-out infinite alternate}
 @keyframes hsGlow{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.6) drop-shadow(0 0 6px #fff6c8);transform:scale(1.25)}}
@@ -103,13 +107,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .lb.r .rg{flex-direction:row-reverse}
 .rg .cells{display:flex;border:2px solid var(--ink);border-radius:4px;background:var(--paper);box-shadow:2px 2px 0 rgba(0,0,0,.35)}
 .lb.r .rg .cells{flex-direction:row-reverse}
-.rg .cells i{position:relative;width:44px;height:26px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.rg .cells i{position:relative;width:56px;height:32px;display:flex;align-items:center;justify-content:center;font-style:normal}
 .rg .cells i+i{border-left:2px solid var(--ink)}
 .lb.r .rg .cells i+i{border-left:0;border-right:2px solid var(--ink)}
-.rg .cells u{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(226,66,31,.34);border-top:2px solid rgba(226,66,31,.7);text-decoration:none}
+.rg .cells u{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(226,66,31,.5);border-top:2px solid rgba(226,66,31,.85);text-decoration:none}
 .rg .cells u.z{border-top:0}
-.rg .cells b{position:relative;font-family:var(--body);font-weight:800;font-size:12px;line-height:1;letter-spacing:.02em;color:#a9a393;padding:3px 4px;border:2px solid transparent;border-radius:50%;white-space:nowrap}
+.rg .cells b{position:relative;font-family:var(--body);font-weight:800;font-size:15px;line-height:1;letter-spacing:.02em;color:#a9a393;padding:3px 4px;border:2px solid transparent;border-radius:50%;white-space:nowrap}
 .rg .cells i.on u{display:none}
+.rg .cells i.on{background:#ffe3da}
 .rg .cells i.on b{color:var(--shu);border-color:var(--shu);transform:rotate(-9deg);box-shadow:inset 0 0 0 1px rgba(226,66,31,.35)}
 .rg .cells i.hit b{animation:rgStamp .2s cubic-bezier(.3,1.6,.5,1) backwards}
 .rg .cells i.hit{animation:rgCell .24s linear}
@@ -126,8 +131,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .rg.full em{display:block;animation:rgKessai .2s cubic-bezier(.3,1.7,.5,1) backwards}
 .rg.full s{display:block}
 .rg.full .cells{animation:rgGlow .5s ease-in-out infinite alternate}
+.rg.full .cells i.on{background:#ffd23a}
+.rg.full .cells i.on b{color:#b3200a;border-color:#b3200a}
+.rg.ca em{background:#7a1fd0;animation:rgCa .35s ease-in-out infinite alternate}
+@keyframes rgCa{from{filter:none}to{filter:brightness(1.35) drop-shadow(0 0 6px #d9b3ff)}}
+@media (max-width:1040px){ .rg s{display:none!important} }
 @keyframes rgKessai{0%{transform:rotate(-6deg) scale(2.6);opacity:0}100%{opacity:1}}
-@keyframes rgGlow{from{box-shadow:2px 2px 0 rgba(0,0,0,.35),0 0 0 2px var(--gold)}to{box-shadow:2px 2px 0 rgba(0,0,0,.35),0 0 0 3px #fff3b8,0 0 14px 4px rgba(255,207,58,.9)}}
+@keyframes rgGlow{from{box-shadow:2px 2px 0 rgba(0,0,0,.35),0 0 0 3px var(--gold)}to{box-shadow:2px 2px 0 rgba(0,0,0,.35),0 0 0 4px #fff3b8,0 0 22px 8px rgba(255,207,58,.95)}}
 .rg.no{animation:rgNo .26s linear}
 @keyframes rgNo{0%,100%{transform:none}20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
 /* 決め技の演出中は HUD をしまう */
@@ -170,6 +180,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .gskip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));display:none;font-family:var(--body);font-weight:800;font-size:15px;line-height:1;color:#fff;background:rgba(27,33,48,.6);border:2px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 12px;white-space:nowrap}
 .gskip.l{left:calc(16px + env(safe-area-inset-left,0px))} .gskip.r{right:calc(16px + env(safe-area-inset-right,0px))}
 .gskip.show{display:block}
+.gko{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:none;font-family:var(--body);font-weight:800;font-size:15px;line-height:1;color:#fff;background:rgba(27,33,48,.6);border:2px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 14px;white-space:nowrap}
+.gko.show{display:block;animation:gKo 3.6s linear forwards}
+@keyframes gKo{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
+#train{display:none;position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(16,19,28,.72);border:2px solid rgba(255,255,255,.6);border-radius:14px;padding:6px 14px;color:#fff;font:800 15px/1.25 var(--body);white-space:nowrap}
+#resRec{font:800 14px/1.5 var(--body);color:#3d4658;margin:-6px 0 10px} #resRec:empty{display:none} #resRec b{color:#d8382c;font-size:16px}
 .gskip.ok{color:var(--ink);background:var(--gold);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);animation:gSkip .16s cubic-bezier(.3,1.7,.5,1)}
 @keyframes gSkip{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){ #gedge.on{animation:none;opacity:.8} .rg.full .cells{animation:none;box-shadow:0 0 0 3px var(--gold)} }
@@ -179,7 +194,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .combo.l{left:22px} .combo.r{right:22px;text-align:right}
 .combo.on{opacity:1;transition:none}
 /* 大きい告知（ROUND / ファイト / KO） */
-#big{position:fixed;left:0;right:0;top:38%;text-align:center;font-family:var(--disp);font-size:min(14vw,120px);color:#fff;pointer-events:none;
+#big{position:fixed;left:0;right:0;top:19%;text-align:center;font-family:var(--disp);font-size:min(14vw,120px);color:#fff;pointer-events:none;
   text-shadow:5px 5px 0 var(--ink),-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),9px 10px 0 var(--red);opacity:0}
 #big.on{animation:bigIn .18s cubic-bezier(.2,1.6,.4,1) forwards}
 #big.sm{font-size:min(9vw,72px)}
@@ -212,6 +227,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#10131c;color:var(--in
 .panel{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:18px 22px;min-width:min(420px,88vw)}
 .panel h3{font-family:var(--disp);margin:0 0 10px;font-size:26px}
 #pause,#result,#moves,#online{background:rgba(16,19,28,.55)}
+#pause .panel{width:min(640px,94vw);max-height:94vh;overflow:auto}
+#pause.tr .menu{gap:7px} #pause.tr .menu button{font-size:19px;padding:7px 16px}
 /* オンライン対戦 */
 #onCode{display:block;width:100%;margin-top:12px;font-family:var(--body);font-weight:800;font-size:22px;padding:8px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
 .onbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -284,7 +301,9 @@ html,body{touch-action:manipulation}
 @media (max-height:520px){
   .lb{top:8px} .lb .frame{height:16px;border-width:2px} .lb .nm{font-size:14px} .lb .wins i{width:11px;height:11px;border-width:2px}
   .lb .rw{margin-top:3px;gap:8px} .lb .hs i{width:17px;height:13px}
-  .rg .cells i{width:36px;height:20px} .rg .cells b{font-size:11px;padding:2px 2px} .rg em{font-size:13px;padding:2px 5px 3px;margin-left:5px} .lb.r .rg em{margin-right:5px} .rg s{font-size:11px;padding:2px 6px;margin:0 4px}
+  .rg .cells i{width:44px;height:24px} .rg .cells b{font-size:13px;padding:2px 2px} .rg em{font-size:14px;padding:2px 5px 3px;margin-left:5px} .lb.r .rg em{margin-right:5px} .rg s{font-size:13px;padding:2px 6px;margin:0 4px}
+  #pause.tr .menu{gap:4px} #pause.tr .menu button{font-size:15px;padding:3px 12px} #pause.tr .menu button small{font-size:13px}
+  #train{font-size:13px;padding:4px 10px;bottom:4px} .gko{font-size:13px;bottom:6px} .card .stp i{width:20px;height:20px;font-size:13px;line-height:16px}
   .gcut{top:25px;height:36px;gap:8px;padding:0 20px 0 34px;border-width:3px;box-shadow:0 4px 0 var(--ink)} .gcut.r{padding:0 34px 0 20px} .gcut .who{font-size:13px;padding:3px 9px;border-width:2px} .gcut .mv{font-size:min(4.4vw,24px);-webkit-text-stroke-width:5px} .gcut .cost i{width:24px;height:24px;font-size:12px;line-height:19px;border-width:2px}
   .gcut.c3{top:0;height:84px;padding:0 40px;gap:14px;box-shadow:0 6px 0 var(--c),0 9px 0 var(--ink)} .gcut.c3 .mv{font-size:min(7vw,42px);text-shadow:3px 3px 0 var(--c)} .gcut.c3 .who{font-size:14px} .gcut.c3 .kes{font-size:min(4.4vw,28px);border-width:3px;padding:3px 8px 5px}
   .gden{font-size:20px;border-width:3px;padding:3px 8px 5px} .gskip{font-size:13px;padding:4px 10px;top:calc(6px + env(safe-area-inset-top,0px))}
@@ -295,11 +314,11 @@ html,body{touch-action:manipulation}
   #title .tbrand{flex:0 0 auto}
   #title .logo,#title .harisen{font-size:min(5.4vw,58px)} #title .tbang{font-size:min(3.4vw,32px)} #title .tbrand{padding-left:min(3vw,28px)}
   #title .tcatch{font-size:min(2.1vw,17px);-webkit-text-stroke-width:4px} #title .sub{font-size:13px;margin-top:12px;padding:3px 12px 4px}
-  #title .menu{margin-top:0;min-width:0;width:min(340px,45vw)} #title .menu button{font-size:16px;padding:6px 12px;gap:8px} #title .menu button small{font-size:11px}
-  #title .hint{bottom:6px;font-size:12px}
+  #title .menu{margin-top:0;min-width:0;width:min(340px,45vw)} #title .menu button{font-size:16px;padding:4px 12px;gap:8px} #title .menu button small{font-size:13px}
+  #title .hint{bottom:4px;font-size:13px} #title .menu{gap:5px}
   .panel{padding:12px 16px;max-height:92vh;overflow:auto} .card .one,.card .rl{display:none} .card{padding:6px 10px;min-width:96px} .card .nm{font-size:16px} .panel h3{font-size:20px} #select h2{font-size:22px;top:2vh} .card .nm{font-size:20px} .card .one{font-size:12px}
-  .mvwrap{gap:0 8px} .mvrow{grid-template-columns:86px 1fr;padding:2px 0} .mvin{font-size:12px} .mvtx b{font-size:14px} .mvtx small{font-size:11px} .mvtop{top:-12px;margin-bottom:4px} .mvback{font-size:14px;padding:3px 14px} .mvhead{font-size:14px}
-  #netst{top:40px;font-size:11px} #onCode{font-size:17px;padding:5px 10px;margin-top:6px} .onbtns button{font-size:15px;padding:6px}
+  .mvwrap{gap:0 8px} .mvrow{grid-template-columns:86px 1fr;padding:2px 0} .mvin{font-size:13px} .mvtx b{font-size:14px} .mvtx small{font-size:13px} .mvtop{top:-12px;margin-bottom:4px} .mvback{font-size:14px;padding:3px 14px} .mvhead{font-size:14px}
+  #netst{top:40px;font-size:13px} #onCode{font-size:17px;padding:5px 10px;margin-top:6px} .onbtns button{font-size:15px;padding:6px}
   .tip{font-size:14px;bottom:auto;top:28%} #big{font-size:min(12vw,80px)}
 }
 </style>
@@ -316,6 +335,7 @@ html,body{touch-action:manipulation}
   <div id="netst"></div>
   <div class="lb r"><div class="frame"><i class="trail" id="tr1"></i><i class="hp" id="hp1"></i></div><div class="nm" id="nm1"></div><div class="wins" id="w1"><i></i><i></i></div><div class="rw"><div class="hs" id="hs1"><i></i><i></i><i></i></div><div class="rg" id="rg1" aria-label="稟議ゲージ"><div class="cells"><i><u></u><b>係長</b></i><i><u></u><b>部長</b></i><i><u></u><b>社長</b></i></div><em>決裁</em><s></s></div></div></div>
   <div class="combo l" id="cb0"></div><div class="combo r" id="cb1"></div>
+  <div id="train"></div>
 </div>
 <div class="layer" id="gfx"><div id="gedge"></div><div class="gskip l" id="gsk0"></div><div class="gskip r" id="gsk1"></div></div>
 <div class="layer" id="touch">
@@ -339,6 +359,7 @@ html,body{touch-action:manipulation}
   <div class="menu" id="tmenu">
     <button data-m="cpu">ひとりで遊ぶ <small>CPU と勝負</small></button>
     <button data-m="keiko">けいこ <small>ツッコミとハメ返しを練習</small></button>
+    <button data-m="train">トレーニング <small>相手の動きを決めて、自由に練習</small></button>
     <button data-m="vs">ふたりで遊ぶ <small>1台のキーボード・パッドで対戦</small></button>
     <button data-m="online">オンライン対戦 <small>合言葉で、はなれた相手と</small></button>
     <button data-m="help">あそびかた <small>ボタンとツッコミ</small></button>
@@ -356,6 +377,11 @@ html,body{touch-action:manipulation}
   <h3>ひと休み</h3>
   <div class="menu" id="pmenu" style="margin-top:6px">
     <button data-m="resume">続ける</button>
+    <button data-m="tDummy" hidden></button>
+    <button data-m="tEsc" hidden></button>
+    <button data-m="tGauge" hidden></button>
+    <button data-m="tHari" hidden></button>
+    <button data-m="tReset" hidden>位置と体力を戻す</button>
     <button data-m="moves">技をみる <small>2人の技の出し方</small></button>
     <button data-m="select">選手をえらびなおす</button>
     <button data-m="title">タイトルへ</button>
@@ -382,10 +408,10 @@ html,body{touch-action:manipulation}
   <h3>あそびかた</h3>
   <div style="font-size:15px;line-height:1.7">2本先取。相手の体力を 0 にしたら勝ち。<br>
   頭の上に <b style="color:#d89a00">！</b> が出たら<b>ボケ</b>（大技）の合図。<b>ツッコミ</b>を合わせると相手がずっこけて、殴り放題。<br>
-  でもツッコミを空振りすると、こっちが隙だらけ。<br>ハメられている最中でも <b>ツッコミ</b> で抜けられる（ハリセンは1ラウンド3枚）。「せーの」のあと「今！」と出てハリセンが光っている間に押すと <b>ハメ返し</b>（受けたダメージの2倍を返す）。<br>
+  でもツッコミを空振りすると、こっちが隙だらけ。<br>ハメられている最中でも <b>ツッコミ</b> で抜けられる（ハリセンは1ラウンド3枚）。「せーの」のあと「今！」と出てハリセンが光っている間に押すと <b>ハメ返し</b>（受けたダメージの2倍を返す。最大400）。ハメている側は、相手のハリセンが光ったときにツッコミを振っておけば、ハメ返しを防げる。<br>
   飛び道具や請求書にツッコむと打ち返せる。たなかっぱの大鎌は紙でできている。<br>
   殴っても殴られても、体力バーの下の<b>ハンコ</b>が溜まる（ハメられている間はよく溜まる）。強い必殺はハンコを1つか2つ使う。<br>
-  3つ揃うと<b style="color:#e2421f">決裁</b>。<b>弱と強を同時</b>に押すと、いちばん強い<b>決め技</b>。ただし読まれてツッコまれると大ピンチ。</div>
+  3つ揃うと<b style="color:#e2421f">決裁</b>。<b>弱と強を同時</b>に押すと、いちばん強い<b>決め技</b>。ただし読まれてツッコまれると大ピンチ。体力が3割以下のときの決め技は、威力が 1.25倍（<b>逆境</b>）。</div>
   <div id="keysH"></div>
   <div class="menu" style="margin-top:14px"><button class="sel" data-m="back">もどる</button></div>
 </div></div>
@@ -393,9 +419,11 @@ html,body{touch-action:manipulation}
 <div class="scr" id="result"><div class="panel">
   <h3 id="resTitle"></h3>
   <div class="res-line" id="resLine"></div>
+  <div id="resRec"></div>
   <div id="resWhy"></div>
   <div class="menu" id="rmenu">
     <button data-m="again">もう一回</button>
+    <button data-m="kk" hidden></button>
     <button data-m="select">選手をえらびなおす</button>
     <button data-m="title">タイトルへ</button>
   </div>

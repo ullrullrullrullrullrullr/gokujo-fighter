@@ -370,7 +370,7 @@ function startMatch(){
   fighters = [makeFighter(G.pick[0], 0), makeFighter(G.pick[1], 1)];
   fighters[0].inp = INP[0]; fighters[1].inp = INP[1];
   G.seed = (Math.random()*2147483647) | 0;
-  if (window.FIGHT_LOG){ FIGHT_LOG.end({ quit:1 }); if ((G.mode === 'cpu' || G.mode === 'vs') && !G.keiko) FIGHT_LOG.begin({ mode:G.mode, pick:G.pick.slice(), seed:G.seed, f0:G.frame, lv:G.mode === 'cpu' ? (window.FIGHT_CPU_LV || '') : '' }); }   // プレイの記録（ボタン入力だけ。あとで試合を再現して CPU の調整に使う）
+  if (window.FIGHT_LOG){ FIGHT_LOG.end({ quit:1 }); if ((G.mode === 'cpu' || G.mode === 'vs') && !G.keiko && !G.train) FIGHT_LOG.begin({ mode:G.mode, pick:G.pick.slice(), seed:G.seed, f0:G.frame, lv:G.mode === 'cpu' ? (window.FIGHT_CPU_LV || '') : '' }); }   // プレイの記録（ボタン入力だけ。あとで試合を再現して CPU の調整に使う）
   fighters[1].ai = (G.mode === 'cpu' || G.mode === 'demo') ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].ai = G.mode === 'demo' ? { hist:[], plan:null, hold:0, seenMv:null, cool:0 } : null;
   fighters[0].oppo = fighters[1]; fighters[1].oppo = fighters[0];
@@ -401,6 +401,7 @@ function startRound(){
   updWins(); updHarisen();
 }
 
+function holdBuf(){ fighters.forEach(function(F){ var at = F.inp.at; if (at.a) at.a++; if (at.b) at.b++; if (at.c) at.c++; }); }   // ヒットストップ・スローで止まっている間は、先行入力の残り時間を減らさない（止めの間に押した必殺が消えない）
 function statusTick(F){   // 巨大化・縮小・酔いの残り時間（描画ではなく、試合のフレームで進める）
   if (G.phase !== 'fight') return;
   if (F.bigT > 0){ F.bigT--; if (F.bigT === 0){ popAt(F, '加工がとれた', 'mid', 1.3, 60); if (!fighters.some(function(o){ return o.bigT > 0; })) $('kako').classList.remove('on'); } }
@@ -423,17 +424,20 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   // 入力（ヒットストップ中も入力は覚える）
   var F0 = fighters[0], F1 = fighters[1];
   var KK = G.keiko && G.mode === 'cpu' && window.FIGHT_KEIKO;
-  var h1 = F1.ai ? (KK ? KK.think(F1, F0) : cpuThink(F1, F0)) : hum1;
+  var TR = !KK && G.train && G.mode === 'cpu';
+  var h1 = F1.ai ? (KK ? KK.think(F1, F0) : TR ? trainThink(F1, F0) : cpuThink(F1, F0)) : hum1;
   if (KK) KK.tick(F0, F1);
+  if (TR) trainTick(F0, F1);
   if (F0.ai) hum0 = cpuThink(F0, F1);
   if (KK && KK.demo){ var kd = KK.demo(F0, F1); if (kd) hum0 = kd; }   // けいこのお手本：その間だけ、決まった入力で動かして見せる
+  if (G.phase === 'ko'){ var kb = (!F0.ai && hum0 && (hum0.a || hum0.b || hum0.c || hum0.t)) || (!F1.ai && h1 && (h1.a || h1.b || h1.c || h1.t)) ? 1 : 0; if (kb && !G.koHeld && G.phaseF > 50) G.koSkip = 1; G.koHeld = kb; }   // K.O. のあとは、ボタンで先へ進める（押しっぱなしは数えない）
   if (G.phase !== 'fight'){ hum0 = {}; h1 = {}; }
   if (window.FIGHT_LOG && !ext) FIGHT_LOG.frame(encIn(hum0 || {}), encIn(h1 || {}));
   feed(F0.inp, hum0, F0.dir); feed(F1.inp, h1, F1.dir);
   fighters.forEach(function(F){ F.px = F.x; F.py = F.y; });
   if (G.cine){ cineStep(hum0 || {}, h1 || {}); fighters.forEach(shakeTick); return; }   // 3本技の演出中：試合もタイマーも止める
-  if (G.stop > 0){ G.stop--; fighters.forEach(shakeTick); return; }
-  if (G.slow > 0){ G.slow--; if ((G.slow % Math.round(1/CM.koSlow)) !== 0){ fighters.forEach(shakeTick); return; } }
+  if (G.stop > 0){ G.stop--; holdBuf(); fighters.forEach(shakeTick); return; }
+  if (G.slow > 0){ G.slow--; if ((G.slow % Math.round(1/CM.koSlow)) !== 0){ holdBuf(); fighters.forEach(shakeTick); return; } }
   if (G.ts){ if (--G.ts.t <= 0){ G.ts = null; $('tstop').classList.remove('on'); sfx('chime'); } }
   if (G.conv && G.conv.d && G.phase === 'fight' && G.conv.t % G.conv.e === 0){ var cA = fighters[G.conv.s], cB = cA.oppo;   // 回転寿司：流れてくる皿が、床にいる相手に当たる
     if (cB.y <= 0 && !invuln(cB)){ var chu = hurtBoxes(cB); if (chu.length) contact(cA, cB, { d:G.conv.d, hs:8, bs:0, stop:3, kb:.1, unblock:1, gm:1, sfx:'star' }, chu[0], chu[0], { vx:G.conv.v > 0 ? 1 : -1 }); } }
@@ -446,7 +450,8 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   projTick();
   entTick();
   resolveHits();
-  fighters.forEach(function(F){ if (actionable(F) || F.st === 'atk' || F.st === 'tsuk' || F.st === 'air' || F.st === 'jsq' || F.st === 'block' || F.st === 'cblock') F.combo = 0; });
+  // 「1つのハメ」の区切り：食らっていない状態が HAME.free コマ続いたら、コンボ補正・ハメの時間・ハメ中のダメージを 0 に戻す（1〜2コマ動けるだけのつなぎ直しでは戻らない）
+  fighters.forEach(function(F){ if (G.ts && G.ts.o !== F) return; if (hamed(F)) F.actT = 0; else F.actT = (F.actT || 0) + 1; if (F.actT >= HAME.free) F.combo = 0; });
   if (G.phase === 'fight'){
     if (G.timer > 0) G.timer--;
     if (G.timer === 0) timeUp();
@@ -458,35 +463,36 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
 /* ---- ハメ抜けツッコミ ----
    食らい中・ギャグ中・ダウン前の吹っ飛び中でも、ハリセンが残っていれば Space で必ず抜けられる（タイミングは問わない）。
    ハリセンのアイコンが光っている間に押すと「ハメ返し」：ハメ中に受けたダメージの2倍を返す */
-var HAME = { per:3, cycle:64, glow:28, pre:18, min:60 };   // 光るのは 36F 目から 28F 間（約0.47秒）。その 18F 前に「せーの」で合図
+var HAME = { per:3, cycle:64, glow:28, pre:18, min:60, max:400, free:12 };   // 【ハメ返しの上限】400【1つのハメの区切り】食らっていない状態が 12F 続いたら別のハメ   // 光るのは 36F 目から 28F 間（約0.47秒）。その 18F 前に「せーの」で合図
 function hamed(F){ return F.st === 'hit' || F.st === 'gag' || F.st === 'zukko' || F.st === 'fall' || F.st === 'parried' || (F.st === 'atk' && G.ts && G.ts.o !== F); }
 function hameGlow(F){ return (F.hameT % HAME.cycle) >= HAME.cycle - HAME.glow; }
 function tryEscape(F){
   if (G.phase !== 'fight') return;
-  if (!hamed(F) && !(G.ts && G.ts.o !== F)){ F.hameT = 0; F.freeT = (F.freeT || 0) + 1; if (F.freeT > CM.bindFree) F.bindSet = null;   /* 動けるようになって少したつまでは、同じ縛り技は効かないまま（動けた瞬間に重ねる連打も防ぐ） */ if (actionable(F)){ F.hameDmg = 0; F.hameN = 0; } return; }
+  if (!hamed(F) && !(G.ts && G.ts.o !== F)){ F.freeT = (F.freeT || 0) + 1; if (F.freeT > CM.bindFree) F.bindSet = null;   /* 動けるようになって少したつまでは、同じ縛り技は効かないまま（動けた瞬間に重ねる連打も防ぐ） */ if ((F.actT || 0) >= HAME.free){ F.hameT = 0; F.hameDmg = 0; F.hameN = 0; } return; }
   F.hameT = (F.hameT || 0) + 1; F.freeT = 0;
   if (!G.ts && F.hameT % GA.hameEvery === 0) gain(F, GA.hameGain);
-  if (F.harisenN > 0 && F.hameT % HAME.cycle === HAME.cycle - HAME.glow - HAME.pre) popAt(F, 'せーの', 'mid', 1, HAME.pre);
+  if (F.harisenN > 0 && F.hameT % HAME.cycle === HAME.cycle - HAME.glow - HAME.pre && (F.st === 'gag' || F.combo >= 2 || F.stun - F.sf >= HAME.pre || (G.ts && G.ts.o !== F))) popAt(F, 'せーの', 'mid', 1, HAME.pre);   // 「今！」まで縛られていそうなときだけ合図する
   if (hameGlow(F) && F.hameT % HAME.cycle === HAME.cycle - HAME.glow && F.harisenN > 0) popAt(F, '今！', 'cue', 1.15, HAME.glow);
   if (!(F.inp.at.t && F.inp.frame - F.inp.at.t <= 24) || F.harisenN <= 0) return;   // ヒットストップ中に押しても効くよう、受付は長め
   consume(F.inp, 't');
-  var A = F.oppo, perfect = hameGlow(F);
-  F.harisenN--; updHarisen();
+  var A = F.oppo, glow = hameGlow(F), read = glow && A.st === 'tsuk', perfect = glow && !read;   // read：光っている間にハメる側がツッコミを振っていた（読まれた）→ ハメ返しにならず、ただのハメ抜け。相手もずっこけない
+  F.harisenN--; updHarisen(); if (isMe(F) && hintN('out') < 99) hintAdd('out', 99);
   if (G.ts && G.ts.o === A){ G.ts = null; $('tstop').classList.remove('on'); }
   if (F.gag && F.gag.k === 'leave' || Math.abs(F.x) > CM.stageHalf) F.x = Math.sign(F.x)*Math.min(Math.abs(F.x), CM.stageHalf - .3);
   F.obj.visible = true; F.faceCam = 0; F.obj.rotation.z = 0; F.gag = null; F.boing = 0; F.combo = 0;
   setSt(F, 'tsukOK', 12); F.vx = 0; if (F.y > 0) F.vy = Math.min(F.vy, 0);
   // ツッコまれた相手はずっこける
   var close = Math.abs(A.x - F.x) < 3.2;
-  if (close && A.st !== 'ko'){ A.st = 'zukko'; A.sf = 0; A.mv = null; A.stun = perfect ? 60 : 34; A.vx = -A.dir*1.2; A.combo = 0; }
+  if (read){ setSt(A, 'tsukOK', 12); A.vx = 0; popAt(A, '読んだ！', 'big', 1.5, 50); gain(A, GA.escape); ev('hameRead'); }
+  else if (close && A.st !== 'ko'){ A.st = 'zukko'; A.sf = 0; A.mv = null; A.stun = perfect ? 60 : 34; A.vx = -A.dir*1.2; A.combo = 0; }
   spark(F.x + F.dir*.4, F.y + F.H*.7, 'parry', perfect ? 2.6 : 1.6); sfx('harisen'); hitSnd('parry');
   if (perfect){
-    var back = Math.max(HAME.min, Math.round((F.hameDmg || 0)*2));
+    var back = Math.min(HAME.max, Math.max(HAME.min, Math.round((F.hameDmg || 0)*2)));
     dcause(A, 'ハメ返し', 8); A.hp = Math.max(0, A.hp - back); A.trailT = 40;
     gain(F, GA.hameBack); big('ハメ返し！'); line(F, pick(F.def.tsukLine)); popAt(A, '-' + back, 'big', 1.2, 60);
-    G.stop = 24; G.slow = 40; lines(1.3); flash(3); shakeCam(.1, 20); ev('hameBack');
+    G.stop = 24; G.slow = 40; lines(1.3); flash(3); shakeCam(.1, 20); ev('hameBack'); A.shake = 24; A.shakeAmp = .10; F.shake = 10; F.shakeAmp = .012;
     hpCheck(F, A);
-  } else { gain(F, GA.escape); popAt(F, 'ハメ抜け', 'big', 1.3, 50); G.stop = 12; flash(1); shakeCam(.05, 10); ev('hameOut'); }
+  } else { gain(F, GA.escape); popAt(F, 'ハメ抜け', 'big', 1.3, 50); G.stop = 12; flash(1); shakeCam(.05, 10); ev('hameOut'); if (!read){ A.shake = 12; A.shakeAmp = .06; } }
   F.hameDmg = 0; F.hameN = 0; F.hameT = 0;
 }
 function updHarisen(){ fighters.forEach(function(F, i){ var el = $('hs' + i); if (!el) return; var c = el.children; for (var k = 0; k < c.length; k++) c[k].className = k < F.harisenN ? 'on' : ''; el.classList.toggle('glow', hamed(F) && hameGlow(F) && F.harisenN > 0); }); }
@@ -532,6 +538,7 @@ function update(F){
     case 'getup': if (F.sf >= F.stun){ setSt(F, 'idle'); F.jug = 0; } break;
     case 'land': if (F.sf >= CM.landLag) setSt(F, 'idle'); break;
     case 'dash': F.vx = F.dir*F.def.dash; if (F.sf % 5 === 0) smoke(F.x - F.dir*.3, .1, 1, '#d9d4cb');
+      if (pressed(inp, 'c') && !held.u && !held.d && F.def.moves.spAd){ consume(inp, 'c'); F.st = 'idle'; F.lastSp = 'spA'; startMove(F, 'spAd'); break; }   // ダッシュ中の必殺（上下なし）は、遠くまで届く投げ
       if (pressed(inp, 'a') || pressed(inp, 'b') || pressed(inp, 'c') || pressed(inp, 't')){ F.st = 'idle'; freeAct(F); break; }
       if (F.sf >= 16){ setSt(F, 'idle'); F.vx = 0; } break;
     case 'tsuk': tsukTick(F); break;
@@ -591,6 +598,7 @@ function mvName(F, k){ var mv = F.def.moves[k]; if (mv && mv.name) return mv.nam
 function denied(F, keep){   // 押して何も起きないボタンを作らない：首を振って「却下」。keep：技の途中（キャンセル）なら文字と音だけで、技は続ける
   if (!keep){ F.st = 'deny'; F.sf = 0; F.mv = null; if (onGround(F)) F.vx = 0; }
   popAt(F, '却下', 'mid', 1.3, 36); sfx('buzz'); hud('denied', F.side); ev('denied');
+  if (isMe(F) && !G.keiko && hintN('deny') < 2 && !tipT){ hintAdd('deny'); tip('ハンコ（ゲージ）が足りないと「却下」。必要な数は、ひと休み →「技をみる」', 150); }   // 初めての「却下」には理由を出す
 }
 function sp3Want(F){   // 弱＋強の同時押し（数フレームのずれは許す）
   var at = F.inp.at; return !!(F.def.moves.sp3 && at.a && at.b && pressed(F.inp, 'a') && pressed(F.inp, 'b') && Math.abs(at.a - at.b) <= GA.sp3Buf);
@@ -745,7 +753,7 @@ function contact(A, B, mv, hb, hu, proj){
     B.armorUsed = 1; B.hp -= Math.round(mv.d*.5); G.stop = 8; B.shake = 8; B.shakeAmp = .05; spark(px, py, 'armor', 1); hitSnd('block'); popAt(B, '動じない', 'blue', 1.5); hpCheck(A, B); return;
   }
   var dirAB = A.x <= B.x ? 1 : -1; if (proj) dirAB = proj.vx > 0 ? 1 : -1; if (mv.pullIn) dirAB = -dirAB;
-  var held = B.inp.held, back = dirAB > 0 ? held.r : held.l; if (proj && proj.kind === 'boomerang') back = A.x <= B.x ? held.r : held.l;   // コントローラー投げは行きも戻りも、持ち主から離れる向きでガードできる
+  var held = B.inp.held, back = dirAB > 0 ? held.r : held.l; if (proj && proj.kind === 'boomerang' && mv.pullIn) back = A.x <= B.x ? held.r : held.l;   // コントローラー投げの行きは、持ち主から離れる向きでガードできる。戻りは背中から来るので、飛んでくる向きに合わせてガードする（めくり）
   var canBlock = !mv.unblock && !(mv.reproUnblock && B.reproT > 0) && onGround(B) && (actionable(B) || B.st === 'block' || B.st === 'cblock' || B.st === 'guard') && back;
   if (!proj && mv.blade && !A.paperUsed){ A.paperUsed = 1; paperHit(A); }   // 大鎌の耐久は1技につき1だけ減る（連打でも1）
   var low = !!mv.low, over = !!mv.over;
@@ -760,9 +768,9 @@ function contact(A, B, mv, hb, hu, proj){
   // 食らい（ギャグの最中に殴られたら、見た目を戻してから次のハメへ）
   if (B.st === 'gag'){ B.obj.visible = true; B.faceCam = 0; B.obj.rotation.z = 0; B.gag = null; if (B.y > .05) B.vy = 0; }
   if (mv.sp3 && !proj){   // 3本技の始動が当たった：「決裁印ドン」の止めのあと演出へ（ダメージは演出の終わりに入る）
-    var d3 = Math.max(CG.dmgMin, Math.round(CG.dmg*CM.scale[Math.min(B.combo, CM.scale.length-1)]));
+    var ca = A.hp <= CM.hp*(CG.caUnder || 0) ? CG.caMul : 1, d3 = Math.round(Math.max(CG.dmgMin, Math.round(CG.dmg*CM.scale[Math.min(B.combo, CM.scale.length-1)]))*ca); if (ca > 1){ popAt(A, '逆境！', 'big', 1.6, 60); ev('ca'); }   // 逆境：体力が caUnder 以下なら 3本技の威力が上がる
     setSt(B, 'hit', 9999); B.hitPose = 'hitH'; B.vx = 0; B.vy = 0; A.vx = 0; B.shake = CG.stampF; B.shakeAmp = .09; A.shake = CG.stampF; A.shakeAmp = .012;
-    spark(px, py, 'parry', 2.4); hitSnd('hv'); sfx('bounce'); big('決裁'); flash(2); shakeCam(.1, 12); lines(1.2); ev('sp3hit');
+    spark(px, py, 'parry', 1.5); hitSnd('hv'); sfx('bounce'); big('決裁'); flash(2); shakeCam(.1, 12); lines(1.2); ev('sp3hit');
     cineBegin(A, B, d3); return;
   }
   if (B.def.debugMv && A.reproT > 0){ A.reproT = 0; }   // ひへいが殴られたら、相手の再現待ちは解ける
@@ -831,8 +839,9 @@ function parry(A, B, mv, proj, px, py){
   }
 }
 function hpCheck(A, B){
+  if (G.train && G.mode === 'cpu'){ if (B.hp <= 0) B.hp = 1; return; }   // トレーニング：K.O. にならない
   if (B.hp > 0 || G.phase !== 'fight') return;
-  G.phase = 'ko'; G.phaseF = 0; G.ko = B; G.winner = A;
+  G.phase = 'ko'; G.phaseF = 0; G.ko = B; G.winner = A; G.koHeld = 1; G.koSkip = 0;
   if (B.st !== 'gag' && B.st !== 'fall'){ setSt(B, 'fall'); B.vy = 6.5; B.vx = (A.x <= B.x ? 1 : -1)*3; B.y = Math.max(B.y, .01); }
   G.stop = 34; G.slow = CM.koSlowF; B.shake = 34; B.shakeAmp = .09;
   big('K.O.'); flash(4); lines(1.4); shakeCam(.12, 24); sfx('explosion'); hitSnd('hv');
@@ -840,12 +849,14 @@ function hpCheck(A, B){
 function timeUp(){
   if (G.phase !== 'fight') return;
   var A = fighters[0], B = fighters[1];
-  G.phase = 'ko'; G.phaseF = 0; big('タイムアップ', 'sm');
+  G.phase = 'ko'; G.phaseF = 0; G.koHeld = 1; G.koSkip = 0; big('タイムアップ', 'sm');
   if (A.hp === B.hp){ G.winner = null; G.ko = null; } else { G.winner = A.hp > B.hp ? A : B; G.ko = G.winner.oppo; }
   G.timeup = 1;
 }
 function koTick(){
   var f = G.phaseF, L = G.ko, W = G.winner;
+  if (G.koSkip){ G.koSkip = 0; if (f < 149 && !G.koCine){ G.phaseF = 149; G.slow = 0; G.stop = 0; return; } if (f > 180 && f < 289){ G.phaseF = 289; return; } }   // 1回目：勝ちポーズへ。2回目：次のラウンド（結果）へ
+  if (f === 60 && fighters.some(function(F){ return !F.ai; })) hud('koHint', 0);
   if (L && L.st === 'ko' && !G.tarai && !G.timeup && !G.koCine){ dropTarai(L); }   // 3本技で決めたときはタライを省く（紙吹雪だけ）
   if (G.tarai) taraiTick();
   if (f === 150){
@@ -935,6 +946,7 @@ function projTick(){
     var box = [p.x-p.r, p.x+p.r, p.y-p.r, p.y+p.r], hit = false;
     var hurts = hurtBoxes(B); for (var k = 0; k < hurts.length; k++) if (overlap(box, hurts[k])){ hit = hurts[k]; break; }
     if (hit && p.kind === 'boomerang' && p.hitDir) hit = false;
+    if (hit && B.st === 'dash'){ hit = false; if (!p.slip){ p.slip = 1; popAt(B, 'すり抜け', 'mid', 1.3, 30); } }   // なーのダッシュは飛び道具をすり抜ける
     if (hit){
       var mv = Object.assign({}, p.mv, { d:p.d, hits:null, sfx:p.mv.sfx || 'star' });
       var was = p.owner; contact(p.owner, B, mv, box, hit, p);
@@ -1430,8 +1442,13 @@ function confetti(W){
 var pops = [];
 function popAt(F, text, cls, hk, life){
   if (!once('p' + text + '|' + (F.side !== undefined ? F.side : 'x'))) return {};
+  var mine = pops.filter(function(q){ return q.F === F; }), same = mine.filter(function(q){ return q.text === text; })[0];
+  if (same){ same.life = Math.max(same.life, same.t + (life || 50)); return same; }   // 同じ人の同じ文字がまだ出ていれば、新しく作らずに延ばす
+  var hi = function(c){ return c === 'cue' || c === 'big' || c === 'line'; };
+  if (mine.length >= 3){ var old = mine.filter(function(q){ return !hi(q.cls); })[0] || (hi(cls) ? mine[0] : null); if (!old) return {}; old.el.remove(); pops.splice(pops.indexOf(old), 1); mine.splice(mine.indexOf(old), 1); }   // 1人ぶんは3つまで（古い小さい文字から消す）
+  var row = 0; if (cls !== 'line') while (row < 3 && mine.some(function(q){ return q.row === row && q.cls !== 'line'; })) row++;
   var el = document.createElement('div'); el.className = 'pop ' + (cls || ''); el.textContent = text; $('pops').appendChild(el);
-  var p = { el:el, F:F, hk:hk || 1.2, life:life || 50, t:0, dx:(Math.random()-.5)*.2 }; pops.push(p); return p;
+  var p = { el:el, F:F, hk:hk || 1.2, life:life || 50, t:0, dx:(Math.random()-.5)*.2, text:text, cls:cls || '', row:row }; pops.push(p); return p;
 }
 function line(F, text){ return popAt(F, text, 'line', 1.32, 120); }
 var vP = new T.Vector3();
@@ -1443,7 +1460,7 @@ function popsTick(){
     vP.set(p.F.x + p.dx, p.F.y + p.F.H*p.hk, 0).project(cam);
     var rise = p.el.className.indexOf('line') >= 0 ? 0 : Math.min(p.t, 14)*1.6, sc = (p.t < 6 ? 1.6 - p.t*.1 : 1)*(p.k || 1);
     // 体力バーや画面の端に重ならないように押しこむ（文字は下端が基準）
-    var ew = p.el.offsetWidth*sc, eh = p.el.offsetHeight*sc, top = HUDB + eh + 4, lx = (vP.x+1)/2*w, ty = (1-vP.y)/2*h - rise;
+    var ew = p.el.offsetWidth*sc, eh = p.el.offsetHeight*sc, top = HUDB + eh + 4, lx = (vP.x+1)/2*w, ty = (1-vP.y)/2*h - rise - (p.row || 0)*(eh*.8 + 2);
     lx = Math.max(ew/2 + 8, Math.min(w - ew/2 - 8, lx)); ty = Math.max(top, Math.min(h - 6, ty));
     p.el.style.left = lx + 'px'; p.el.style.top = ty + 'px';
     p.el.style.transform = 'translate(-50%,-100%) scale(' + sc + ')'; p.el.style.opacity = p.t > p.life-10 ? (p.life-p.t)/10 : 1;
@@ -1455,6 +1472,11 @@ var bigT = null;
 function big(t, cls){ if (t && !once('big' + t)) return; var el = $('big'); el.className = ''; void el.offsetWidth; el.textContent = t; if (t){ el.className = 'on ' + (cls || ''); } clearTimeout(bigT); if (t) bigT = setTimeout(function(){ if (el.textContent === t) el.className = ''; }, 1300); }
 var tipT = 0;
 function tip(html, frames){ if (frames && !once('tip')) return; var el = $('tip'); if (!frames){ el.classList.remove('on'); tipT = 0; return; } el.innerHTML = html; el.classList.add('on'); tipT = frames; }
+/* 初めての人への一言を、何回出したか（この端末に覚える） */
+var HINT = (function(){ try { return JSON.parse(localStorage.getItem('gokujoHint') || '{}') || {}; } catch (e){ return {}; } })();
+function hintN(k){ return HINT[k] | 0; }
+function hintAdd(k, n){ HINT[k] = n || hintN(k) + 1; try { localStorage.setItem('gokujoHint', JSON.stringify(HINT)); } catch (e){} }
+function isMe(F){ return !F.ai && (G.mode !== 'net' || !!(NR && NR.side === F.side)); }
 function pick(a){ return a[Math.floor(hrand()*a.length)]; }
 
 /* ---------- HUD ---------- */
@@ -1468,7 +1490,11 @@ function hudTick(){
     if (F.hameN >= 2){ cb.innerHTML = F.hameN + '<small> ハメ</small>'; cb.classList.add('on'); }
     else if (n >= 2){ cb.innerHTML = n + '<small> HIT</small>'; cb.classList.add('on'); } else cb.classList.remove('on');
   });
-  $('timer').textContent = Math.ceil(G.timer/60);
+  $('timer').textContent = G.train && G.mode === 'cpu' ? '∞' : Math.ceil(G.timer/60);
+  var trEl = $('train'); if (trEl) trEl.style.display = G.train && G.mode === 'cpu' ? 'block' : 'none';
+  // 初めてハメられたとき：ツッコミで抜けられることを伝える（1回でも抜けたら、もう出さない）
+  var meF = fighters[G.mode === 'net' && NR ? NR.side : 0];
+  if (meF && !meF.ai && G.phase === 'fight' && !G.keiko && !G.train){ if (meF.hameT < 5) G.hintOut = 0; else if (meF.hameT >= 26 && !G.hintOut && meF.harisenN > 0 && hintN('out') < 3 && !tipT){ G.hintOut = 1; hintAdd('out'); tip((IS_TOUCH ? '<kbd>ツッコミ</kbd>' : '<kbd>Space</kbd>') + ' でハメから抜けられる！（ハリセン のこり ' + meF.harisenN + '枚）', 110); } }
   if (G.frame % 3 === 0) updHarisen();
   if (tipT > 0 && --tipT === 0) tip('', 0);
 }
@@ -1483,7 +1509,11 @@ function poseFor(F){
     var k = F.mv.k, f = F.mf + (G.stop > 0 ? 0 : ALPHA), a = k[0], b = null;
     for (var i = 0; i < k.length; i++){ if (k[i][0] <= f) a = k[i]; else { b = k[i]; break; } }
     if (!b) P = get(a[1]);
-    else { var e = (f - a[0])/(b[0] - a[0]); e = 1 - Math.pow(1-e, 2.4); P = lerpPose(get(a[1]), get(b[1]), e); }   // ゆっくり戻る（フォロースルーは粘る）
+    else { var e = (f - a[0])/(b[0] - a[0]);
+      if (b === k[k.length - 1]) e = e*e;                                   // フォロースルー：余韻を粘ってから戻る
+      else if (a === k[0] && k.length > 2) e = e*e*e;                       // 構え：ためてから一気に振り抜く
+      else e = 1 - Math.pow(1-e, 2.4);
+      P = lerpPose(get(a[1]), get(b[1]), e); }
   }
   else if (st === 'idle' || st === 'land'){ P = get(st === 'land' ? 'land' : idle); P = bob(P, t, id === 'kirari' ? .022 : .008, id === 'kirari' ? 7 : 3.5); }
   else if (st === 'walk'){ P = walkPose(get(idle), t, F.vx*F.dir > 0 ? 1 : -1, F); }
@@ -1765,6 +1795,29 @@ function cineTest(id, vs, at, opt){
   return Promise.all(nd.map(function(n){ return C.load ? C.load(n) : true; })).then(go);
 }
 
+/* ================= トレーニング =================
+   相手の動き・ハメ抜け・ゲージ・ハリセンを選べる自由練習（ひとりで遊ぶ形のまま）。体力は自動で戻り、時間は減らず、K.O. にならない。設定は「ひと休み」で変える */
+var TRO = { tDummy:{ k:'dummy', n:'相手の動き', v:['棒立ち', 'しゃがみ', 'ガード', 'ジャンプ', 'CPU と戦う'] }, tEsc:{ k:'esc', n:'相手のハメ抜け', v:['しない', 'ハメ抜けする', 'ハメ返しする（光った瞬間）'] },
+            tGauge:{ k:'gauge', n:'自分のゲージ', v:['ふつうに溜める', 'いつも満タン'] }, tHari:{ k:'hari', n:'自分のハリセン', v:['3枚', '減らない'] } };
+function trainDraw(){ var on = !!(G.train && G.mode === 'cpu'); Object.keys(TRO).concat(['tReset']).forEach(function(m){ var b = $('pmenu').querySelector('[data-m=' + m + ']'); if (!b) return; b.hidden = !on; $('keysP').style.display = on ? 'none' : ''; $('pause').classList.toggle('tr', on); var o = TRO[m]; if (on && o) b.innerHTML = o.n + ' <small>' + o.v[G.train[o.k] || 0] + '（押すと切りかえ）</small>'; }); }
+function trainThink(F, O){
+  var tr = G.train, out = { u:0, d:0, l:0, r:0, a:0, b:0, c:0, t:0 }; if (G.phase !== 'fight') return out;
+  if (tr.dummy === 4) return cpuThink(F, O);
+  if (hamed(F) && F.harisenN > 0 && G.frame % 2 === 0 && ((tr.esc === 1 && F.hameT > 20 && !hameGlow(F)) || (tr.esc === 2 && hameGlow(F)))) out.t = 1;
+  if (tr.dummy === 1) out.d = 1; else if (tr.dummy === 2) out[O.x > F.x ? 'l' : 'r'] = 1; else if (tr.dummy === 3 && actionable(F)) out.u = 1;
+  return out;
+}
+function trainTick(F0, F1){
+  var tr = G.train; if (G.phase !== 'fight') return;
+  G.timer = CM.roundSec*60;
+  [F0, F1].forEach(function(F){ if (F.hp <= 0) F.hp = 1; if ((F.actT || 0) >= 50 && F.hp < CM.hp && !G.cine){ F.hp = CM.hp; F.trail = CM.hp; F.healed = 0; F.revived = 0; } });   // しばらく食らっていなければ体力を戻す
+  if (tr.hari) F0.harisenN = HAME.per; if (tr.dummy !== 4 || !hamed(F1)) F1.harisenN = HAME.per;
+  if (tr.gauge === 1 && !G.cine && F0.st !== 'atk') F0.gauge = GA.max;
+  if (tr.dummy !== 4) F1.gauge = 0;
+  var d = F1.hameDmg || 0; if (d > 0){ tr.cur = { n:F1.combo, d:d }; if (d > (tr.best || 0)) tr.best = d; }   // 相手に入れたダメージ（1つのハメの合計）
+  if (G.frame % 6 === 0){ var el = $('train'); if (el){ var c = tr.cur || { n:0, d:0 }, t = 'トレーニング　ダメージ ' + c.d + '（' + c.n + ' HIT）　最大 ' + (tr.best || 0) + '　' + (IS_TOUCH ? 'Ⅱ で設定' : 'Esc で設定'); if (el.textContent !== t) el.textContent = t; } }
+}
+
 /* ================= CPU ================= */
 function spDir(out, fwd){ var r = Math.random(); if (r < .28) return; if (r < .52) out[fwd] = 1; else if (r < .74) out.u = 1; else out.d = 1; }
 function cpuThink(F, O){
@@ -1775,6 +1828,7 @@ function cpuThink(F, O){
   if (hamed(F) && F.harisenN > 0 && F.hameT > 18 && (F.st === 'gag' || F.combo >= 3 || F.hameDmg > 150)){
     var full = F.gauge >= GA.max - 60, want = hameGlow(F) ? (full ? CP.glowFull : .07) : (full ? .008 : .025);   /* ゲージが貯まっていたら、光った瞬間を待つ（ハメ返し → 3本技） */ if (Math.random() < want*(CP.escape || 1) && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }
   }
+  if (hamed(O) && O.harisenN > 0 && hameGlow(O) && (O.hameDmg || 0) >= 120 && actionable(F) && Math.random() < (CP.readGlow || 0) && !(ai.last && ai.last.t)){ out.t = 1; ai.last = out; return out; }   // ハメている側：相手のハリセンが光ったら、ときどきツッコミを振ってハメ返しを読む
   // 人らしさ①：反応の遅れは毎回ばらつく（20F ごとに引き直す）
   if (!(ai.rT > 0)){ ai.react = CP.react + Math.floor(Math.random()*((CP.reactVar || 0) + 1)); ai.rT = 20; } ai.rT--;
   // 人らしさ②：自分の技が返されたか・通ったかを覚えて、返された技は出しにくくする
@@ -1840,7 +1894,7 @@ function cpuThink(F, O){
   if (dist > 2.6 && R > .98 && R <= 1 - CP.sp3Raw && F.gauge < GA.max - 40){ var kf = costOf(2)[0]; if (kf){ press('c'); spKey(kf); ai.walk = null; return done(); } }   // 離れているときに 2本技で場を作る
   if (F.def.dash){   // なー：ダッシュ（前を2回）で寄って、密着で投げる
     if (ai.dq > 0){ ai.dq--; if (ai.dq === 2 || ai.dq === 0) out[fwd] = 1; ai.walk = null; ai.last = out; return out; }
-    if (F.st === 'dash'){ if (dist < 1.0) press('c'); ai.last = out; return out; }
+    if (F.st === 'dash'){ if (dist < 1.3) press('c'); ai.last = out; return out; }
     if (dist > 1.7 && dist < 4.2 && R < .035){ ai.dq = 4; ai.walk = null; ai.last = out; return out; }
     if (dist < .98 && R < .06){ press('c'); ai.walk = null; return done(); }
   }
@@ -1873,11 +1927,12 @@ function cpuThink(F, O){
 
 /* ================= 画面の流れ（メニュー） ================= */
 var screen = 'load';
-function show(id){ ['load','title','select','pause','help','result','moves','online'].forEach(function(s){ $(s).classList.toggle('on', s === id); }); $('hud').classList.toggle('on', id === 'hud' || id === 'pause'); $('touch').classList.toggle('on', IS_TOUCH && id === 'hud'); if (id !== 'hud' && $('koWhy')) $('koWhy').className = ''; screen = id;
+function show(id){ ['load','title','select','pause','help','result','moves','online'].forEach(function(s){ $(s).classList.toggle('on', s === id); }); $('hud').classList.toggle('on', id === 'hud' || id === 'pause'); $('touch').classList.toggle('on', IS_TOUCH && id === 'hud'); if (id !== 'hud' && $('koWhy')) $('koWhy').className = ''; if (id !== 'hud' && id !== 'pause') tip('', 0); screen = id;
   if (id !== 'hud') for (var k in TS) TS[k] = 0; }
 var menuSel = { tmenu:0, pmenu:0, rmenu:0 };
 function menuEl(){ return { title:'tmenu', pause:'pmenu', result:'rmenu' }[screen]; }
-function drawMenu(){ var m = menuEl(); if (!m) return; var bs = $(m).querySelectorAll('button'); bs.forEach(function(b, i){ b.classList.toggle('sel', i === menuSel[m]); }); }
+function mbtns(id){ return [].filter.call($(id).querySelectorAll('button'), function(b){ return !b.hidden; }); }   // 隠してあるボタン（トレーニングの設定など）は数えない
+function drawMenu(){ var m = menuEl(); if (!m) return; var bs = mbtns(m); if (menuSel[m] >= bs.length) menuSel[m] = 0; $(m).querySelectorAll('button').forEach(function(b){ b.classList.toggle('sel', b === bs[menuSel[m]]); }); }
 function menuAct(m, v){
   sfx('confirm');
   if (m === 'online'){ show('online'); netSay(''); setTimeout(function(){ try { $('onCode').focus(); } catch (e){} }, 60); return; }
@@ -1887,7 +1942,10 @@ function menuAct(m, v){
     if (m === 'select' && screen === 'result'){ NR.tr.sendR({ t:'tosel' }); NT = null; G.paused = false; toSelect(); return; }
     if (m === 'select' || m === 'title'){ netFail('部屋を出ました'); return; }
   }
-  if (m === 'cpu' || m === 'vs' || m === 'keiko'){ G.keiko = m === 'keiko' ? { n:0 } : null; G.mode = m === 'keiko' ? 'cpu' : m; toSelect(); }   // keiko：けいこ（fight/keiko.js）。ひとりで遊ぶ形のまま、相手が決まった動きをする
+  if (m === 'cpu' || m === 'vs' || m === 'keiko' || m === 'train'){ G.keiko = m === 'keiko' ? { n:0 } : null; G.train = m === 'train' ? (G.trainSet || (G.trainSet = { dummy:0, esc:0, gauge:1, hari:1 })) : null; G.mode = m === 'keiko' || m === 'train' ? 'cpu' : m; toSelect(); }
+  else if (TRO[m]){ var to = TRO[m]; G.train[to.k] = ((G.train[to.k] || 0) + 1) % to.v.length; trainDraw(); drawMenu(); }
+  else if (m === 'tReset'){ startRound(); G.phase = 'fight'; big(''); G.train.cur = null; G.train.best = 0; G.paused = false; show('hud'); }
+  else if (m === 'kk'){ G.keiko = { n:G.kkQ | 0, card:1 }; G.train = null; G.mode = 'cpu'; G.pick = [G.pick[0], FIGHT_KEIKO.vs]; $('resLine').textContent = 'けいこの準備中…'; goMatch(); }   // 結果の画面から、負けた理由のけいこへ直行   // keiko：けいこ（fight/keiko.js）。ひとりで遊ぶ形のまま、相手が決まった動きをする
   else if (m === 'help'){ $('keysH').innerHTML = keysHtml(); show('help'); }
   else if (m === 'back'){ show('title'); bgm('title'); }
   else if (m === 'moves'){ $('movesBody').innerHTML = movesHtml(); show('moves'); }
@@ -1897,22 +1955,22 @@ function menuAct(m, v){
   else if (m === 'title'){ G.paused = false; toTitle(); }
   else if (m === 'again'){ startMatch(); }
 }
-['tmenu','pmenu','rmenu'].forEach(function(id){ $(id).querySelectorAll('button').forEach(function(b, i){ b.addEventListener('click', function(){ audioInit(); menuSel[id] = i; drawMenu(); menuAct(b.dataset.m); }); b.addEventListener('mouseenter', function(){ menuSel[id] = i; drawMenu(); }); }); });
+['tmenu','pmenu','rmenu'].forEach(function(id){ $(id).querySelectorAll('button').forEach(function(b, i){ b.addEventListener('click', function(){ audioInit(); menuSel[id] = Math.max(0, mbtns(id).indexOf(b)); drawMenu(); menuAct(b.dataset.m); }); b.addEventListener('mouseenter', function(){ menuSel[id] = Math.max(0, mbtns(id).indexOf(b)); drawMenu(); }); }); });
 $('help').querySelector('button').addEventListener('click', function(){ menuAct('back'); });
 $('moves').querySelector('button').addEventListener('click', function(){ menuAct('movesBack'); });
 function isKey(e, list){ return list.indexOf(e.code) >= 0; }
 var OK = ['Enter','Space','KeyJ','Numpad1','Comma','KeyI'], NG = ['Escape','KeyK','Backspace','Numpad2','Period'];
 function onMenuKey(e){
   if (screen === 'online'){ if (e.code === 'Escape') menuAct('onBack'); return; }
-  if (screen === 'hud'){ if (e.code === 'Escape' || e.code === 'KeyP'){ if (G.phase !== 'end'){ G.paused = G.mode !== 'net'; $('pmenu').querySelector('[data-m=select]').textContent = G.mode === 'net' ? '部屋を出る' : '選手をえらびなおす'; menuSel.pmenu = 0; $('keysP').innerHTML = keysHtml(); show('pause'); drawMenu(); } } return; }
+  if (screen === 'hud'){ if (e.code === 'Escape' || e.code === 'KeyP'){ if (G.phase !== 'end'){ G.paused = G.mode !== 'net'; $('pmenu').querySelector('[data-m=select]').textContent = G.mode === 'net' ? '部屋を出る' : '選手をえらびなおす'; menuSel.pmenu = 0; $('keysP').innerHTML = keysHtml(); trainDraw(); show('pause'); drawMenu(); } } return; }
   if (screen === 'select'){ selKey(e); return; }
   if (screen === 'help'){ if (isKey(e, OK) || isKey(e, NG)) menuAct('back'); return; }
   if (screen === 'moves'){ if (isKey(e, OK) || isKey(e, NG) || e.code === 'Escape' || e.code === 'KeyP') menuAct('movesBack'); return; }
   if (screen === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')){ menuAct('resume'); return; }
-  var m = menuEl(); if (!m) return; var n = $(m).querySelectorAll('button').length;
+  var m = menuEl(); if (!m) return; var n = mbtns(m).length;
   if (e.code === 'ArrowUp' || e.code === 'KeyW'){ menuSel[m] = (menuSel[m] + n - 1) % n; sfx('cursor'); drawMenu(); }
   else if (e.code === 'ArrowDown' || e.code === 'KeyS'){ menuSel[m] = (menuSel[m] + 1) % n; sfx('cursor'); drawMenu(); }
-  else if (isKey(e, OK)){ menuAct($(m).querySelectorAll('button')[menuSel[m]].dataset.m); }
+  else if (isKey(e, OK)){ menuAct(mbtns(m)[menuSel[m]].dataset.m); }
 }
 /* 技の一覧（ひと休み →「技をみる」）。いま戦っている2人の技を、入力・技名・ひとことで並べる。ボケ（ツッコミで返せる大技）には ！ を付ける */
 var CMD_IN = { a5:'弱', b5:'強', spA:'必殺', spC:'前 ＋ 必殺', spB:'↑ ＋ 必殺', spD:'↓ ＋ 必殺', sp3:'弱 ＋ 強' };
@@ -1949,7 +2007,7 @@ function toSelect(){
   sel.cur = [0, G.mode === 'cpu' ? 1 + Math.floor(Math.random()*(IDL.length - 1)) : 1]; sel.lock = [false, false]; if (G.keiko && window.FIGHT_KEIKO){ sel.cur[1] = Math.max(0, IDL.indexOf(FIGHT_KEIKO.vs)); sel.lock[1] = true; }   // けいこ：相手は決まっている。ひとりで遊ぶ：自分 → 相手 の順に選ぶ（相手のカーソルは適当な人から）
   var box = $('cards'); box.innerHTML = '';
   IDL.forEach(function(id, i){ var d = D.chars[id], c = document.createElement('div'); c.className = 'card';
-    c.addEventListener('click', function(){ audioInit(); if (G.mode === 'net'){ var np = NR ? NR.side : 0; if (sel.lock[np]) return; if (sel.cur[np] !== i){ sel.cur[np] = i; sfx('cursor'); drawSel(); netSendSel(); } else netSelKey({ code:'KeyJ' }); return; } var sp = G.mode === 'cpu' && sel.lock[0] ? 1 : 0; if (sel.lock[sp]) return; if (sel.cur[sp] !== i){ sel.cur[sp] = i; sfx('cursor'); drawSel(); } else selKey({ code:'KeyJ' }); }); c.innerHTML = '<span class="tag p1">' + (G.mode === 'net' && NR ? (NR.side === 0 ? 'あなた' : 'あいて') : '1P') + '</span><span class="tag p2">' + (G.mode === 'net' && NR ? (NR.side === 1 ? 'あなた' : 'あいて') : G.mode === 'cpu' ? 'CPU' : '2P') + '</span><div class="nm">' + d.name + '</div><div class="rl">' + d.role + '</div><div class="one">' + d.one + '</div>'; box.appendChild(c); });
+    c.addEventListener('click', function(){ audioInit(); if (G.mode === 'net'){ var np = NR ? NR.side : 0; if (sel.lock[np]) return; if (sel.cur[np] !== i){ sel.cur[np] = i; sfx('cursor'); drawSel(); netSendSel(); } else netSelKey({ code:'KeyJ' }); return; } var sp = G.mode === 'cpu' && sel.lock[0] ? 1 : 0; if (sel.lock[sp]) return; if (sel.cur[sp] !== i){ sel.cur[sp] = i; sfx('cursor'); drawSel(); } else selKey({ code:'KeyJ' }); }); c.innerHTML = '<span class="tag p1">' + (G.mode === 'net' && NR ? (NR.side === 0 ? 'あなた' : 'あいて') : '1P') + '</span><span class="tag p2">' + (G.mode === 'net' && NR ? (NR.side === 1 ? 'あなた' : 'あいて') : G.mode === 'cpu' ? 'CPU' : '2P') + '</span><div class="nm">' + d.name + '</div><div class="rl">' + d.role + '</div><div class="one">' + d.one + '</div>' + (G.mode === 'cpu' && !G.keiko && !G.train ? '<div class="stp">' + ['easy', 'normal', 'hard'].map(function(l){ var rc = (recGet().ch || {})[id]; return '<i class="' + (rc && rc[l] ? 'on' : '') + '">' + ((D.cpuLvName || {})[l] || '').charAt(0) + '</i>'; }).join('') + '</div>' : ''); box.appendChild(c); });
   $('selHint').textContent = IS_TOUCH ? 'タップで選んで、もう一度タップで決定' : G.mode === 'cpu' ? '← → で選ぶ　J で決定　K で戻る（相手はもう1人）' : '1P：A D と J　2P：← → と 1 か ,　K / 2 で戻る';
   if (G.mode === 'net'){ if (NR){ NR.autoSel = 0; NR.going = false; } $('selHint').textContent = IS_TOUCH ? 'タップで選んで、もう一度タップで決定（相手も選んでいます）' : '← → で選ぶ　J で決定　K で選びなおす　Esc で部屋を出る'; }
   show('select'); drawSel(); bgm('title');
@@ -1996,15 +2054,39 @@ function selKey(e){
     else setTimeout(startMatch, 120);
   }
 }
-function toTitle(){ G.keiko = null; if (window.FIGHT_LOG) FIGHT_LOG.end({ quit:1 }); clearEnts(); fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearMenuModels(); clearProj(); clearFx(); clearPops(); G.phase = 'boot'; show('title'); menuSel.tmenu = 0; drawMenu(); bgm('title'); titleModels(); }
+function toTitle(){ G.keiko = null; G.train = null; if (window.FIGHT_LOG) FIGHT_LOG.end({ quit:1 }); clearEnts(); fighters.forEach(function(F){ scene.remove(F.obj); }); fighters = []; clearMenuModels(); clearProj(); clearFx(); clearPops(); G.phase = 'boot'; show('title'); menuSel.tmenu = 0; drawMenu(); bgm('title'); titleModels(); }
 function titleModels(){ titleM.forEach(function(F){ scene.remove(F.obj); }); titleM = [makeFighter('kirari', 0), makeFighter('tanakappa', 1)]; titleM[0].x = -1.0; titleM[1].x = 1.0; titleM[0].dir = 1; titleM[1].dir = -1; }
 function result(){
   var W = fighters.find(function(F){ return F.wins >= CM.winRounds; });
   $('resTitle').textContent = W ? (G.mode === 'net' && NR ? (W.side === NR.side ? 'かち！' : 'まけ…') : G.mode === 'cpu' ? (W.side === 0 ? 'かち！' : 'まけ…') : (W.side === 0 ? '1P' : '2P') + ' の勝ち') + '（' + W.def.name + '）' : 'ひきわけ';
   $('resLine').textContent = W ? '「' + pick(W.def.winLine) + '」' : '';
   var wy = $('resWhy'); if (wy) wy.innerHTML = whyHtml(W);
+  var kq = recKeiko(W), kbn = $('rmenu').querySelector('[data-m=kk]'); if (kbn){ kbn.hidden = !kq; if (kq){ kbn.innerHTML = 'けいこ：' + kq.name + ' <small>負けた理由を練習する</small>'; G.kkQ = kq.i; } }
+  var rr = $('resRec'); if (rr) rr.innerHTML = recHtml(W);
   menuSel.rmenu = 0; show('result'); drawMenu(); bgm('result');
 }
+/* 戦績（ひとりで遊ぶ）：強さごとの勝ち負けと、選手ごとのハンコ（その強さに勝った印）。この端末に覚える */
+function recGet(){ try { return JSON.parse(localStorage.getItem('gokujoRec') || '{}') || {}; } catch (e){ return {}; } }
+function recHtml(W){
+  if (!W || G.mode !== 'cpu' || G.keiko || G.train) return '';
+  var order = ['easy', 'normal', 'hard'], lv = order.indexOf(window.FIGHT_CPU_LV) >= 0 ? window.FIGHT_CPU_LV : 'normal', nm = D.cpuLvName || {}, r = recGet(), me = G.pick[0], won = W.side === 0;
+  r.lv = r.lv || {}; var L = r.lv[lv] = r.lv[lv] || { w:0, l:0 }; r.ch = r.ch || {}; var c = r.ch[me] = r.ch[me] || {};
+  var firstLv = won && !L.w, firstCh = won && !c[lv]; if (won){ L.w++; c[lv] = 1; } else L.l++;
+  try { localStorage.setItem('gokujoRec', JSON.stringify(r)); } catch (e){}
+  var cnt = IDL.filter(function(id){ return r.ch[id] && r.ch[id][lv]; }).length, nx = order[order.indexOf(lv) + 1], tail = '　ハンコ ' + cnt + '/' + IDL.length + '人';
+  if (firstLv) return '<b>「' + nm[lv] + '」に初勝利！</b>' + (nx ? '　次の目標：「' + nm[nx] + '」に勝つ' : '　次の目標：全員で勝つ') + tail;
+  if (firstCh) return '<b>' + esc(W.def.name) + ' のハンコをもらった！</b>（「' + nm[lv] + '」）' + tail + (cnt >= IDL.length && nx ? '　次は「' + nm[nx] + '」' : '');
+  if (won) return '「' + nm[lv] + '」' + L.w + '勝 ' + L.l + '敗' + tail;
+  return '「' + nm[lv] + '」' + L.w + '勝 ' + L.l + '敗' + (c[lv] ? tail : '　勝つと ' + esc(D.chars[me].name) + ' のハンコ');
+}
+function recKeiko(W){   // 負けた理由に合う「けいこ」のクエスト
+  if (!W || G.mode !== 'cpu' || G.keiko || G.train || W.side === 0 || !window.FIGHT_KEIKO) return null;
+  var strs = whyStrs(0), fin = strs[strs.length - 1]; if (!fin) return null;
+  var id = fin.fl & 8 ? null : fin.fl & 4 ? 'tsuk' : fin.f1 - fin.f0 > 90 && fin.n >= 3 ? 'out' : fin.fl & 1 ? 'tsuk' : fin.fl & 2 ? 'reflect' : 'guard', Q = FIGHT_KEIKO.Q;
+  for (var i = 0; i < Q.length; i++) if (Q[i].id === id) return { i:i, name:Q[i].name };
+  return null;
+}
+function goMatch(){ var need = []; G.pick.forEach(function(id){ need = need.concat(needIds(id)); }); var wait = need.filter(function(id){ return !loaded(id); }); if (wait.length && C.load) Promise.all(wait.map(function(id){ return C.load(id); })).then(startMatch); else startMatch(); }
 /* 結果の画面の「決まり手」：負けた側が最後に続けて受けた攻撃（コンボごと）と、その前に大きかったもの */
 function whyStrs(side){   // その選手が受けた攻撃を、途切れずに続いたまとまり（コンボ）ごとに分ける
   var strs = [], cur = null;
@@ -2014,7 +2096,7 @@ function whyStrs(side){   // その選手が受けた攻撃を、途切れずに
   return strs;
 }
 function whyRow(s, cls){ return '<div class="wy ' + cls + '"><span class="wt">' + s.r + 'R 残り' + s.t + '秒</span><span class="wc">' + s.items.map(function(it){ return esc(it.n) + (it.c > 1 ? ' ×' + it.c : ''); }).join(' → ') + '</span><b>-' + s.d + '</b></div>'; }
-function whyTip(fin){ return fin.fl & 4 ? '相手のハンコが3つ揃うと3本技が来る。特大の「！！！」が出たら、ツッコミで却下できる。' : fin.fl & 8 ? 'ハメている最中にハメ返された。相手のハリセンが光る前に、手を止めるか離れる。' : fin.f1 - fin.f0 > 90 && fin.n >= 3 ? '続けて殴られている間は、ツッコミで抜けられる（ハリセンは1ラウンド3枚）。' : fin.fl & 1 ? '「！」が出る大技が入っている。出る前にツッコめば、相手がずっこける。' : fin.fl & 2 ? '飛び道具は、当たる直前のツッコミで打ち返せる。' : ''; }
+function whyTip(fin){ return fin.fl & 4 ? '相手のハンコが3つ揃うと3本技が来る。特大の「！！！」が出たら、ツッコミで却下できる。' : fin.fl & 8 ? 'ハメている最中にハメ返された。相手のハリセンが光ったときにツッコミを振っておくと、ハメ返しを防げる（ただのハメ抜けになる）。' : fin.f1 - fin.f0 > 90 && fin.n >= 3 ? '続けて殴られている間は、ツッコミで抜けられる（ハリセンは1ラウンド3枚）。' : fin.fl & 1 ? '「！」が出る大技が入っている。出る前にツッコめば、相手がずっこける。' : fin.fl & 2 ? '飛び道具は、当たる直前のツッコミで打ち返せる。' : ''; }
 function whyMine(Lz){ return G.mode === 'net' && NR ? Lz.side === NR.side : G.mode === 'cpu' ? Lz.side === 0 : false; }
 function whyHtml(W){
   if (!W || !G.dlog) return ''; var Lz = W.oppo, strs = whyStrs(Lz.side);

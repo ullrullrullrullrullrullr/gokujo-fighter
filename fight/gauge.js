@@ -88,6 +88,9 @@ function tick(){
   var touch = !!(touchEl && touchEl.classList.contains('on')), me = mySide(FT);
   for (i = 0; i < 2; i++) if (UI[i] && UI[i].hint){ var t = touch ? '' : '弱＋強で決め技'; if (UI[i].hint.textContent !== t){ UI[i].hint.textContent = t; UI[i].hint.style.display = t ? '' : 'none'; } }
   if (superBtn) superBtn.classList.toggle('rdy', !!(UI[me] && UI[me].full));
+  // 逆境：体力が少ないときの決め技は強い（ハンコが3つ揃っている間だけ知らせる）
+  var CGc = (window.FIGHT_DATA && FIGHT_DATA.common) || {}, caU = (CGc.cine && CGc.cine.caUnder) || 0;
+  for (i = 0; i < 2; i++) if (UI[i]){ var ca = !!(fs[i] && UI[i].full && fs[i].hp > 0 && fs[i].hp <= (CGc.hp || 1000)*caU); if (ca !== UI[i].ca){ UI[i].ca = ca; UI[i].rg.classList.toggle('ca', ca); var em = UI[i].rg.querySelector('em'); if (em) em.textContent = ca ? '逆境！決裁' : '決裁'; } }
 }
 requestAnimationFrame(tick);
 
@@ -135,5 +138,11 @@ function edge(side, frames){
   replay(edgeEl, 'on');
   clearTimeout(edgeT); edgeT = setTimeout(function(){ edgeEl.classList.remove('on'); }, Math.max(1, frames || 30)*1000/60);
 }
-window.FIGHT_HUD = { cutin: cutin, denied: denied, edge: edge, CFG: CFG };
+/* K.O. のあと：ボタンで先へ進めることを知らせる */
+var koEl = null, koT = 0;
+function koHint(){
+  if (!koEl){ koEl = el('div', 'gko', ''); gfx.appendChild(koEl); }
+  koEl.textContent = 'ボタンで つぎへ ▶'; replay(koEl, 'show'); clearTimeout(koT); koT = setTimeout(function(){ koEl.classList.remove('show'); }, 3600);
+}
+window.FIGHT_HUD = { cutin: cutin, denied: denied, edge: edge, koHint: koHint, CFG: CFG };
 })();

@@ -52,6 +52,7 @@ window.FIGHT_DATA = {
       rate:1, rateFin:1,    // 【再生の速さ】決めの前／決め以降（1 でそのまま、小さいほどゆっくり。.7 なら 9 秒の演出が約 12 秒）
       skipMin:20,              // 【飛ばせるようになるフレーム】
       dmg:400, dmgMin:300,     // 【ダメージ】コンボ補正あり、最低
+      caUnder:.3, caMul:1.25,  // 【逆境】体力がこの割合以下なら、3本技の威力がこの倍率
       koF:110,                 // 3本技で KO したとき、KO 演出をここから始める（勝ちポーズは 150）
       endGap:1.5               // 【終わったあとの 2 人の距離】受けた側はここでダウン
     },
@@ -64,14 +65,14 @@ window.FIGHT_DATA = {
     /* キラリ：社長秘書。ありえない物を出して戦う。「www」で殴り、社長を呼び、ウインクで星にする */
     kirari: {
       name:'キラリ', role:'社長秘書', one:'巨大おにぎり、社長タックル、ウインクビーム。だいたい何でも出てくる', col:'#ff6f9c',
-      walkF:2.3, walkB:1.8, jumpV:7.4, jumpVx:2.8, hpMul:.95, H:1.66,
+      walkF:2.3, walkB:1.8, jumpV:7.4, jumpVx:2.8, hpMul:1.05, H:1.66,
       tsukLine:['なにそれ〜www','ちょっとぉ〜www'], winLine:['🤟🥴ありがとぉ〜〜ねっ❣️','(⁎⁍̴̛ᴗ⁍̴̛⁎)キラーン✨️','ばいばいきーん👋'],
       moves: {
-        a5: { s:5, a:5, r:9, d:40, hs:14, bs:10, stop:7, kb:.6, hb:[.1,1.0,1.1,1.55], cancel:1, sfx:'lt', www:1,
+        a5: { s:5, a:5, r:9, d:44, hs:14, bs:10, stop:7, kb:.6, hb:[.1,1.0,1.1,1.55], cancel:1, sfx:'lt', www:1,
               k:[[0,'laughW'],[4,'laughH'],[10,'laughH'],[18,'guard']] },
         a2: { s:5, a:3, r:8, d:30, hs:12, bs:9, stop:6, kb:.5, low:1, hb:[.1,.74,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[4,'lowJabH'],[9,'lowJabH'],[16,'crouch']] },
-        b5: { s:9, a:4, r:18, d:90, hs:20, bs:14, stop:12, kb:1.1, hb:[.1,1.1,.8,1.75], cancel:1, sfx:'md', name:'👏', bigHand:2.8,
+        b5: { s:9, a:4, r:18, d:96, hs:20, bs:14, stop:12, kb:1.1, hb:[.1,1.1,.45,1.75], cancel:1, sfx:'md', name:'👏', bigHand:2.8,
               k:[[0,'clpW'],[8,'clpH'],[14,'clpH'],[31,'guard']] },
         b2: { s:9, a:4, r:20, d:75, hs:18, bs:12, stop:9, kb:.8, low:1, kd:1, hb:[.1,1.0,0,.3], sfx:'md', crouch:1, tablet:1,
               k:[[0,'sweepW'],[8,'sweepH'],[13,'sweepH'],[33,'crouch']] },
@@ -80,12 +81,12 @@ window.FIGHT_DATA = {
         jb: { s:7, a:6, r:6, d:80, hs:18, bs:12, stop:9, kb:.8, over:1, air:1, hb:[.05,.78,.25,1.1], sfx:'md', tablet:1,
               k:[[0,'airTW'],[6,'airTH'],[19,'airTH']] },
         /* 必殺：背丈くらいのたらこおにぎりを転がす */
-        spA:{ s:14, a:1, r:24, d:100, hs:22, bs:14, stop:11, kb:1.0, boke:1, kd:1, name:'たらこおにぎり', sfx:'hv',
-              proj:{ kind:'onigiri', v:3.3, r:.44, life:260 },
-              k:[[0,'onigW'],[13,'onigH'],[22,'onigH'],[39,'guard']] },
+        spA:{ s:14, a:1, r:20, d:110, hs:22, bs:14, stop:11, kb:1.0, boke:1, kd:1, name:'たらこおにぎり', sfx:'hv',
+              proj:{ kind:'onigiri', v:3.8, r:.44, life:260 },
+              k:[[0,'onigW'],[13,'onigH'],[22,'onigH'],[35,'guard']] },
         /* ↑必殺：ウインクから極太ビーム。当たると星になって空へ */
-        spB:{ cost:1, s:20, a:14, r:26, d:180, hs:30, bs:16, stop:16, kb:2, boke:1, gag:'star', beam:1, hb:[.3,12,1.12,1.62], name:'キラーン✨', sfx:'hv',
-              k:[[0,'beamW'],[19,'beamH'],[34,'beamH'],[60,'guard']] },
+        spB:{ cost:1, s:18, a:14, r:26, d:180, hs:30, bs:16, stop:16, kb:2, boke:1, gag:'star', beam:1, hb:[.3,12,1.12,1.62], name:'キラーン✨', sfx:'hv',
+              k:[[0,'beamW'],[17,'beamH'],[32,'beamH'],[58,'guard']] },
         /* →必殺：社長命令。くんちがタックルで乱入、相手はホワイトボードに人型の穴 */
         spC:{ cost:2, s:26, a:1, r:24, boke:1, summon:'kunchi', name:'社長命令です',
               k:[[0,'orderW'],[10,'orderH'],[36,'orderH'],[51,'guard']] },
@@ -94,7 +95,7 @@ window.FIGHT_DATA = {
               k:[[0,'giftW'],[11,'giftH'],[20,'giftH'],[33,'guard']] }
       },
       kunchi: { model:'kunchi', d:240, hs:24, bs:22, stop:16, kb:2.2, boke:1, gag:'wall', pop:'社長〜!?', sfx:'hv', speed:11, line:'イェイ🤟イェイ🤘' },
-      gift:   { d:130, hs:24, bs:0, stop:14, kb:1.5, boke:1, unblock:1, gag:'afro', sfx:'hv', life:480, arm:40, free:20 }   // arm：置いてから反応するまで free：相手が動けるようになってから反応するまで
+      gift:   { d:150, hs:24, bs:0, stop:14, kb:1.5, boke:1, unblock:1, gag:'afro', sfx:'hv', life:480, arm:30, free:20 }   // arm：置いてから反応するまで free：相手が動けるようになってから反応するまで
     },
 
     /* たなかっぱ：取引先。淡々と理不尽。大鎌は紙製で、殴るたびに伸びて、5回で折れる */
@@ -125,7 +126,7 @@ window.FIGHT_DATA = {
         spB:{ s:9, a:6, r:30, d:110, hs:30, bs:16, stop:14, kb:.5, boke:1, inv:[1,8], gag:'skewer', qmark:1, hb:[.05,1.6,.3,3.0], sfx:'hv',
               k:[[0,'qW'],[8,'qH'],[30,'qH'],[45,'sIdle']] },
         /* →必殺：あーーーー‼️ 急に熱くなって連打。終わると「失礼しました」 */
-        spC:{ s:20, a:24, r:34, d:36, hs:14, bs:8, stop:5, kb:.2, boke:1, armor:1, blade:1, go:[18,44,6.8], hits:[4,6], kdLast:1, hb:[.05,1.0,.4,1.6], name:'あーーーー‼️‼️‼️', sfx:'blade',
+        spC:{ s:20, a:24, r:34, d:36, hs:14, bs:8, stop:5, kb:.2, boke:1, blade:1, go:[18,44,6.8], hits:[4,6], kdLast:1, hb:[.05,1.0,.4,1.6], name:'あーーーー‼️‼️‼️', sfx:'blade',
               k:[[0,'rushW'],[18,'rushH'],[22,'rushH2'],[26,'rushH'],[30,'rushH2'],[34,'rushH'],[38,'rushH2'],[44,'rushF'],[78,'sIdle']] },
         /* ↓必殺：おもろい。何もしないのに相手が吹っ飛ぶ（ガード不能。ツッコミだけが効く） */
         spD:{ cost:2, s:34, a:1, r:30, d:220, hs:20, bs:0, stop:16, kb:2, boke:1, unblock:1, gag:'fly', omoroi:1, sfx:'hv',
@@ -137,8 +138,8 @@ window.FIGHT_DATA = {
     /* くんち：社長。重くて遅くて固い。「給料カット」と「時間停止」で一発逆転。寝ると回復、1回だけ復活 */
     kunchi: {
       name:'くんち', role:'社長', one:'重くて固い。給料カットで体力バーを切り、キタコレで時間を止める', col:'#8e9cc4', ai:'rush',
-      walkF:1.55, walkB:1.3, jumpV:6.2, jumpVx:2.0, hpMul:1.25, H:1.80, tool:{ kind:'chair' },
-      revive:{ under:200, heal:120, line:'滑っても成立するキャラが我々です' },
+      walkF:1.55, walkB:1.3, jumpV:6.2, jumpVx:2.0, hpMul:1.1, H:1.80, tool:{ kind:'chair' },
+      revive:{ under:200, heal:60, line:'滑っても成立するキャラが我々です' },
       tsukLine:['それなぁ','まあいっか〜'], winLine:['キタコレ‼️','イェイ🤟イェイ🤘','極上、最高でしょ？','おやすぅー'],
       moves: {
         a5: { s:5, a:3, r:9, d:40, hs:13, bs:10, stop:7, kb:.5, hb:[.1,.85,1.3,1.75], cancel:1, sfx:'lt', glint:1, name:'きらん',
@@ -162,7 +163,7 @@ window.FIGHT_DATA = {
         spB:{ cost:2, s:26, a:1, r:14, boke:1, timestop:150, name:'キタコレ‼️',
               k:[[0,'kitaW'],[25,'kitaH'],[36,'kitaH'],[41,'guard']] },
         /* →必殺：給料カット。巨大なハサミで、相手の体力バーそのものを切る（今の体力の 1/4） */
-        spC:{ cost:1, s:24, a:1, r:24, boke:1, cut:.25, name:'給料カット',
+        spC:{ cost:1, s:24, a:1, r:24, boke:1, cut:.18, name:'給料カット',
               k:[[0,'orderW'],[16,'orderH'],[40,'orderH'],[50,'guard']] },
         /* ↓必殺：おやすぅー。寝る。寝ている間は回復、殴られると寝返りで反撃 */
         spD:{ s:10, a:120, r:20, boke:1, sleep:1, heal:1, healEvery:2, name:'おやすぅー',
@@ -183,7 +184,7 @@ window.FIGHT_DATA = {
               k:[[0,'decoW'],[2,'decoH'],[6,'decoH'],[12,'guard']] },
         a2: { s:4, a:3, r:8, d:28, hs:12, bs:9, stop:6, kb:.4, low:1, hb:[.1,.74,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[3,'lowJabH'],[8,'lowJabH'],[15,'crouch']] },
-        b5: { s:10, a:5, r:18, d:100, hs:20, bs:14, stop:12, kb:1.6, hb:[0,1.15,.95,1.6], cancel:1, sfx:'hv', name:'ラリアット',
+        b5: { s:10, a:5, r:18, d:100, hs:20, bs:14, stop:12, kb:1.6, hb:[0,1.15,.45,1.6], cancel:1, sfx:'hv', name:'ラリアット',
               k:[[0,'lariW'],[9,'lariH'],[15,'lariH'],[33,'guard']] },
         b2: { s:11, a:3, r:24, d:60, hs:52, bs:12, stop:22, kb:.2, hb:[.1,.85,.5,.95], kinteki:1, sfx:'md',
               k:[[0,'kinW'],[10,'kinH'],[16,'kinH'],[37,'guard']] },
@@ -194,6 +195,9 @@ window.FIGHT_DATA = {
         /* 必殺：豪快投げ。つかんでビルの向こうまで（ガード不能） */
         spA:{ s:6, a:3, r:34, d:110, hs:20, bs:0, stop:16, kb:0, boke:1, unblock:1, grab:1, hb:[.1,.9,.2,1.6], gag:'star', name:'どっせい！', sfx:'hv',
               k:[[0,'throwW'],[5,'throwH'],[12,'throwF'],[43,'guard']] },
+        /* ダッシュ中の必殺：どっせい！（遠くまで届く。空振りの隙は長い） */
+        spAd:{ s:6, a:3, r:46, d:110, hs:20, bs:0, stop:16, kb:0, boke:1, unblock:1, grab:1, hb:[.1,1.3,.2,1.6], gag:'star', name:'どっせい！', sfx:'hv',
+              k:[[0,'throwW'],[5,'throwH'],[12,'throwF'],[55,'guard']] },
         /* ↑必殺：なーと申します。美女です。名乗っている間に近づいた相手を、自動で投げる */
         spB:{ s:8, a:60, r:16, boke:1, catchStance:1, name:'なーと申します。美女です。',
               k:[[0,'bijoW'],[8,'bijoH'],[68,'bijoH'],[84,'guard']] },
@@ -273,9 +277,9 @@ window.FIGHT_DATA = {
         spB:{ cost:2, s:26, a:1, r:12, boke:1, autoTsuk:240, name:'オートツッコミ',
               k:[[0,'tsW'],[25,'tsH'],[34,'tsH'],[39,'guard']] },
         /* →必殺：コントローラーを投げる。ブーメランのように戻ってくる */
-        spC:{ s:10, a:1, r:24, d:60, hs:16, bs:10, stop:9, kb:.6, sfx:'md', name:'コントローラー投げ', out:{ hs:22, pullTo:.75, repro:90 }, ret:{ hs:26, pullTo:.75, repro:150 },   // out：行きに当たっても巻き取る（再現待ちは短い 90F）   // ret：戻りに当たったとき【巻き取り先】ひへいの前 0.75m【のけぞり】26【再現待ち】150F
+        spC:{ s:10, a:1, r:30, d:50, hs:16, bs:10, stop:9, kb:.6, sfx:'md', name:'コントローラー投げ', out:{ hs:22, pullTo:.75, repro:0 }, ret:{ hs:26, pullTo:.75, repro:60 },   // out：行きに当たっても巻き取る（再現待ちは短い 90F）   // ret：戻りに当たったとき【巻き取り先】ひへいの前 0.75m【のけぞり】26【再現待ち】150F
               proj:{ kind:'boomerang', v:9.5, r:.3, y:1.25, life:90 },
-              k:[[0,'ctrlW'],[9,'orderH'],[20,'orderH'],[34,'guard']] },
+              k:[[0,'ctrlW'],[9,'orderH'],[20,'orderH'],[40,'guard']] },
         /* ↓必殺：ノリツッコミ。殴られても耐えて「せやな〜」、そのあと倍返しで「なんでやねん！」 */
         spD:{ cost:1, s:18, a:70, r:16, boke:1, nori:1, name:'せやな〜',
               k:[[0,'guard'],[18,'noriW'],[88,'noriW'],[104,'guard']] }
@@ -335,7 +339,7 @@ window.FIGHT_DATA = {
         a2: { s:5, a:3, r:8, d:30, hs:12, bs:9, stop:6, kb:.5, low:1, hb:[.1,.7,0,.36], cancel:1, sfx:'lt', crouch:1,
               k:[[0,'lowJabW'],[4,'lowJabH'],[9,'lowJabH'],[16,'crouch']] },
         /* 強：スマホの角で叩く */
-        b5: { s:9, a:4, r:18, d:90, hs:20, bs:14, stop:12, kb:1.2, hb:[.1,1.0,1.0,1.7], cancel:1, sfx:'md', names:['Bonjour!','Ciao!','Hola!','你好!','Hello!','Danke!'], phone:1,
+        b5: { s:9, a:4, r:18, d:90, hs:20, bs:14, stop:12, kb:1.2, hb:[.1,1.0,.45,1.7], cancel:1, sfx:'md', names:['Bonjour!','Ciao!','Hola!','你好!','Hello!','Danke!'], phone:1,
               k:[[0,'phW'],[8,'phH'],[14,'phH'],[31,'guard']] },
         b2: { s:9, a:4, r:20, d:75, hs:18, bs:12, stop:9, kb:.8, low:1, kd:1, hb:[.1,1.0,0,.3], sfx:'md', crouch:1,
               k:[[0,'lowJabW'],[8,'lowJabH'],[13,'lowJabH'],[33,'crouch']] },
@@ -431,7 +435,7 @@ window.FIGHT_DATA = {
         spB:{ cost:1, s:18, a:1, r:24, boke:1, buff:'heal', heal:150, line:'無理しなくていいよ',
               k:[[0,'bijoW'],[17,'bijoH'],[32,'bijoH'],[42,'guard']] },
         /* →必殺：僕がやっとくから〜 さらっと背後へ回って一撃 */
-        spC:{ s:14, a:4, r:26, d:110, hs:24, bs:16, stop:14, kb:1.8, boke:1, warp:1, gag:'wall', pop:'いつの間に!?', hb:[.0,1.0,.8,1.7], name:'僕がやっとくから〜', sfx:'hv',
+        spC:{ s:14, a:4, r:30, d:100, hs:24, bs:16, stop:14, kb:1.8, boke:1, warp:1, gag:'wall', pop:'いつの間に!?', hb:[.0,1.0,.8,1.7], name:'僕がやっとくから〜', sfx:'hv',
               k:[[0,'decoW'],[12,'yeiW'],[14,'yeiH'],[22,'yeiH'],[44,'guard']] },
         /* ↓必殺：モテ期。5秒間ハートが降る。相手に当たるとダメージ、まほろに当たると回復 */
         spD:{ cost:2, s:30, a:1, r:24, boke:1, hearts:300, heartEvery:6, heartW:4, heartD:20, heartHeal:8, name:'モテ期',   // 6F ごとに1個、相手を中心に幅 4m。1個 20。動かない相手に全部で約200が目安
@@ -446,9 +450,9 @@ window.FIGHT_DATA = {
   /* 技の一覧（ひと休み →「技をみる」）。[技のキー, 技名, ひとこと]。必要なゲージの本数は技の cost から main.js が付ける。キーが無い行は操作のコツ。入力の表示とボケの印は main.js が付ける */
   cmds: {
     kirari:   [[null,'うごき','足が速い。体力は少なめ'],['a5','www','笑いながらはたく'],['b5','👏','巨大な手ではたく'],['spA','たらこおにぎり','巨大おにぎりを転がす'],['spC','社長命令です','くんちがタックルで乱入'],['spB','キラーン✨','極太ビーム。当たると星になる'],['spD','ナイギフ','箱を置く。触るとアフロ（自分も）'],['sp3','だいたい全部出ます','バッグの中身を全部出して山積みにして、爆発']],
-    tanakappa:[[null,'大鎌','リーチが長い。ツッコまれると折れる'],['a5','名刺','名刺を投げる'],['b5','大鎌','当てると引き寄せて、鎌が伸びる。紙なので7回で折れる'],['spA','後ほど送付致します','請求書が落ちてくる。折れた大鎌も新品が届く'],['spC','あーーーー‼️','突進して連打。1発なら耐える'],['spB','⁉️','頭から生えて串刺し。出始めは無敵'],['spD','おもろい','何もしないのに相手が吹っ飛ぶ。ガードできない'],['sp3','御請求・複利','請求書が倍々に積み上がって、倒れてくる']],
-    kunchi:   [[null,'体力','打たれ強い。動きは遅い'],['a5','きらん','軽くはたく'],['b5','社長椅子','椅子をぶん回す。上に強い'],['spA','すぎ家いこ','巨大な牛丼が転がる'],['spC','給料カット','相手の今の体力を 1/4 切る'],['spB','キタコレ‼️','時間が止まる。自分だけ動ける'],['spD','おやすぅー','寝て回復。殴られると寝返りで反撃'],['sp3','社長決裁','時間を止めて、相手の体力バーをハサミで切る']],
-    naa:      [[null,'ダッシュ','前を2回すばやく押す'],['a5','デコピン','とても速い'],['b5','ラリアット','大きく振る'],['spA','どっせい！','つかんで投げる。ガードできない'],['spC','WWWWWWWW','笑いながら体当たり。1発なら耐える'],['spB','なーと申します。美女です。','名乗っている間に近づいた相手を投げる'],['spD','当方加工までがお化粧なので','巨大化する'],['sp3','加工800%','800% まで加工して巨大化。つまんで月まで投げる']],
+    tanakappa:[[null,'大鎌','リーチが長い。ツッコまれると折れる'],['a5','名刺','名刺を投げる'],['b5','大鎌','当てると引き寄せて、鎌が伸びる。紙なので7回で折れる'],['spA','後ほど送付致します','請求書が落ちてくる。折れた大鎌も新品が届く'],['spC','あーーーー‼️','突進して連打。殴られると止まる'],['spB','⁉️','頭から生えて串刺し。出始めは無敵'],['spD','おもろい','何もしないのに相手が吹っ飛ぶ。ガードできない'],['sp3','御請求・複利','請求書が倍々に積み上がって、倒れてくる']],
+    kunchi:   [[null,'体力','打たれ強い。動きは遅い'],['a5','きらん','軽くはたく'],['b5','社長椅子','椅子をぶん回す。上に強い'],['spA','すぎ家いこ','巨大な牛丼が転がる'],['spC','給料カット','相手の今の体力を 2割ちかく切る'],['spB','キタコレ‼️','時間が止まる。自分だけ動ける'],['spD','おやすぅー','寝て回復。殴られると寝返りで反撃'],['sp3','社長決裁','時間を止めて、相手の体力バーをハサミで切る']],
+    naa:      [[null,'ダッシュ','前を2回すばやく押す。飛び道具をすり抜ける。ダッシュ中に必殺で、遠くまで届く投げ'],['a5','デコピン','とても速い'],['b5','ラリアット','大きく振る'],['spA','どっせい！','つかんで投げる。ガードできない'],['spC','WWWWWWWW','笑いながら体当たり。殴られても止まらない'],['spB','なーと申します。美女です。','名乗っている間に近づいた相手を投げる'],['spD','当方加工までがお化粧なので','巨大化する'],['sp3','加工800%','800% まで加工して巨大化。つまんで月まで投げる']],
     marokichi:[[null,'ステッキ','リーチが長い。体力は少し多め'],['a5','失礼','ステッキで突く。細くて長い'],['b5','紳士のたしなみ','ステッキを大きく振る'],['spA','寒いダジャレ','文字がゆっくり飛ぶ。当たると凍る'],['spC','幕末の志士、参る','黒船が突っこんでくる'],['spB','下ネタ（ピー）','相手の姿にモザイクがかかる'],['spD','監査','当たると、相手が最後に使った必殺技を差し押さえ'],['sp3','特別監査','凍らせて差押の札を貼り、黒船で粉砕']],
     hihei:    [[null,'ツッコミ','受付がほかの人より長い'],['a5','コラ‼️','いちばん速い。連打でつながる'],['b5','なんでやねん','半歩踏み込んでコントローラーで叩く。遠くまで届く。再現待ちの相手はガードできない'],['spA','フルオートあかんよー！','突進して連打'],['spC','コントローラー投げ','当たると目の前まで巻き取って「再現お願いします」（戻りで当てると長い）。その間、相手の技は全部ボケ。ツッコむと「デバック完了です」'],['spB','オートツッコミ','4秒間、相手のボケに勝手にツッコむ'],['spD','せやな〜','殴られても耐えて、倍返し'],['sp3','再現100回','同じ瞬間を 100 回くり返してから一閃']],
     pekochi:  [[null,'ジャンプ','ふわふわ浮く'],['a5','あ、あの…','そっとつつく'],['b5','はたく','羽ではたく。上に広い'],['spA','🍣','おすしを3連投'],['spC','回転寿司','床が流れて、2人とも流される。流れてくる皿が相手に当たる'],['spB','(°д° )!!','飛び道具を跳ね返す。殴られたら反撃'],['spD','(*´艸`)','照れて3秒透明になる。透明からの一撃は1.5倍'],['sp3','特上一周','相手を皿に乗せてレーンを一周、最後に巨大🍣']],
@@ -459,13 +463,13 @@ window.FIGHT_DATA = {
 
   /* CPU（ふつう）。反応の遅れは人間らしさ。強い CPU は守りより攻め */
   cpu: { react:12, reactVar:18, miss:.06, bokeDare:1, tsukChance:.3, guardChance:.6, antiAir:.45, jumpIn:.006, approach:.8,
-         punish:.85, combo:.85, projGuard:.85, sp3Punish:.85, sp3Raw:.006, sp2Punish:.5, sp1Mix:.45, sp1Save:.2, glowFull:.3 }   // reactVar：反応の遅れのばらつき（12〜30F）miss：押し損じ bokeDare：大技を出す度胸（大きいほど返されても出す）
+         punish:.85, combo:.85, projGuard:.85, sp3Punish:.85, sp3Raw:.006, sp2Punish:.5, sp1Mix:.45, sp1Save:.2, glowFull:.3, readGlow:.03 }   // reactVar：反応の遅れのばらつき（12〜30F）miss：押し損じ bokeDare：大技を出す度胸（大きいほど返されても出す）
 };
 /* CPU の強さ（ひとりで遊ぶ）。つよい＝上の cpu そのまま。react は反応の遅れ、miss は押し損じ、aggr は手数、escape はハメ抜けの頻度 */
 (function(D){ var c = D.cpu;
   D.cpuLv = {
-    easy:   Object.assign({}, c, { react:24, reactVar:22, miss:.22, tsukChance:.08, guardChance:.25, antiAir:.12, aggr:.5,  escape:.35, punish:.35, combo:.35, projGuard:.4, sp3Punish:.25, sp3Raw:.002, sp2Punish:.15, sp1Mix:.25, glowFull:.08 }),
-    normal: Object.assign({}, c, { react:17, reactVar:20, miss:.12, tsukChance:.18, guardChance:.42, antiAir:.28, aggr:.75, escape:.7,  punish:.6, combo:.6, projGuard:.65, sp3Punish:.55, sp3Raw:.004, sp2Punish:.35, sp1Mix:.35, glowFull:.18 }),
+    easy:   Object.assign({}, c, { react:24, reactVar:22, miss:.22, tsukChance:.08, guardChance:.25, antiAir:.12, aggr:.5,  escape:.35, punish:.35, combo:.35, projGuard:.4, sp3Punish:.25, sp3Raw:.002, sp2Punish:.15, sp1Mix:.25, glowFull:.08, readGlow:.002 }),
+    normal: Object.assign({}, c, { react:17, reactVar:20, miss:.12, tsukChance:.18, guardChance:.42, antiAir:.28, aggr:.75, escape:.7,  punish:.6, combo:.6, projGuard:.65, sp3Punish:.55, sp3Raw:.004, sp2Punish:.35, sp1Mix:.35, glowFull:.18, readGlow:.012 }),
     hard:   c
   };
   D.cpuLvName = { easy:'よわい', normal:'ふつう', hard:'つよい' };

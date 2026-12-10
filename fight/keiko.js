@@ -39,7 +39,7 @@
     { id:'out', ch:'ハメから逃げる', name:'ハメ抜け', need:2, dummy:'erachi',
       what:'ハメられて動けない最中でも、ツッコミを押せば抜けられる。ハリセンを1枚使う（1ラウンド3枚）。', when:'ハメが長引きそうなとき。いつ押しても抜けられる。', how:'わざと食らって、動けない間に ' + B.t, goal:'2回抜ける' },
     { id:'back', name:'ハメ返し', need:3, dummy:'erachi',
-      what:'ハメ抜けを、ハリセンが光っている瞬間に押すと「ハメ返し」になる。受けたダメージの2倍を返し、相手を長くずっこけさせる。', when:'ハメられたら、あわてず「せーの → 今！」の合図を待つ。', how:'食らったら「せーの → 今！」で ' + B.t, goal:'3回ハメ返す' },
+      what:'ハメ抜けを、ハリセンが光っている瞬間に押すと「ハメ返し」になる。受けたダメージの2倍（最大400）を返し、相手を長くずっこけさせる。', when:'ハメられたら、あわてず「せーの → 今！」の合図を待つ。', how:'食らったら「せーの → 今！」で ' + B.t, goal:'3回ハメ返す' },
     { id:'sp3', ch:'決め技', name:'3本技', need:1, dummy:'open', gauge:'full',
       what:'ハンコが3つ揃うと出せる、演出つきの決め技。400 ダメージ。出るのが遅いので、相手の隙に当てる。', when:'相手がずっこけているとき。外すとハンコが全部なくなる。', how:'相手がずっこけたら ' + B.s3, goal:'1回当てる' },
     { id:'chain', name:'逆転（ハメ返し → 3本技）', need:1, dummy:'erachi', gauge:'full',
@@ -78,8 +78,8 @@
     '#keiko .left{font-weight:900;font-size:16px;color:var(--gold);white-space:nowrap}' +
     '#keiko button{font:900 14px/1.2 var(--body);padding:3px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}' +
     '#keiko.ok{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)} #keiko.demo{border-color:#6fd3ff;box-shadow:0 0 0 3px #6fd3ff}' +
-    '@media (max-height:520px){#keiko{bottom:4px;left:44%;max-width:50vw;font-size:12px;padding:4px 7px;gap:5px}#keiko .left{font-size:13px}#keiko button{font-size:12px;padding:2px 7px}' +
-    '#kkPanel .box{padding:8px 12px;font-size:13px}#kkPanel h3{font-size:17px;margin-bottom:2px}#kkPanel .qs{grid-template-columns:1fr 1fr 1fr;gap:4px}#kkPanel button{font-size:12px;padding:3px 7px;border-width:2px}#kkPanel .ch{font-size:11px;margin:4px 0 2px}#kkPanel .acts{margin-top:6px}#kkPanel .kkh{display:none}#kkPanel .row{padding:3px 0}}';
+    '@media (max-height:520px){#keiko{bottom:4px;left:44%;max-width:50vw;font-size:13px;padding:4px 7px;gap:5px}#keiko .left{font-size:13px}#keiko button{font-size:13px;padding:2px 7px}' +
+    '#kkPanel .box{padding:8px 12px;font-size:13px}#kkPanel h3{font-size:17px;margin-bottom:2px}#kkPanel .qs{grid-template-columns:1fr 1fr 1fr;gap:4px}#kkPanel button{font-size:13px;padding:3px 7px;border-width:2px}#kkPanel .ch{font-size:13px;margin:4px 0 2px}#kkPanel .acts{margin-top:6px}#kkPanel .kkh{display:none}#kkPanel .row{padding:3px 0}}';
   document.head.appendChild(css);
   var bar = document.createElement('div'); bar.id = 'keiko';
   bar.innerHTML = '<span class="no"></span><span class="how"></span><span class="left"></span><button data-k="list">一覧</button><button data-k="quit">やめる</button>';
@@ -210,7 +210,7 @@
   function tick(F0, F1){
     var s = S(), f = FT(), G = f.G, A = f.K, D = f.D, CM = D.common, max = (CM.gauge && CM.gauge.max) || 300;
     if (!s) return;
-    if (!s.view){ s.n = s.n || 0; openList(s); return; }             // 最初：一覧を出して止める
+    if (!s.view){ s.n = s.n || 0; if (s.card){ s.card = 0; s.cs = 1; openCard(s); } else openList(s); return; }   // card：結果の画面から来たときは、そのクエストの説明を開く             // 最初：一覧を出して止める
     if (s.view !== 'play' && s.view !== 'demo') return;
     if (G.phase === 'ko' && G.phaseF > 40){ A.startRound(); G.phase = 'fight'; A.big(''); return; }   // 念のため：倒れてもすぐ仕切り直す
     if (G.phase !== 'fight') return;
