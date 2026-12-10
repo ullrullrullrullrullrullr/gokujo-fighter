@@ -921,7 +921,7 @@ function projTick(){
   for (var i = projs.length-1; i >= 0; i--){
     var p = projs[i]; if (G.ts && G.ts.o !== p.owner) continue;
     if (p.vy != null){ p.y += p.vy*DT; p.vy -= (p.g2 || 12)*DT; if (p.y < .15){ killProj(i); continue; } }
-    if (p.kind === 'boomerang'){ p.vx -= p.dir0*p.acc*DT; var bo = p.owner; if (Math.sign(p.vx) !== p.dir0 && Math.abs(p.x - bo.x) < .45){ killProj(i); continue; } if (Math.sign(p.vx) !== p.lastDir){ p.lastDir = Math.sign(p.vx); p.hitDir = 0; } p.g.rotation.z += .5; if (Math.abs(p.x) > CM.stageHalf + 3){ killProj(i); continue; } }
+    if (p.kind === 'boomerang'){ p.vx -= p.dir0*p.acc*DT; var bo = p.owner; if (Math.sign(p.vx) !== p.dir0 && Math.abs(p.x - bo.x) < .45){ killProj(i); continue; } if (Math.sign(p.vx) !== p.lastDir){ p.lastDir = Math.sign(p.vx); p.hitDir = 0; } p.g.rotation.z += .5; if (Math.abs(p.x) > CM.stageHalf + 4.5){ killProj(i); continue; } }
     // せきのナイトが飛び道具を止める
     var gd = ents.find(function(e){ return e.guardOf && e.guardOf !== p.owner && !e.charge && Math.abs(e.vis.x - p.x) < .45; }); if (gd){ spark(p.x, p.y, 'block', 1.2); popAt(gd.vis, 'お守りします', 'mid', 1.1, 40); hitSnd('block'); killProj(i); continue; }
     p.x += p.vx*DT; p.life--; p.g.position.set(p.x, p.y, .15);
@@ -941,7 +941,7 @@ function projTick(){
       if (p.kind === 'boomerang'){ p.hitDir = 1; continue; }
       if (p.owner === was){ killProj(i); continue; }
     }
-    if (p.life <= 0 || Math.abs(p.x) > CM.stageHalf + 1.5){ killProj(i); continue; }
+    if (p.life <= 0 || (p.kind !== 'boomerang' && Math.abs(p.x) > CM.stageHalf + 1.5)){ killProj(i); continue; }   // コントローラーは画面の外まで飛んでから戻る
   }
   // 飛び道具どうし
   if (projs.length > 1){ for (var a = 0; a < projs.length; a++) for (var b = a+1; b < projs.length; b++){ var P1 = projs[a], P2 = projs[b]; if (P1.owner !== P2.owner && Math.abs(P1.x-P2.x) < P1.r+P2.r){ spark((P1.x+P2.x)/2, P1.y, 'hit', 1); hitSnd('star'); P1.life = P2.life = 0; } } }
@@ -1102,10 +1102,11 @@ function spawnGift(F){
     if (e.t > GM.life){ smoke(e.x, .2, 5); popAt({ x:e.x, y:0, H:.6 }, '（中身はたらこ）', 'line', 1, 70); return false; }
     var box = [e.x-.28, e.x+.28, 0, .45];
     for (var k = 0; k < fighters.length; k++){ var X = fighters[k];
-      if (X === F && e.t < GM.arm) continue;
+      if (e.t < GM.arm) continue;   // 置いてすぐは誰にも反応しない（相手の足もとに置いて即爆発＝ガード不能の投げ、になるのを防ぐ）
       if (tsukActive(X) && Math.abs(X.x - e.x) < .9){ sfx('harisen'); popAt(X, '打ち返し！', 'big', 1.6); return blow(X.oppo); }
       var hb = hitBox(X); if (hb && overlap(hb, [e.x-.3, e.x+.3, 0, .6])){ var near = Math.abs(fighters[0].x - e.x) < Math.abs(fighters[1].x - e.x) ? fighters[0] : fighters[1]; return blow(near); }
-      var hu = hurtBoxes(X); for (var i = 0; i < hu.length; i++) if (overlap(box, hu[i])){ if (X === F) popAt(X, '自分で！？', 'big', 1.6); return blow(X); }
+      var hu = hurtBoxes(X); var fk = 'fr' + X.side; e[fk] = actionable(X) || X.st === 'air' || X.st === 'atk' || X.st === 'dash' ? (e[fk] || 0) + 1 : 0; if (X !== F && e[fk] < (GM.free || 0)) continue;   // 食らっている・倒れている・起きた直後の相手には反応しない（起き上がりに重ねて抜けられない、を防ぐ）
+      for (var i = 0; i < hu.length; i++) if (overlap(box, hu[i])){ if (X === F) popAt(X, '自分で！？', 'big', 1.6); return blow(X); }
     }
   };
   ents.push(e); sfx('confirm');
@@ -1284,7 +1285,7 @@ function conveyorOn(F, mv){
   ents.push({ t:0, g:g, tick:function(e){ plates.forEach(function(pl){ pl.position.x += G.conv ? G.conv.v*DT : 0; if (pl.position.x > 10) pl.position.x -= 20.8; if (pl.position.x < -10) pl.position.x += 20.8; pl.children[1].quaternion.copy(cam.quaternion); }); if (!G.conv) return false; } });
 }
 function gacha(F){
-  var pool = [['kirari','spA'],['kunchi','spA'],['pekochi','spA'],['tanakappa','a5'],['shiwasu','spA'],['marokichi','spA'],['mahoro','spA']], c = pick(pool), mv = D.chars[c[0]].moves[c[1]];
+  var pool = [['kirari','spA'],['kunchi','spA'],['pekochi','spA'],['tanakappa','a5'],['shiwasu','spA'],['marokichi','spA'],['mahoro','spA'],['hihei','spC']], c = pick(pool), mv = D.chars[c[0]].moves[c[1]]; if (c[0] === 'hihei') mv = Object.assign({}, mv, { out:null, ret:null });   // ひへいのコントローラー：行って戻る。巻き取りと再現待ちは付かない
   popAt(F, 'ガチャ：' + D.chars[c[0]].name, 'mid', 1.45, 50); sfx('cursor');
   if (mv && mv.proj) spawnProj(F, mv);
 }

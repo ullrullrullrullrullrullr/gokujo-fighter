@@ -94,7 +94,7 @@ window.FIGHT_DATA = {
               k:[[0,'giftW'],[11,'giftH'],[20,'giftH'],[33,'guard']] }
       },
       kunchi: { model:'kunchi', d:240, hs:24, bs:22, stop:16, kb:2.2, boke:1, gag:'wall', pop:'社長〜!?', sfx:'hv', speed:11, line:'イェイ🤟イェイ🤘' },
-      gift:   { d:130, hs:24, bs:0, stop:14, kb:1.5, boke:1, unblock:1, gag:'afro', sfx:'hv', life:480, arm:40 }
+      gift:   { d:130, hs:24, bs:0, stop:14, kb:1.5, boke:1, unblock:1, gag:'afro', sfx:'hv', life:480, arm:40, free:20 }   // arm：置いてから反応するまで free：相手が動けるようになってから反応するまで
     },
 
     /* たなかっぱ：取引先。淡々と理不尽。大鎌は紙製で、殴るたびに伸びて、5回で折れる */
