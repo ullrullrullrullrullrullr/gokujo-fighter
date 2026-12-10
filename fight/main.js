@@ -320,6 +320,7 @@ function invuln(F){
   if (F.st === 'gag' && F.gag && F.gag.k !== 'star' && F.gag.k !== 'leave') return false;   // ギャグ中も殴れる（ハメをつなげる）。画面の外へ行っている間だけは無理
   if (F.st === 'down' || F.st === 'getup' || F.st === 'ko' || F.st === 'win' || F.st === 'gag') return true;
   if (F.st === 'atk' && F.mv.inv && F.mf >= F.mv.inv[0] && F.mf <= F.mv.inv[1]) return true;
+  if (F.st === 'fall' && F.jug > CM.juggleMax) return true;   // 空中で拾い直せるのは juggleMax 回（技の数）まで。そのあとは着地するまで当たらない（画面端で落ちてくる相手を拾い続ける永パを防ぐ）
   return false;
 }
 function hurtBoxes(F){
@@ -376,7 +377,7 @@ function startMatch(){
   fighters[0].oppo = fighters[1]; fighters[1].oppo = fighters[0];
   G.aiMask = (fighters[0].ai ? 1 : 0) | (fighters[1].ai ? 2 : 0);   // CPU の側（演出を飛ばすとき、CPU は人に合わせる）
   $('nm0').textContent = fighters[0].def.name; $('nm1').textContent = fighters[1].def.name;
-  G.round = 1; fighters.forEach(function(F){ F.wins = 0; }); G.dlog = []; G.dc = null;
+  G.round = 1; fighters.forEach(function(F){ F.wins = 0; F.gauge = GA.start || 0; });   // 試合の開始時、全員ゲージを start（1本）持っている G.dlog = []; G.dc = null;
   G.cine = null; cineBuild(G.pick[0]); cineBuild(G.pick[1]);
   prewarm();
   startRound();
@@ -389,7 +390,8 @@ function startRound(){
     if (F.afro){ F.afro.parent && F.afro.parent.remove(F.afro); F.afro = null; }
     F.healed = 0; F.harisenN = HAME.per; F.hameT = 0; F.hameDmg = 0; F.hameN = 0;
     F.revived = 0; F.bigT = 0; F.bigVis = 1; F.drunkT = 0; F.smallT = 0; F.clearT = 0; F.autoT = 0; F.reproT = 0; F.noriDmg = 0; F.sealed = {}; F.lastSp = null; $('nm' + i).textContent = F.def.name;
-    F.paper = F.def.paper || 0; F.scyN = 0; F.scyBroken = false; if (F.scyHold) F.scyHold.visible = true;
+    if (G.round === 1 || G.keiko){ F.paper = F.def.paper || 0; F.scyN = 0; F.scyBroken = !!(F.def.scytheLate && !G.keiko); }   // 大鎌：試合の最初は持っていない（scytheLate）。「後ほど送付致します」で届く。折れた・届いたの状態はラウンドをまたいで持ち越す（けいこでは最初から持つ）
+    if (F.scyHold) F.scyHold.visible = !F.scyBroken;
     F.x = i ? 1.35 : -1.35; F.y = 0; F.vx = F.vy = 0; F.dir = i ? -1 : 1; F.hp = CM.hp; F.hpPrev = CM.hp; F.st = 'idle'; F.sf = 0; F.mv = null; F.stun = 0; F.combo = 0; F.comboT = 0; F.jug = 0; F.faceCam = 0; F.trail = CM.hp; F.trailT = 0;
     F.inp.at = {}; F.inp.hist = [];
   });
@@ -418,6 +420,7 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
   // 進行
   G.phaseF++;
   if (G.phase === 'intro'){
+    if (G.phaseF === 46 && G.round === 1) fighters.forEach(function(F){ if (F.def.scytheLate && F.scyBroken) popAt(F, '大鎌は発注中（必殺で届く）', 'mid', 1.7, 130); });
     if (G.phaseF === 46){ big('ファイト！'); sfx('whistle_fall', {}); hitSnd('hv'); }
     if (G.phaseF >= 64){ G.phase = 'fight'; }
   }
@@ -463,7 +466,7 @@ function step(ext){   // ext：通信対戦のとき、外から渡す 2 人ぶ�
 /* ---- ハメ抜けツッコミ ----
    食らい中・ギャグ中・ダウン前の吹っ飛び中でも、ハリセンが残っていれば Space で必ず抜けられる（タイミングは問わない）。
    ハリセンのアイコンが光っている間に押すと「ハメ返し」：ハメ中に受けたダメージの2倍を返す */
-var HAME = { per:3, cycle:64, glow:28, pre:18, min:60, max:400, free:12 };   // 【ハメ返しの上限】400【1つのハメの区切り】食らっていない状態が 12F 続いたら別のハメ   // 光るのは 36F 目から 28F 間（約0.47秒）。その 18F 前に「せーの」で合図
+var HAME = { per:3, cycle:64, glow:28, pre:18, min:60, max:400, mul:2, free:12 };   // 【ハメ返しの倍率】mul   // 【ハメ返しの上限】400【1つのハメの区切り】食らっていない状態が 12F 続いたら別のハメ   // 光るのは 36F 目から 28F 間（約0.47秒）。その 18F 前に「せーの」で合図
 function hamed(F){ return F.st === 'hit' || F.st === 'gag' || F.st === 'zukko' || F.st === 'fall' || F.st === 'parried' || (F.st === 'atk' && G.ts && G.ts.o !== F); }
 function hameGlow(F){ return (F.hameT % HAME.cycle) >= HAME.cycle - HAME.glow; }
 function tryEscape(F){
@@ -479,7 +482,7 @@ function tryEscape(F){
   F.harisenN--; updHarisen(); if (isMe(F) && hintN('out') < 99) hintAdd('out', 99);
   if (G.ts && G.ts.o === A){ G.ts = null; $('tstop').classList.remove('on'); }
   if (F.gag && F.gag.k === 'leave' || Math.abs(F.x) > CM.stageHalf) F.x = Math.sign(F.x)*Math.min(Math.abs(F.x), CM.stageHalf - .3);
-  F.obj.visible = true; F.faceCam = 0; F.obj.rotation.z = 0; F.gag = null; F.boing = 0; F.combo = 0;
+  F.obj.visible = true; F.faceCam = 0; F.obj.rotation.z = 0; F.gag = null; F.boing = 0; F.combo = 0; F.jug = 0;
   setSt(F, 'tsukOK', 12); F.vx = 0; if (F.y > 0) F.vy = Math.min(F.vy, 0);
   // ツッコまれた相手はずっこける
   var close = Math.abs(A.x - F.x) < 3.2;
@@ -487,7 +490,7 @@ function tryEscape(F){
   else if (close && A.st !== 'ko'){ A.st = 'zukko'; A.sf = 0; A.mv = null; A.stun = perfect ? 60 : 34; A.vx = -A.dir*1.2; A.combo = 0; }
   spark(F.x + F.dir*.4, F.y + F.H*.7, 'parry', perfect ? 2.6 : 1.6); sfx('harisen'); hitSnd('parry');
   if (perfect){
-    var back = Math.min(HAME.max, Math.max(HAME.min, Math.round((F.hameDmg || 0)*2)));
+    var back = Math.min(HAME.max, Math.max(HAME.min, Math.round((F.hameDmg || 0)*HAME.mul)));
     dcause(A, 'ハメ返し', 8); A.hp = Math.max(0, A.hp - back); A.trailT = 40;
     gain(F, GA.hameBack); big('ハメ返し！'); line(F, pick(F.def.tsukLine)); popAt(A, '-' + back, 'big', 1.2, 60);
     G.stop = 24; G.slow = 40; lines(1.3); flash(3); shakeCam(.1, 20); ev('hameBack'); A.shake = 24; A.shakeAmp = .10; F.shake = 10; F.shakeAmp = .012;
@@ -765,6 +768,8 @@ function contact(A, B, mv, hb, hu, proj){
     ev('block'); spark(px, py, 'block', mv.d/80); hitSnd('block'); if (mv.sfx === 'blade') sfx('sword_clang');
     return;
   }
+  // 落ちている途中の相手を拾えるのは juggleMax 回まで（連続で当たる技は1回と数える）。超えたら、着地するまで当たらない
+  if (B.st === 'fall' && !mv.sp3){ var jid = proj ? 'p' + (proj.uid || (proj.uid = (G.uidc = (G.uidc || 0) + 1))) : 'm' + A.mvId; if (B.jugId !== jid){ if (B.jug >= CM.juggleMax){ B.jug = CM.juggleMax + 1; popAt(B, 'もう拾えない', 'mid', 1.4, 34); ev('jugMax'); return; } B.jug++; B.jugId = jid; } }
   // 食らい（ギャグの最中に殴られたら、見た目を戻してから次のハメへ）
   if (B.st === 'gag'){ B.obj.visible = true; B.faceCam = 0; B.obj.rotation.z = 0; B.gag = null; if (B.y > .05) B.vy = 0; }
   if (mv.sp3 && !proj){   // 3本技の始動が当たった：「決裁印ドン」の止めのあと演出へ（ダメージは演出の終わりに入る）
@@ -791,7 +796,6 @@ function contact(A, B, mv, hb, hu, proj){
   ev('hit'); if (counter){ ev('counter'); popAt(B, 'カウンター', 'mid', 1.9); }
   var lastHit = mv.hits && A.hitN >= mv.hits[1];
   var kd = mv.kd || (mv.kdLast && lastHit) || mv.launch || !onGround(B) || B.st === 'fall' || B.hp <= 0;
-  if (B.st === 'fall') B.jug++;
   if (mv.www) popAt(B, 'www', 'mid', 1.05, 80);
   if (mv.mosaic) mosaicOn(B, mv.mosaic);
   if (mv.seal) sealIt(B);
@@ -1814,7 +1818,7 @@ function trainTick(F0, F1){
   if (tr.hari) F0.harisenN = HAME.per; if (tr.dummy !== 4 || !hamed(F1)) F1.harisenN = HAME.per;
   if (tr.gauge === 1 && !G.cine && F0.st !== 'atk') F0.gauge = GA.max;
   if (tr.dummy !== 4) F1.gauge = 0;
-  var d = F1.hameDmg || 0; if (d > 0){ tr.cur = { n:F1.combo, d:d }; if (d > (tr.best || 0)) tr.best = d; }   // 相手に入れたダメージ（1つのハメの合計）
+  var d = F1.hameDmg || 0; if (d > 0 && F1.combo > 0){ tr.cur = { n:F1.combo, d:d }; if (d > (tr.best || 0)) tr.best = d; }   // 相手に入れたダメージ（1つのハメの合計）
   if (G.frame % 6 === 0){ var el = $('train'); if (el){ var c = tr.cur || { n:0, d:0 }, t = 'トレーニング　ダメージ ' + c.d + '（' + c.n + ' HIT）　最大 ' + (tr.best || 0) + '　' + (IS_TOUCH ? 'Ⅱ で設定' : 'Esc で設定'); if (el.textContent !== t) el.textContent = t; } }
 }
 
@@ -1892,6 +1896,7 @@ function cpuThink(F, O){
   if (F.def.debugMv && actionable(F) && dist > 1.8 && dist < 2.9 && R < .025){ press('c'); out[fwd] = 1; return done(); }   // コントローラー投げ
   if (F.gauge >= GA.max && dist > .9 && dist < 2.2 && R > 1 - CP.sp3Raw){ s3Press(); ai.walk = null; return done(); }   // ごくたまに、いきなり 3本技（返されるリスクを負う）
   if (dist > 2.6 && R > .98 && R <= 1 - CP.sp3Raw && F.gauge < GA.max - 40){ var kf = costOf(2)[0]; if (kf){ press('c'); spKey(kf); ai.walk = null; return done(); } }   // 離れているときに 2本技で場を作る
+  if (F.def.scythe && F.scyBroken && canSp('spA') && dist > 1.5 && actionable(F) && Math.random() < .07){ press('c'); ai.walk = null; return done(); }   // たなかっぱ：大鎌が無ければ、離れたときに「後ほど送付致します」で取り寄せる
   if (F.def.dash){   // なー：ダッシュ（前を2回）で寄って、密着で投げる
     if (ai.dq > 0){ ai.dq--; if (ai.dq === 2 || ai.dq === 0) out[fwd] = 1; ai.walk = null; ai.last = out; return out; }
     if (F.st === 'dash'){ if (dist < 1.3) press('c'); ai.last = out; return out; }
