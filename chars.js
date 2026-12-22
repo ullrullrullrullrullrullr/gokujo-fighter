@@ -112,7 +112,7 @@ var DEFS = {
   mahoro: { name:'まほろ', role:'隠しキャラ', g:true, round:1, gk:{ leg:1.06, sh:.7 }, H:1.84, sh:.116, waist:.080, depth:.56, limb:.9, skin:FAIR, color:'#5a1f33',
     outfit:{ top:'suit', jacket:'#8d8e92', pants:'#2b2c2f', shirt:'#232327', low:'#232327', upScale:1.5, noHem:true, vneck:true, shoes:'#1e1e22' },
     hair:{ style:'swept1', color:'#eceef4' }, face:{ eye:'mh', iris:'#9aa0ae', brow:.6, lash:true, smile:true, kiss:-1 }, stance:'cool', defaultPose:'idle', sparkles:true },
-  pekochi: { name:'ぺこち', role:'社員', g:true, round:1, H:1.54, sh:.092, waist:.066, depth:.58, limb:.8, skin:FAIR, color:'#f3a9c0', f:true, stride:.6, armOut:.2,
+  pekochi: { name:'ぺこち', role:'社員', g:true, round:1, gk:{ head:.87, leg:1.087, sh:.8 }, laughUp:-.3, ol:{ face:[.50, '#9c6a60', 0], tripo:[.70, '#5d5a74'] }, H:1.54, sh:.092, waist:.066, depth:.58, limb:.8, skin:FAIR, color:'#f3a9c0', f:true, stride:.6, armOut:.2,
     outfit:{ top:'cardigan', cardigan:'#f6f5fa', inner:'#f6f5fa', armScale:1.25, bell:1.3, moe:.5, skirt:{ color:'#4b4d5a', len:.5, flare:1.55 }, legs:'#4b4d5a', shoes:'#3e404c' },
     hair:{ style:'hime', color:'#eceaf2', inner:'#a8e6d2', tip:'#a8e6d2', lenH:.44, wavy:true }, face:{ eye:'f', iris:'#e58aa0', brow:.5, hearts:'#f27a9a' }, stance:'timid', defaultPose:'file' },
   kirari: { name:'キラリ', role:'社長秘書', g:true, round:1, H:1.66, sh:.094, waist:.064, depth:.56, limb:.8, color:'#f8a8c0', f:true, stride:.5, armOut:.2,
@@ -764,7 +764,8 @@ var P = {
     touchHead(u, 1, .6,-.4,.7, .1,1,-.05, .5,-1,.4); touchHead(u, -1, -.6,-.4,.7, -.1,1,-.05, -.5,-1,.4);   // 顔をおおう：両手のひらを頬の表面に当てて止める
     u.fx.eyes = .2; u.fx.blush = true; },
   laugh: function(u, t){ var J = u.J, k = Math.abs(Math.sin(t*9)), H = u.H, y = u.TL*.3;
-    J.spine.rotation.x = -.26-.06*k; J.neck.rotation.x = -.24; J.head.rotation.x = -.1-.04*k; J.head.rotation.z = .05;
+    var lu = u.def.laughUp == null ? 1 : u.def.laughUp;   // 笑うときの顔の上げかた（1 = そのまま。小さいほど、あごの下が見えない）
+    J.spine.rotation.x = -.26-.06*k; J.neck.rotation.x = -.24*lu; J.head.rotation.x = (-.1-.04*k)*lu; J.head.rotation.z = .05;
     legs(u, -.1-.04*k, .2+.1*k, -.1-.04*k, .2+.1*k); J.lHip.rotation.z = .07; J.rHip.rotation.z = -.07; J.body.position.z = .035*H;
     reach(u, 1, -.03*H, y, u.frontZ(y)+.012*H+.4*u.hR, 1,-.4,.3); handAim(u, 1, -1,.1,0, 0,0,-1); arm(u, -1, -.35, .4+.1*k, -1.9-.15*k, .15); palmTo(u, -1, 1,0,.3);
     u.fx.eyes = .2; u.fx.mouth = 2+.7*k; u.fx.mouthW = 1.25; },

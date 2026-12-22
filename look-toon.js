@@ -134,9 +134,10 @@ function toonMaterial(base, kind, opts){
 }
 
 var olCache = {};
-function outlineMaterial(name, kind, src, morph, style){
+function outlineMaterial(name, kind, src, morph, style, own){   // own：そのキャラだけの輪郭（def.ol = { face:[太さの倍率, 色], tripo:[…] }）
   var k = kindParams(kind, style), w = (style === 'g' && KIND_G[kind] && KIND_G[kind].ol) ? k.ol : (OL_W[name] || k.ol);
-  var key = name + '|' + (src.map ? src.map.uuid : src.color.getHexString()) + (morph ? '|m' : '') + '|' + (style || '');
+  if (own){ w *= own[0]; if (own[1]) k.olc = own[1]; }
+  var key = name + '|' + (src.map ? src.map.uuid : src.color.getHexString()) + (morph ? '|m' : '') + '|' + (style || '') + (own ? '|' + own.join() : '');
   if (olCache[key]) return olCache[key];
   var oc = C(k.olc), p = { side:T.BackSide, skinning:true, morphTargets:!!morph };
   if (src.map){ p.map = src.map; p.color = oc; }
@@ -186,13 +187,14 @@ function apply(root, opts){
       mat = toonMaterial(base, 'face', { faceOff:off, style:style }); mat.userData.off = off; mat.name = 'face';
       root.updateMatrixWorld(true);   // 置いた時（バインド姿勢）にキャラは +z を向いている。それをメッシュの座標へ戻す
       var inv = new T.Matrix4().copy(m.matrixWorld).invert();
+      var own = root.userData && root.userData.def && root.userData.def.ol && root.userData.def.ol.face; if (own && own[2] != null) mat.userData.gk.gkRim.value = own[2];   // 顔の縁の光（鼻すじに白い傷のように出るキャラは 0）
       mat.userData.gk.gkFwdL.value.set(0, 0, 1).transformDirection(inv); mat.userData.gk.gkUpL.value.set(0, 1, 0).transformDirection(inv);
     } else {
       var key = name + '|' + (base.map ? base.map.uuid : base.color.getHexString()) + (morph ? '|m' : '') + '|' + style;
       mat = matCache[key] || (matCache[key] = toonMaterial(base, kind, { style:style })); mat.name = name;
     }
     m.material = mat; m.userData.mat = name; m.castShadow = !/^frill/.test(name); m.receiveShadow = true; m.frustumCulled = false;     // フリルのギザギザは脚に縞の影を落とすので落とさない
-    var h = new T.SkinnedMesh(m.geometry, outlineMaterial(name, kind, mat, morph, style));
+    var h = new T.SkinnedMesh(m.geometry, outlineMaterial(name, kind, mat, morph, style, root.userData && root.userData.def && root.userData.def.ol && root.userData.def.ol[name]));
     h.userData.isOutline = true; h.userData.mat = name; h.frustumCulled = false;
     if (morph){ h.morphTargetInfluences = m.morphTargetInfluences; h.morphTargetDictionary = m.morphTargetDictionary; }   // 輪郭の殻も同じ形に
     h.bindMatrix.copy(m.bindMatrix); h.bindMatrixInverse.copy(m.bindMatrixInverse); h.skeleton = m.skeleton; m.parent.add(h);
