@@ -187,7 +187,7 @@ function apply(root, opts){
       mat = toonMaterial(base, 'face', { faceOff:off, style:style }); mat.userData.off = off; mat.name = 'face';
       root.updateMatrixWorld(true);   // 置いた時（バインド姿勢）にキャラは +z を向いている。それをメッシュの座標へ戻す
       var inv = new T.Matrix4().copy(m.matrixWorld).invert();
-      var own = root.userData && root.userData.def && root.userData.def.ol && root.userData.def.ol.face; if (own && own[2] != null) mat.userData.gk.gkRim.value = own[2];   // 顔の縁の光（鼻すじに白い傷のように出るキャラは 0）
+      var own = root.userData && root.userData.def && root.userData.def.ol && root.userData.def.ol.face; if (own && own[2] != null) mat.userData.gk.gkRim.value = own[2]; if (own && own[3] != null) mat.userData.gk.gkFaceN.value = own[3];   // 顔の縁の光（鼻すじに白い傷のように出るキャラは 0）
       mat.userData.gk.gkFwdL.value.set(0, 0, 1).transformDirection(inv); mat.userData.gk.gkUpL.value.set(0, 1, 0).transformDirection(inv);
     } else {
       var key = name + '|' + (base.map ? base.map.uuid : base.color.getHexString()) + (morph ? '|m' : '') + '|' + style;
